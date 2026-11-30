@@ -2,12 +2,28 @@
 
 import { useEffect, useRef } from 'react';
 
+type NavWithMemory = Navigator & { deviceMemory?: number };
+
+function isWeakDevice(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const nav = navigator as NavWithMemory;
+  return (
+    (typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency <= 4) ||
+    (typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 4)
+  );
+}
+
 export function MobileParticleBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // On weak devices this light effect is the only one allowed to run,
+    // including on desktop widths where ParticleBackground stands down.
+    const lowPower = isWeakDevice();
+    if (lowPower) canvas.classList.remove('md:hidden');
     const ctx = canvas.getContext('2d')!;
     if (!ctx) return;
     const cnv = canvas;
@@ -201,17 +217,33 @@ export function MobileParticleBackground() {
     function start() { if (running) return; running = true; lastT = 0; frame = 0; raf = requestAnimationFrame(loop); }
     function stop() { running = false; if (raf) cancelAnimationFrame(raf); }
 
-    init();
-    start();
+    // Strong devices: desktop ParticleBackground owns the effect, so stay
+    // idle at >= md. Weak devices: keep this single effect on all widths.
+    const shouldRun = () => lowPower || window.innerWidth < 768;
+    if (shouldRun()) {
+      init();
+      start();
+    }
 
-    const onResize = () => { clearTimeout(rt); rt = setTimeout(init, 250); };
-    const onVisibility = () => { if (document.hidden) stop(); else start(); };
+    const onResize = () => {
+      clearTimeout(rt);
+      rt = setTimeout(() => {
+        if (shouldRun()) {
+          init();
+          start();
+        } else {
+          stop();
+        }
+      }, 250);
+    };
+    const onVisibility = () => { if (document.hidden) stop(); else if (shouldRun()) start(); };
     let rt: ReturnType<typeof setTimeout>;
     window.addEventListener('resize', onResize);
     document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
       stop();
+      clearTimeout(rt);
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVisibility);
     };
@@ -220,6 +252,7 @@ export function MobileParticleBackground() {
   return (
     <canvas
       ref={canvasRef}
+      data-mobile-particles
       className="md:hidden fixed inset-0 z-[1] pointer-events-none"
       aria-hidden="true"
     />

@@ -1,6 +1,6 @@
 'use client';
 
-import { motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motion';
+import { m, motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -9,6 +9,7 @@ import { useTheme } from 'next-themes';
 import { useIsAuthenticated, useUser } from '@/store/authStore';
 import { UserMenuButton } from './UserMenuButton';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+import { useThemeTransition } from '@/hooks/useThemeTransition';
 import { QUICK_LINKS } from '@/config/nav';
 
 function SvgIcon({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -25,6 +26,7 @@ const NAV_LINKS = [
   { href: '/encyclopedia', label: '\u062f\u0627\u0646\u0634\u0646\u0627\u0645\u0647', icon: <path d="M4 19.5A2.5 2.5 0 016.5 17H20" /> },
   { href: '/search', label: '\u062c\u0633\u062a\u062c\u0648', icon: <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /> },
   { isDashboard: true, label: '\u062f\u0627\u0634\u0628\u0648\u0631\u062f' },
+  { href: '/ai', label: '\u062f\u0633\u062a\u06cc\u0627\u0631', icon: <path d="M12 2l1.9 5.6 5.6 1.9-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9L12 2zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z" /> },
   { isQuickAccess: true, label: '\u062f\u0633\u062a\u0631\u0633\u06cc \u0633\u0631\u06cc\u0639' },
   { isToggle: true, label: '\u062a\u063a\u06cc\u06cc\u0631 \u062a\u0645' },
   { isUserMenu: true, label: '\u06a9\u0627\u0631\u0628\u0631' },
@@ -32,7 +34,8 @@ const NAV_LINKS = [
 
 export function Dock() {
   const pathname = usePathname();
-  const { resolvedTheme, setTheme } = useTheme();
+  const { resolvedTheme } = useTheme();
+  const toggleTheme = useThemeTransition();
   const isAuthenticated = useIsAuthenticated();
   const user = useUser();
   const mounted = useSyncExternalStore(
@@ -69,16 +72,11 @@ export function Dock() {
   }, [dockY, reducedMotion]);
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setQuickOpen(false);
-      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
-        e.preventDefault();
-        setQuickOpen((v) => !v);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+    if (!quickOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setQuickOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [quickOpen]);
 
   const filteredLinks = useMemo(() => {
     const q = quickQuery.trim().toLowerCase();
@@ -104,7 +102,7 @@ export function Dock() {
                 return (
                   <div key="theme-toggle" className="dock-item-wrap">
                     <button
-                      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+                      onClick={toggleTheme}
                       className="dock-icon dock-icon--theme"
                       aria-label={isDark ? '\u062a\u063a\u06cc\u06cc\u0631 \u0628\u0647 \u062d\u0627\u0644\u062a \u0631\u0648\u0632' : '\u062a\u063a\u06cc\u06cc\u0631 \u0628\u0647 \u062d\u0627\u0644\u062a \u0634\u0628'}
                     >
@@ -131,6 +129,7 @@ export function Dock() {
                 return (
                   <Link key="dashboard" href={href} className="dock-item-wrap" aria-label={link.label}>
                     <span className={cn('dock-icon', dashActive && 'dock-icon--active')}>
+                      {dashActive && <m.span layoutId="dock-active" className="absolute inset-0 rounded-[14px] bg-primary/10" aria-hidden="true" />}
                       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
                         <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" />
                       </svg>
@@ -169,6 +168,7 @@ export function Dock() {
               return (
                 <Link key={link.href} href={link.href!} className="dock-item-wrap" aria-label={link.label}>
                   <span className={cn('dock-icon', active && 'dock-icon--active')}>
+                    {active && <m.span layoutId="dock-active" className="absolute inset-0 rounded-[14px] bg-primary/10" aria-hidden="true" />}
                     <SvgIcon className="h-5 w-5">{link.icon}</SvgIcon>
                   </span>
                   <span className={cn('dock-label', active && 'dock-label--active')}>{link.label}</span>
@@ -202,7 +202,9 @@ export function Dock() {
               exit={{ opacity: 0, scale: 0.96, y: -8 }}
               transition={{ type: 'spring', damping: 25, stiffness: 350 }}
               className="relative z-10 w-full max-w-xl"
-              role="dialog" aria-modal="true"
+              role="dialog"
+              aria-modal="true"
+              aria-label="دسترسی سریع"
             >
               <div className="absolute -inset-px rounded-2xl bg-gradient-to-b from-primary/20 via-transparent to-primary/10 blur-sm pointer-events-none" />
               <div className="relative rounded-2xl overflow-hidden" style={{ background: 'var(--color-glass-bg)', backdropFilter: 'blur(30px)', WebkitBackdropFilter: 'blur(30px)', border: '1px solid var(--color-glass-border)', boxShadow: 'var(--shadow-glass)' }}>

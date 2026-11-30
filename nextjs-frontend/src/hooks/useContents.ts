@@ -5,8 +5,9 @@ import api from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
 import type { Content, ContentType, ContentCategory } from '@/types/content';
 
-export function useContents(type?: string, params?: Record<string, unknown>) {
+export function useContents(type?: string, params?: Record<string, unknown>, initialData?: Content[]) {
   return useQuery({
+    initialData,
     queryKey: queryKeys.contents.list({ type, ...params }),
     queryFn: async () => {
       const qp = new URLSearchParams();

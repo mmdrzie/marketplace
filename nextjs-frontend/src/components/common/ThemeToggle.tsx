@@ -2,9 +2,11 @@
 
 import { useTheme } from 'next-themes';
 import { useEffect, useState } from 'react';
+import { useThemeTransition } from '@/hooks/useThemeTransition';
 
 export function ThemeToggle() {
-  const { resolvedTheme, setTheme } = useTheme();
+  const { resolvedTheme } = useTheme();
+  const toggleTheme = useThemeTransition();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -20,7 +22,7 @@ export function ThemeToggle() {
 
   return (
     <button
-      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+      onClick={toggleTheme}
       className="btn btn-ghost btn-sm"
       title={isDark ? 'حالت روز' : 'حالت شب'}
       aria-label={isDark ? 'تغییر به حالت روز' : 'تغییر به حالت شب'}

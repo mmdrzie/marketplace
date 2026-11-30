@@ -3,22 +3,31 @@
 import Link from 'next/link';
 import { motion, useMotionValue, useSpring, useMotionTemplate } from 'framer-motion';
 import { useRef, useCallback } from 'react';
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 
 export function MagneticButton({ children, href, variant = 'glass' }: { children: React.ReactNode; href: string; variant?: 'primary' | 'glass' }) {
   const ref = useRef<HTMLDivElement>(null);
+  const restRect = useRef<DOMRect | null>(null);
+  const reducedMotion = usePrefersReducedMotion();
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
   const glareAngle = useMotionValue(0);
   const glareOpacity = useMotionValue(0);
   const shadowX = useMotionValue(0);
   const shadowY = useMotionValue(0);
+  const magnetX = useSpring(0, { stiffness: 220, damping: 18, mass: 0.4 });
+  const magnetY = useSpring(0, { stiffness: 220, damping: 18, mass: 0.4 });
 
   const spotlight = useMotionTemplate`radial-gradient(280px circle at ${mouseX}px ${mouseY}px, color-mix(in srgb, var(--color-primary) 14%, transparent), transparent 80%)`;
 
-  const handleMove = useCallback((e: React.MouseEvent) => {
+  const handleEnter = useCallback(() => {
     const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
+    if (el) restRect.current = el.getBoundingClientRect();
+  }, []);
+
+  const handleMove = useCallback((e: React.MouseEvent) => {
+    const rect = restRect.current ?? ref.current?.getBoundingClientRect();
+    if (!rect) return;
     const px = e.clientX - rect.left;
     const py = e.clientY - rect.top;
     mouseX.set(px);
@@ -37,7 +46,12 @@ export function MagneticButton({ children, href, variant = 'glass' }: { children
     const dist = Math.min(maxOffset, Math.sqrt(dx * dx + dy * dy) / detectionRadius * maxOffset);
     shadowX.set(-Math.cos(Math.atan2(dy, dx)) * dist);
     shadowY.set(-Math.sin(Math.atan2(dy, dx)) * dist);
-  }, []);
+
+    if (!reducedMotion) {
+      magnetX.set(Math.max(-10, Math.min(10, dx * 0.18)));
+      magnetY.set(Math.max(-10, Math.min(10, dy * 0.18)));
+    }
+  }, [glareAngle, glareOpacity, magnetX, magnetY, mouseX, mouseY, reducedMotion, shadowX, shadowY]);
 
   const handleLeave = useCallback(() => {
     glareOpacity.set(0);
@@ -45,14 +59,22 @@ export function MagneticButton({ children, href, variant = 'glass' }: { children
     mouseY.set(0);
     shadowX.set(0);
     shadowY.set(0);
-  }, []);
+    magnetX.set(0);
+    magnetY.set(0);
+    restRect.current = null;
+  }, [glareOpacity, magnetX, magnetY, mouseX, mouseY, shadowX, shadowY]);
 
   return (
-    <div className="inline-block active:scale-[0.97] transition-transform duration-150" ref={ref}>
+    <motion.div
+      ref={ref}
+      style={{ x: magnetX, y: magnetY }}
+      onMouseEnter={handleEnter}
+      onMouseMove={handleMove}
+      onMouseLeave={handleLeave}
+      className="inline-block active:scale-[0.97] transition-transform duration-150"
+    >
       <Link
         href={href}
-        onMouseMove={handleMove}
-        onMouseLeave={handleLeave}
         className={`btn btn-lg group relative overflow-hidden ${variant === 'primary' ? 'btn-primary shadow-[0_0_30px_-8px_var(--color-primary)]' : 'btn-glass'} animate-glow-pulse`}
       >
         {variant === 'primary' && (
@@ -71,6 +93,6 @@ export function MagneticButton({ children, href, variant = 'glass' }: { children
         />
         <span className="relative z-10 flex items-center gap-2">{children}</span>
       </Link>
-    </div>
+    </motion.div>
   );
 }

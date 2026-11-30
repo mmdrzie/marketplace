@@ -47,3 +47,30 @@
 - بکاند (مرجع قراردادها): `backend/src/routes/auth.ts`، `domain/services/auth.ts` + `businessProfileService.ts`، `validation/auth.ts`، `shared/auth.ts`، `routes/stats.ts`، `routes/uploads.ts`
 - مستندات: `docs/auth-redesign-plan.md` (v7 — فقط فلوها معتبر)، `docs/architecture/AUTH_API.md` + `AUTH_STATE_MACHINE.md` + `AUTH_ARCHITECTURE.md` + `docs/adr/ADR-013-auth-system.md`
 - E2E: `Temp\opencode\e2e-business.ps1` (بکاند)، لاگ فرانت `Temp\opencode\frontend-out.log`
+
+## Design Upgrade Session (جلسه ممیزی طراحی)
+- **Objective:** ممیزی فرانت و پیشنهاد بازطراحی مدرن. **هیچ فایل `src/` تغییر نکرد**؛ خروجی فقط سند + پروتوتایپ است.
+- **Deliverables:** `docs/design/FRONTEND_DESIGN_AUDIT.md` (ممیزی)، `docs/design/DESIGN_V2_PROPOSAL.md` (پیشنهاد + نقشه راه)، پروتوتایپ `docs/design/prototype/index.html` (+ فونت لوکال در `fonts/`)، اسکرین‌شات‌ها در `docs/design/screenshots/`.
+- **جهت پیشنهادی:** «برگه مشخصات» — کاغذ/مرکب + نارنجی ایمنی `#B7410E`، ردیف‌های نقطه‌چین مشخصات، هدر لوگودار + جستجو، حذف dock/particles/cursor، کارت آگهی با قیمت درشت.
+- **یافته‌های کلیدی:** hydration در `SearchBar` (`/search`)؛ منوی موبایل دوبل در `(public)/layout.tsx:70`؛ کنتراست muted/card ۴٫۳۲ و amber ۳٫۹۹؛ ۳۱۷ متن ۱۰–۱۱px؛ ۷۲ `tracking-tighter`؛ ۱۷۷ فایل glass؛ ۱۰۴ هاله blur؛ گرادیان `destructive` در pricing.
+- **سرورها:** فرانت روی `:3000` و بک‌اند روی `:4000` در این جلسه اجرا شدند؛ پایگاه‌داده **هیچ آگهی فعالی ندارد** (`total: 0`).
+- **پروتوتایپ:** `node Temp/design-audit/serve.mjs` → `:5055`؛ اسکرین‌شات با `node Temp/design-audit/shot-proto.mjs` (نیازمند دسترسی کامل).
+- **Next:** تأیید کاربر برای اجرای فاز ۰ (توکن‌ها + هدر + حذف افکت‌ها) یا پرش به فاز ۱.
+
+## Demo Listings (آگهی‌های نمونه — درخواست کاربر)
+- **هدف:** نمایش ۶ آگهی فعال واقعی در «جدیدترین آگهی‌ها» و صفحه جزئیات، بدون تغییر بخش‌های دیگر.
+- **داده:** ۶ ردیف `status='published'` با اسلاگ `demo-*`، مالک `dealer@marketplace.com`، ۲ تصویر و ۴+ ویژگی برای هر آگهی. قیمت‌ها در **ریال** ذخیره شده‌اند (UI تقسیم بر ۱۰ و تومان نمایش می‌دهد).
+- **تصاویر:** `nextjs-frontend/public/demo/*.jpg` (۱۲ فایل ۱۲۰۰×۹۰۰، جای‌نگهدار طرح خطی + برچسب DEMO).
+- **اسکریپت:** `backend/scripts/seed-demo-listings.mjs` — اجرا برای ساخت/بازسازی، `--remove` برای حذف کامل.
+- **دو فیکس حداقلی لازم برای قابل‌استفاده‌بودن دمو:** `listings/[slug]/page.tsx` → `formatPrice` ورودی string (bigint) + تقسیم بر ۱۰ هم‌راستا با کارت؛ `useFavorites` → `enabled: isAuthenticated` تا مهمان ۴۰۱ و توست خطا نگیرد.
+- **تأیید:** `tsc --noEmit` ✓، eslint دو فایل ✓، هر ۶ صفحه جزئیات ۲۰۰ ✓، SSR/کلاینت خانه ۶ کارت ✓.
+- **نکته باقی‌مانده:** SSR صفحه اصلی داده نمی‌گیرد (localhost/IPv6 در Node) و لیست‌ها سمت کلاینت می‌آیند — باگ قبلی، خارج از scope.
+
+## Home Carousel (بازطراحی بخش «جدیدترین آگهی‌ها»)
+- **کامپوننت جدید:** `src/components/listing/ListingCarousel.tsx` — ۴ کارت دسکتاپ / ۳ لپ‌تاپ کوچک / ۲ تبلت / ۱ موبایل؛ اسلاید خودکار ۴۲۰۰ms؛ حلقه بی‌پایان با کلون + snap بی‌صدا؛ توقف روی هاور/فوکوس/لمس (۸ ثانیه)/تب مخفی/خارج از دید (IntersectionObserver)؛ احترام کامل به `prefers-reduced-motion`.
+- **کنترل‌ها:** فقط فلش قبلی/بعدی + نوار پیشرفت زمان‌دار + نقطه‌ها (≥sm)؛ دکمه توقف/ادامه و شمارنده «۰۱ / ۰۶» به درخواست کاربر حذف شدند. در موبایل کنترل‌ها بالای کارت و در دسکتاپ زیر آن قرار می‌گیرند.
+- **تعامل:** سوایپ افقی لمسی (RTL: کشیدن به راست = بعدی، به چپ = قبلی)، کلیدهای ←/→، پیوند کارت‌ها دست‌نخورده.
+- **HomeClient:** `ListingGrid` در این بخش با `ListingCarousel` جایگزین شد؛ `GlassPanel` از این بخش حذف و کارت‌ها روی پس‌زمینه صفحه با ماسک محو لبه‌ها نمایش داده می‌شوند.
+- **ListingCard:** پراپ اختیاری `enableViewTransition` تا کارت‌های کلون نام `view-transition` تکراری نگیرند.
+- **globals.css:** کیفریم/یوتیلیتی `animate-carousel-progress`.
+- **تأیید:** `tsc` ✓ `eslint` ✓؛ حلقه ۰→۵→کلون→۰ و prev از ۰ تست شد؛ reduced-motion بدون اسلاید خودکار؛ اسکرین‌شات‌ها: `docs/design/screenshots/home-carousel-*.png`.

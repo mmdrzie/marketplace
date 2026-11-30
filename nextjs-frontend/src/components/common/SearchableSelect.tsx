@@ -118,7 +118,7 @@ export const SearchableSelect = forwardRef<HTMLDivElement, SearchableSelectProps
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={`${baseId}-options`}
-        className="w-full flex items-center justify-between gap-2 px-4 py-3 glass-input rounded-xl text-sm text-foreground cursor-pointer transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed hover:border-border focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
+        className="w-full flex items-center justify-between gap-2 px-4 py-3 bg-surface border border-border rounded-xl text-sm text-foreground cursor-pointer transition-colors duration-200 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-surface-2 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
       >
         <span className={`truncate ${selected ? 'text-foreground' : 'text-muted-foreground'}`}>
           {selected ? selected.label : placeholder}

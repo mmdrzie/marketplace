@@ -1,33 +1,37 @@
 'use client';
 
-import { useRef, useState, useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { animate, motion, useInView, useMotionValue, useTransform } from 'framer-motion';
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 
-export function CountUp({ value, suffix }: { value: number; suffix: string }) {
+interface CountUpProps {
+  value: number;
+  suffix: string;
+  loading?: boolean;
+}
+
+const formatter = new Intl.NumberFormat('fa-IR');
+
+export function CountUp({ value, suffix, loading = false }: CountUpProps) {
   const ref = useRef<HTMLSpanElement>(null);
-  const [display, setDisplay] = useState(0);
+  const reducedMotion = usePrefersReducedMotion();
+  const inView = useInView(ref, { once: true, margin: '-40px' });
+  const mv = useMotionValue(0);
+  const text = useTransform(mv, (latest) => `${formatter.format(Math.round(latest))}${suffix}`);
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    let frame: number;
-    let start: number | null = null;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      const duration = 2200;
-      const step = (ts: number) => {
-        if (!start) start = ts;
-        const elapsed = ts - start;
-        const t = Math.min(elapsed / duration, 1);
-        const ease = 1 - (1 - t) * (1 - t) * (1 - t);
-        setDisplay(Math.floor(ease * value));
-        if (t < 1) frame = requestAnimationFrame(step);
-      };
-      frame = requestAnimationFrame(step);
-      observer.disconnect();
-    }, { rootMargin: '-40px' });
-    observer.observe(el);
-    return () => { observer.disconnect(); if (frame) cancelAnimationFrame(frame); };
-  }, [value]);
+    if (!inView || loading) return;
+    if (reducedMotion) {
+      mv.set(value);
+      return;
+    }
+    const controls = animate(mv, value, { duration: 1.8, ease: [0.22, 1, 0.36, 1] });
+    return () => controls.stop();
+  }, [inView, loading, mv, reducedMotion, value]);
 
-  return <span ref={ref}>{display.toLocaleString('fa-IR')}{suffix}</span>;
+  return (
+    <span ref={ref}>
+      {loading ? '—' : <motion.span>{text}</motion.span>}
+    </span>
+  );
 }

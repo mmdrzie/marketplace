@@ -42,10 +42,19 @@ export function MobileFilterSheet({
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+            drag="y"
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0, bottom: 0.4 }}
+            onDragEnd={(_, info) => {
+              if (info.offset.y > 110 || info.velocity.y > 550) onClose();
+            }}
             className="absolute bottom-0 inset-x-0 max-h-[85vh] overflow-y-auto rounded-t-3xl" style={{ background: 'var(--color-glass-bg)', backdropFilter: 'blur(30px)', WebkitBackdropFilter: 'blur(30px)', border: '1px solid var(--color-glass-border)', boxShadow: 'var(--shadow-glass)' }}
           >
             {/* Glow border top */}
             <div className="absolute -top-px inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
+            <div className="flex justify-center pt-2" aria-hidden="true">
+              <span className="h-1 w-10 rounded-full bg-border" />
+            </div>
             <div className="sticky top-0 z-10 flex items-center justify-between px-5 pt-3 pb-3 border-b border-border/40 bg-surface-1/95 backdrop-blur">
               <div className="flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--color-primary)' }} />

@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Team Decision — طرح پیشنهادی v2</title>
+<style>
+  @font-face{font-family:"Vazir";font-style:normal;font-weight:100 900;font-display:swap;
+    src:url("fonts/ar.woff2") format("woff2");
+    unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
+  @font-face{font-family:"Vazir";font-style:normal;font-weight:100 900;font-display:swap;
+    src:url("fonts/latin.woff2") format("woff2");
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:"Vazir";font-style:normal;font-weight:100 900;font-display:swap;
+    src:url("fonts/latin-ext.woff2") format("woff2");
+    unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+2020,U+A720-A7FF;}
+
+  :root{
+    --paper:#F4EBDC;
+    --paper-2:#EDE1CC;
+    --surface:#FFFCF6;
+    --ink:#1B1510;
+    --ink-2:#382D23;
+    --muted:#665645;
+    --line:#DCCDB6;
+    --line-strong:#C8B69B;
+    --brand:#241A13;
+    --accent:#B7410E;
+    --accent-2:#DD6B1E;
+    --accent-soft:#F8E4D2;
+    --gold:#8A6A2F;
+    --ok:#1C6B3C;
+    --dark:#16110D;
+    --dark-2:#211A14;
+    --dark-line:rgba(244,235,220,.13);
+    --r-sm:10px; --r-md:14px; --r-lg:18px; --r-xl:24px;
+    --shadow-1:0 1px 2px rgba(27,21,16,.06), 0 1px 1px rgba(27,21,16,.04);
+    --shadow-2:0 18px 40px -24px rgba(27,21,16,.35), 0 2px 6px rgba(27,21,16,.06);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Vazir",system-ui,sans-serif;
+    font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased;
+    -webkit-text-size-adjust:100%;text-size-adjust:100%;
+    background-image:radial-gradient(circle at 12% -8%, rgba(221,107,30,.10), transparent 45%),
+                     radial-gradient(circle at 88% 6%, rgba(36,26,19,.06), transparent 40%);}
+  a{color:inherit;text-decoration:none}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+  .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+  .rule{height:1px;background:var(--line);border:0;margin:0}
+
+  /* ---------- header ---------- */
+  .hdr{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--paper) 88%,transparent);
+    backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .hdr-in{height:72px;display:flex;align-items:center;gap:28px}
+  .brand{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+  .brand-mark{width:38px;height:38px;border-radius:11px;background:var(--brand);color:#F7EDDE;
+    display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:.02em}
+  .brand-name{font-weight:800;font-size:16px;line-height:1.35}
+  .brand-name em{display:block;font-style:normal;font-weight:400;font-size:11px;color:var(--muted);line-height:1.5}
+  .nav{display:flex;align-items:center;gap:22px;font-size:14px;font-weight:500;color:var(--ink-2)}
+  .nav a{padding:6px 0;border-bottom:2px solid transparent}
+  .nav a:hover{color:var(--ink);border-bottom-color:var(--accent)}
+  .nav a.on{color:var(--ink);border-bottom-color:var(--accent)}
+  .hdr-search{display:flex;align-items:center;gap:8px;
+    background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-width:280px;color:var(--muted);font-size:13px}
+  .hdr-search svg{flex:0 0 auto;opacity:.7}
+  .hdr-actions{display:flex;align-items:center;gap:10px;margin-inline-start:auto}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:14px;
+    font-weight:600;border-radius:12px;padding:11px 18px;border:1px solid transparent;cursor:pointer;
+    transition:transform .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease}
+  .btn:active{transform:translateY(1px)}
+  .btn-ink{background:var(--brand);color:#F7EDDE}
+  .btn-ink:hover{background:#32241A;box-shadow:var(--shadow-2)}
+  .btn-line{background:transparent;border-color:var(--line-strong);color:var(--ink)}
+  .btn-line:hover{background:var(--surface);border-color:var(--ink-2)}
+  .btn-accent{background:var(--accent);color:#FFF6EE}
+  .btn-accent:hover{background:#A33809}
+  .icon-btn{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;border:1px solid transparent;
+    background:transparent;color:var(--ink-2);cursor:pointer}
+  .icon-btn:hover{background:var(--surface);border-color:var(--line)}
+  .avatar{width:38px;height:38px;border-radius:50%;background:var(--paper-2);border:1px solid var(--line-strong);
+    display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--ink-2)}
+
+  /* ---------- hero ---------- */
+  .hero{padding-block:72px 56px}
+  .hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:56px;align-items:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:600;color:var(--accent)}
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--accent)}
+  h1{font-size:clamp(34px,4.2vw,58px);line-height:1.16;font-weight:800;margin:16px 0 0}
+  h1 .thin{color:var(--muted);font-weight:500}
+  .lede{font-size:17px;line-height:1.85;color:var(--muted);max-width:34em;margin:18px 0 0}
+  .search{margin-top:28px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+    box-shadow:var(--shadow-2);padding:8px;display:flex;align-items:stretch}
+  .search-seg{padding:10px 14px;display:flex;flex-direction:column;justify-content:center;min-width:132px;border-inline-end:1px solid var(--line)}
+  .search-seg label{font-size:11px;color:var(--muted);line-height:1.4}
+  .search-seg strong{font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:6px;line-height:1.6}
+  .search input{flex:1;border:0;background:transparent;font:inherit;font-size:15px;color:var(--ink);
+    padding:10px 14px;min-width:0}
+  .search input::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent)}
+  .search .btn{flex:0 0 auto;border-radius:12px;padding:0 22px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+  .chips .lbl{font-size:12px;color:var(--muted)}
+  .chip{font-size:12.5px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;
+    color:var(--ink-2);font-weight:500}
+  .chip:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .hero-meta{display:flex;align-items:center;gap:26px;margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
+  .hero-meta div{display:flex;flex-direction:column}
+  .hero-meta b{font-size:20px;font-weight:800;line-height:1.4}
+  .hero-meta span{font-size:12px;color:var(--muted)}
+
+  /* spec card (signature) */
+  .spec{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);overflow:hidden;
+    box-shadow:0 40px 80px -50px rgba(27,21,16,.55), var(--shadow-2)}
+  .spec-photo{position:relative;aspect-ratio:16/11;background:
+      radial-gradient(120% 90% at 70% 10%, #4A3930 0%, #241B15 55%, #191310 100%);
+    display:grid;place-items:center;overflow:hidden}
+  .spec-photo::after{content:"";position:absolute;inset:0;
+    background-image:linear-gradient(rgba(244,235,220,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(244,235,220,.05) 1px,transparent 1px);
+    background-size:36px 36px}
+  .spec-photo svg{width:76%;height:auto;color:#E9B98A;opacity:.75;position:relative;z-index:1}
+  .spec-tag{position:absolute;top:14px;right:14px;z-index:2;display:inline-flex;align-items:center;gap:6px;
+    background:rgba(22,17,13,.72);border:1px solid rgba(244,235,220,.16);color:#F2D9BE;
+    font-size:11px;font-weight:600;padding:6px 10px;border-radius:999px;backdrop-filter:blur(6px)}
+  .spec-tag i{width:6px;height:6px;border-radius:50%;background:#63C08A;display:block}
+  .photo-count{position:absolute;bottom:12px;right:12px;z-index:2;font-size:10.5px;font-weight:600;
+    color:#F2D9BE;background:rgba(22,17,13,.66);border:1px solid rgba(244,235,220,.16);
+    border-radius:7px;padding:4px 8px;backdrop-filter:blur(6px)}
+  .spec-body{padding:18px 20px 20px}
+  .spec-price{display:flex;align-items:baseline;gap:6px;font-weight:800;font-size:24px;line-height:1.3}
+  .spec-price small{font-size:12px;font-weight:500;color:var(--muted)}
+  .spec-title{font-size:15px;font-weight:600;margin:2px 0 14px;color:var(--ink-2)}
+  .spec-rows{list-style:none;margin:0;padding:0;font-size:13px}
+  .spec-rows li{display:flex;align-items:baseline;gap:8px;padding:7px 0;border-top:1px dashed var(--line)}
+  .spec-rows li span{color:var(--muted);font-weight:400;white-space:nowrap}
+  .spec-rows li i{flex:1;border-bottom:1px dotted var(--line-strong);transform:translateY(-3px)}
+  .spec-rows li b{font-weight:600;color:var(--ink);white-space:nowrap}
+  .spec-foot{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+  .spec-foot a{font-size:12.5px;font-weight:600;color:var(--accent);display:inline-flex;align-items:center;gap:6px}
+  .spec-time{font-size:11.5px;color:var(--muted)}
+  .float-note{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    margin-top:14px;padding-inline:4px;font-size:11.5px;color:var(--muted)}
+  .float-note b{font-weight:700;color:var(--ink)}
+  .float-note span{display:inline-flex;align-items:center;gap:7px}
+  .float-note svg{color:var(--accent)}
+
+  /* ---------- categories ---------- */
+  .band{padding-block:56px}
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
+  .sec-head h2{font-size:26px;line-height:1.35;font-weight:800;margin:0}
+  .sec-head p{margin:6px 0 0;font-size:13.5px;color:var(--muted)}
+  .sec-head a{font-size:13px;font-weight:600;color:var(--ink-2);border-bottom:1px solid var(--line-strong);padding-bottom:2px}
+  .sec-head a:hover{color:var(--accent);border-color:var(--accent)}
+  .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .cat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:16px;
+    display:flex;align-items:center;gap:12px;transition:border-color .18s ease, transform .18s ease, box-shadow .18s ease}
+  .cat:hover{border-color:var(--line-strong);transform:translateY(-2px);box-shadow:var(--shadow-1)}
+  .cat-ico{width:42px;height:42px;border-radius:11px;background:var(--paper-2);border:1px solid var(--line);
+    display:grid;place-items:center;color:var(--ink-2);flex:0 0 auto}
+  .cat b{display:block;font-size:14px;font-weight:600;line-height:1.5}
+  .cat span{display:block;font-size:11.5px;color:var(--muted);line-height:1.5}
+
+  /* ---------- listings ---------- */
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;
+    display:flex;flex-direction:column;transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease}
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-2);border-color:var(--line-strong)}
+  .card-photo{position:relative;aspect-ratio:4/3;background:radial-gradient(120% 100% at 70% 0%,#493A31,#221A15 60%,#181310);
+    display:grid;place-items:center;overflow:hidden}
+  .card-photo svg{width:66%;height:auto;color:#E7B486;opacity:.62}
+  .card-photo .tag{position:absolute;top:10px;right:10px;background:rgba(22,17,13,.7);color:#F2D9BE;
+    font-size:10.5px;font-weight:600;padding:5px 9px;border-radius:999px;border:1px solid rgba(244,235,220,.15)}
+  .card-photo .fav{position:absolute;bottom:10px;left:10px;width:32px;height:32px;border-radius:50%;
+    background:rgba(22,17,13,.6);border:1px solid rgba(244,235,220,.18);display:grid;place-items:center;color:#F2D9BE}
+  .card-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .price{display:flex;align-items:baseline;gap:5px;font-size:19px;font-weight:800;line-height:1.3}
+  .price small{font-size:11px;font-weight:500;color:var(--muted)}
+  .card h3{font-size:14.5px;font-weight:600;line-height:1.65;margin:0;color:var(--ink)}
+  .facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+  .facts span{font-size:11.5px;color:var(--ink-2);background:var(--paper);border:1px solid var(--line);
+    padding:4px 9px;border-radius:7px;font-weight:500}
+  .card-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);
+    padding-top:10px;font-size:11.5px;color:var(--muted)}
+  .verified{display:inline-flex;align-items:center;gap:5px;color:var(--ok);font-weight:600}
+
+  /* ---------- dark market band ---------- */
+  .market{background:var(--dark);color:#F4EBDC;padding-block:64px;position:relative;overflow:hidden}
+  .market::before{content:"";position:absolute;inset:0;
+    background-image:radial-gradient(circle,rgba(244,235,220,.07) 1px,transparent 1px);background-size:26px 26px;
+    mask-image:linear-gradient(to left,#000,transparent 70%)}
+  .market-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:56px;align-items:center;position:relative}
+  .market .eyebrow{color:var(--accent-2)}
+  .market .eyebrow::before{background:var(--accent-2)}
+  .market h2{font-size:clamp(26px,2.6vw,36px);line-height:1.35;font-weight:800;margin:14px 0 0;color:#FBF3E6}
+  .market p{color:rgba(244,235,220,.62);font-size:14.5px;line-height:1.9;margin:14px 0 22px;max-width:30em}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--dark-line);
+    border:1px solid var(--dark-line);border-radius:var(--r-md);overflow:hidden}
+  .stat{background:var(--dark-2);padding:22px 24px}
+  .stat b{display:block;font-size:34px;font-weight:800;line-height:1.2;color:#F5C08A}
+  .stat span{display:block;font-size:12px;color:rgba(244,235,220,.6);margin-top:4px}
+
+  /* ---------- footer ---------- */
+  .foot{padding-block:56px 28px;background:var(--paper)}
+  .foot-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:40px}
+  .foot h4{font-size:12px;font-weight:700;color:var(--ink);margin:0 0 14px}
+  .foot ul{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:13px;color:var(--muted)}
+  .foot ul a:hover{color:var(--accent)}
+  .foot p{font-size:13px;line-height:1.95;color:var(--muted);margin:12px 0 0;max-width:30em}
+  .foot-bottom{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:40px;padding-top:20px;
+    border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+  .socials{display:flex;gap:8px}
+  .socials a{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);display:grid;place-items:center;color:var(--ink-2)}
+  .socials a:hover{border-color:var(--accent);color:var(--accent)}
+
+  @media(max-width:1024px){
+    .nav{display:none}
+    .hero-grid{grid-template-columns:1fr;gap:44px}
+    .cats{grid-template-columns:repeat(2,1fr)}
+    .cards{grid-template-columns:repeat(2,1fr)}
+    .market-grid{grid-template-columns:1fr;gap:32px}
+    .foot-grid{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:680px){
+    .wrap{padding:0 16px}
+    .hdr-search{display:none}
+    .hdr-in{gap:12px;height:64px}
+    .brand-name em{display:none}
+    .brand-name{font-size:15px}
+    .hdr-actions .icon-btn{display:none}
+    .hdr-actions{gap:8px}
+    .cta-label{display:none}
+    .btn-ink{padding:11px 13px}
+    .hero{padding-block:36px 24px}
+    .search{flex-direction:column;gap:6px}
+    .search-seg{flex-direction:row;align-items:center;gap:8px;border:0;min-width:0;padding:6px 8px 0}
+    .search input{padding:10px 8px;border-top:1px solid var(--line)}
+    .search .btn{padding:13px 18px;margin:4px}
+    .hero-meta{flex-wrap:wrap;gap:16px 22px}
+    .cats{grid-template-columns:1fr 1fr}
+    .cards{grid-template-columns:1fr}
+    .stat b{font-size:27px}
+    .foot-grid{grid-template-columns:1fr 1fr;gap:26px}
+    .foot-bottom{flex-direction:column;align-items:flex-start}
+  }
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="brand" href="#">
+      <span class="brand-mark">TD</span>
+      <span class="brand-name">تیم دیسیژن<em>بازارگاه خودرو و ماشین‌آلات</em></span>
+    </a>
+    <nav class="nav" aria-label="اصلی">
+      <a class="on" href="#">خرید</a>
+      <a href="#">فروش</a>
+      <a href="#">قطعات</a>
+      <a href="#">تعمیرکاران</a>
+      <a href="#">بیشتر</a>
+    </nav>
+    <div class="hdr-search" role="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      جستجو در ۱۲٬۴۰۰ آگهی…
+    </div>
+    <div class="hdr-actions">
+      <button class="icon-btn" aria-label="اعلان‌ها">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+      </button>
+      <a class="btn btn-ink" href="#">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span class="cta-label">ثبت آگهی</span>
+      </a>
+      <span class="avatar">م</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">بازارگاه تخصصی · ۳۱ استان</span>
+        <h1>از سواری تا لودر،<br><span class="thin">با مشخصات دقیق.</span></h1>
+        <p class="lede">ماشین‌آلات راه‌سازی، کشاورزی و خودروهای سبک را با فیلترهای فنی جستجو کنید؛ قیمت، کارکرد و سابقه‌ی هر آگهی شفاف است.</p>
+
+        <form class="search" onsubmit="return false">
+          <div class="search-seg">
+            <label for="cat">دسته‌بندی</label>
+            <strong id="cat">همه دسته‌ها
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+            </strong>
+          </div>
+          <input type="search" placeholder="مثلاً لودر کوماتسو یا پژو ۲۰۷" aria-label="جستجوی آگهی" />
+          <button class="btn btn-accent" type="submit">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            جستجو
+          </button>
+        </form>
+
+        <div class="chips">
+          <span class="lbl">پرتردد:</span>
+          <a class="chip" href="#">لودر</a>
+          <a class="chip" href="#">تراکتور</a>
+          <a class="chip" href="#">کامیون</a>
+          <a class="chip" href="#">پژو ۲۰۷</a>
+          <a class="chip" href="#">قطعات یدکی</a>
+        </div>
+
+        <div class="hero-meta">
+          <div><b class="num">۱۲٬۴۰۰</b><span>آگهی فعال</span></div>
+          <div><b class="num">۳۲۰</b><span>فروشنده تأییدشده</span></div>
+          <div><b class="num">۹ روز</b><span>میانگین زمان فروش</span></div>
+        </div>
+      </div>
+
+      <div class="spec-wrap">
+        <article class="spec" aria-label="نمونه کارت آگهی">
+          <div class="spec-photo">
+            <span class="spec-tag"><i></i> کارشناسی فنی شده</span>
+            <span class="photo-count num">۳ تصویر</span>
+            <svg viewBox="0 0 240 96" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 70h204"/>
+              <path d="M44 64c0-9 7-16 16-16h34l16-18c4-4 9-6 15-6h26c7 0 13 3 17 9l11 15h18c8 0 14 6 14 14v2H44z"/>
+              <path d="M98 62l10-14h42l9 14"/>
+              <circle cx="78" cy="66" r="12"/><circle cx="78" cy="66" r="5"/>
+              <circle cx="182" cy="66" r="12"/><circle cx="182" cy="66" r="5"/>
+            </svg>
+          </div>
+          <div class="spec-body">
+            <div class="spec-price num">۴ میلیارد و ۸۵۰ <small>تومان</small></div>
+            <div class="spec-title">پژو ۲۰۷ اتوماتیک پانوراما، مدل ۱۴۰۲</div>
+            <ul class="spec-rows">
+              <li><span>کارکرد</span><i></i><b class="num">۲۸٬۵۰۰ کیلومتر</b></li>
+              <li><span>گیربکس</span><i></i><b>اتوماتیک</b></li>
+              <li><span>شهر</span><i></i><b>تهران</b></li>
+            </ul>
+            <div class="spec-foot">
+              <a href="#">مشاهده آگهی
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+              </a>
+              <span class="spec-time">۲ ساعت پیش</span>
+            </div>
+          </div>
+        </article>
+        <div class="float-note">
+          <span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            بازدید <b>۱٬۲۴۰</b> نفر در ۲۴ ساعت
+          </span>
+          <span class="num">نمونه کارت آگهی</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule" />
+
+  <!-- CATEGORIES -->
+  <section class="band wrap">
+    <div class="sec-head">
+      <div>
+        <h2>دسته‌بندی‌ها</h2>
+        <p>مسیر مشخص، بدون گشتن بین منوهای تودرتو</p>
+      </div>
+      <a href="#">همه دسته‌ها</a>
+    </div>
+    <div class="cats">
+      <a class="cat" href="#"><span class="cat-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13l2-6h14l2 6v5H3z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg></span><span><b>خودرو</b><span class="num">۵٬۸۲۰ آگهی</span></span></a>
+      <a class="cat" href="#"><span class="cat-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-7h6l2 7M9 6h4"/></svg></span><span><b>موتورسیکلت</b><span class="num">۹۴۰ آگهی</span></span></a>
+      <a class="cat" href="#"><span class="cat-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 16V9h11v7M13 12h5l3 4v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><span><b>کامیون و کامیونت</b><span class="num">۲٬۱۰۰ آگهی</span></span></a>
+      <a class="cat" href="#"><span class="cat-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 19h9v-6H3zM12 13l5-6 4 4-4 2M6 13v-3h4"/><circle cx="6" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/></svg></span><span><b>ماشین‌آلات راه‌سازی</b><span class="num">۱٬۴۳۰ آگهی</span></span></a>
+      <a class="cat" href="#"><span class="cat-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="17" r="3"/><circle cx="18" cy="15" r="2"/><path d="M7 14V7h6l2 4h4M4 7h6"/></svg></span><span><b>کشاورزی</b><span class="num">۱٬۱۱۰ آگهی</span></span></a>
+      <a class="cat" href="#"><span class="cat-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span><span><b>قطعات یدکی</b><span class="num">۴٬۲۶۰ قطعه</span></span></a>
+      <a class="cat" href="#"><span class="cat-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.7 6.3a4.5 4.5 0 006 6L11 22l-3-3zM3 3l6 6"/></svg></span><span><b>تعمیرکاران</b><span class="num">۵۸۰ تعمیرگاه</span></span></a>
+      <a class="cat" href="#"><span class="cat-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s7-3.5 7-10V5l-7-2-7 2v6c0 6.5 7 10 7 10z"/><path d="M9 11l2 2 4-4"/></svg></span><span><b>بیمه</b><span class="num">۶ شرکت</span></span></a>
+    </div>
+  </section>
+
+  <!-- LISTINGS -->
+  <section class="band wrap" style="padding-top:8px">
+    <div class="sec-head">
+      <div>
+        <h2>تازه‌ترین آگهی‌ها</h2>
+        <p>مرتب‌شده بر اساس زمان انتشار، با مشخصات فنی</p>
+      </div>
+      <a href="#">مشاهده همه</a>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <div class="card-photo">
+          <span class="tag">ویژه</span>
+          <button class="fav" aria-label="افزودن به علاقه‌مندی‌ها">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 000-7.8z"/></svg>
+          </button>
+          <svg viewBox="0 0 240 96" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 70h204"/><path d="M44 64c0-9 7-16 16-16h34l16-18c4-4 9-6 15-6h26c7 0 13 3 17 9l11 15h18c8 0 14 6 14 14v2H44z"/>
+            <path d="M98 62l10-14h42l9 14"/><circle cx="78" cy="66" r="12"/><circle cx="182" cy="66" r="12"/>
+          </svg>
+        </div>
+        <div class="card-body">
+          <div class="price num">۴٬۸۵۰٬۰۰۰٬۰۰۰ <small>تومان</small></div>
+          <h3>پژو ۲۰۷ اتوماتیک پانوراما، مدل ۱۴۰۲</h3>
+          <div class="facts"><span class="num">۲۸٬۵۰۰ کم</span><span>اتوماتیک</span><span>تهران</span></div>
+          <div class="card-foot">
+            <span class="verified"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg> فروشنده تأییدشده</span>
+            <span>۲ ساعت پیش</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-photo">
+          <span class="tag">کارشناسی</span>
+          <button class="fav" aria-label="افزودن به علاقه‌مندی‌ها">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 000-7.8z"/></svg>
+          </button>
+          <svg viewBox="0 0 240 96" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 70h212"/><path d="M38 62V32h44v30"/><path d="M56 32V20h8v12"/><path d="M38 50h44"/>
+            <path d="M82 62h44V44h-20"/><path d="M126 44l40-16 22 18-18 16h-44"/>
+            <circle cx="58" cy="66" r="11"/><circle cx="150" cy="66" r="11"/><circle cx="186" cy="66" r="9"/>
+          </svg>
+        </div>
+        <div class="card-body">
+          <div class="price num">۲ میلیارد و ۳۰۰ <small>تومان</small></div>
+          <h3>لودر کوماتسو WA470، مدل ۲۰۱۸</h3>
+          <div class="facts"><span class="num">۸٬۹۰۰ ساعت</span><span>دیزل</span><span>اصفهان</span></div>
+          <div class="card-foot">
+            <span class="verified"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg> فروشنده تأییدشده</span>
+            <span>۵ ساعت پیش</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-photo">
+          <span class="tag">فوری</span>
+          <button class="fav" aria-label="افزودن به علاقه‌مندی‌ها">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 000-7.8z"/></svg>
+          </button>
+          <svg viewBox="0 0 240 96" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 70h212"/><path d="M30 62V40h40v22M30 48h40"/><path d="M70 62h56V36H70"/>
+            <path d="M126 36h44l14 12v14h-58z"/><circle cx="48" cy="66" r="10"/><circle cx="150" cy="66" r="10"/><circle cx="186" cy="66" r="10"/>
+            <path d="M32 40l-6-12h20"/>
+          </svg>
+        </div>
+        <div class="card-body">
+          <div class="price num">۹۸۰٬۰۰۰٬۰۰۰ <small>تومان</small></div>
+          <h3>تراکتور مسی فرگوسن ۲۸۵، مدل ۱۳۹۹</h3>
+          <div class="facts"><span class="num">۱٬۲۰۰ ساعت</span><span>دیزل</span><span>همدان</span></div>
+          <div class="card-foot">
+            <span class="verified"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg> فروشنده تأییدشده</span>
+            <span>دیروز</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- MARKET BAND -->
+  <section class="market">
+    <div class="wrap market-grid">
+      <div>
+        <span class="eyebrow">نبض بازار · امروز</span>
+        <h2>قیمت‌ها را قبل از معامله ببینید.</h2>
+        <p>شاخص‌های روزانه‌ی بازار خودرو و ماشین‌آلات؛ میانگین قیمت، حجم آگهی و سرعت فروش، به‌تفکیک دسته و استان.</p>
+        <a class="btn btn-line" href="#" style="color:#F4EBDC;border-color:rgba(244,235,220,.28)">ورود به نبض بازار</a>
+      </div>
+      <div>
+        <div class="stats">
+          <div class="stat"><b class="num">۱۲٬۴۰۰</b><span>آگهی فعال</span></div>
+          <div class="stat"><b class="num">۸۶۰</b><span>معامله در ۳۰ روز</span></div>
+          <div class="stat"><b class="num">۹ روز</b><span>میانگین زمان فروش</span></div>
+          <div class="stat"><b class="num">۳۲۰</b><span>فروشنده تأییدشده</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <a class="brand" href="#">
+            <span class="brand-mark">TD</span>
+            <span class="brand-name">تیم دیسیژن<em>بازارگاه خودرو و ماشین‌آلات</em></span>
+          </a>
+          <p>خرید و فروش خودرو، ماشین‌آلات راه‌سازی و کشاورزی، با مشخصات فنی شفاف و فروشنده‌های تأییدشده در سراسر ایران.</p>
+          <div class="socials" style="margin-top:18px">
+            <a href="#" aria-label="ایتا"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.5 8.5 0 01-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1121 11.5z"/></svg></a>
+            <a href="#" aria-label="بله"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></a>
+            <a href="#" aria-label="آپارات"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3l14 9-14 9z"/></svg></a>
+          </div>
+        </div>
+        <div>
+          <h4>خرید</h4>
+          <ul>
+            <li><a href="#">خودرو سواری</a></li>
+            <li><a href="#">ماشین‌آلات راه‌سازی</a></li>
+            <li><a href="#">ماشین‌آلات کشاورزی</a></li>
+            <li><a href="#">قطعات یدکی</a></li>
+            <li><a href="#">خودروهای وارداتی</a></li>
+            <li><a href="#">بیمه</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>ابزارها</h4>
+          <ul>
+            <li><a href="#">نبض بازار</a></li>
+            <li><a href="#">تخمین قیمت</a></li>
+            <li><a href="#">مقایسه خودروها</a></li>
+            <li><a href="#">محاسبه هزینه واردات</a></li>
+            <li><a href="#">دانشنامه</a></li>
+            <li><a href="#">تعمیرکاران</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>پشتیبانی</h4>
+          <ul>
+            <li><a href="#" class="num">۰۲۱-۱۲۳۴۵۶۷۸</a></li>
+            <li><a href="#">info@teamdecision.ir</a></li>
+            <li><a href="#">قوانین و مقررات</a></li>
+            <li><a href="#">حریم خصوصی</a></li>
+            <li><a href="#">سوالات متداول</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© ۱۴۰۵ تیم دیسیژن · تمامی حقوق محفوظ است.</span>
+        <span>طرح پیشنهادی رابط کاربری — نسخه ۲</span>
+      </div>
+    </div>
+  </footer>
+</main>
+</body>
+</html>

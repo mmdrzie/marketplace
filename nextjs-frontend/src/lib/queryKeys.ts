@@ -12,6 +12,10 @@ export const queryKeys = {
   search: {
     results: (params: Record<string, unknown>) => ['search', params] as const,
   },
+  ai: {
+    all: ['ai'] as const,
+    conversation: ['ai', 'conversation'] as const,
+  },
   auth: {
     me: ['auth', 'me'] as const,
     notifications: ['auth', 'notification-preferences'] as const,

@@ -15,4 +15,5 @@ uploads_data/
 nextjs-frontend/src/components/dev/
 __pycache__/
 *.pyc
+Temp/
 

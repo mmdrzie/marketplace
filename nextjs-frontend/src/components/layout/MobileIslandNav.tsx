@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useIsAuthenticated } from '@/store/authStore';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
-import { QUICK_LINKS } from '@/config/nav';
+import { useCommandPalette } from '@/components/common/CommandPalette';
 
 function SvgIcon({ children, className = 'h-5 w-5' }: { children: React.ReactNode; className?: string }) {
   return (
@@ -20,6 +20,7 @@ const MENU_SECTIONS = [
     items: [
       { href: '/', label: 'صفحه اصلی', icon: 'home' },
       { href: '/search', label: 'جستجو', icon: 'search' },
+      { href: '/ai', label: 'دستیار هوشمند', icon: 'ai' },
     ],
   },
   {
@@ -52,38 +53,19 @@ const ICONS: Record<string, React.ReactNode> = {
   user: <IconSvg><><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></></IconSvg>,
   heart: <IconSvg><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></IconSvg>,
   bolt: <IconSvg><path d="M13 10V3L4 14h7v7l9-11h-7z" /></IconSvg>,
+  ai: <IconSvg><><path d="M12 2l1.9 5.6 5.6 1.9-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9L12 2z" /><path d="M19 15l.7 2.3L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.7L19 15z" /></></IconSvg>,
 };
 
 export function MobileIslandNav({ menuOpen, setMenuOpen }: { menuOpen: boolean; setMenuOpen: (v: boolean) => void }) {
   const isAuthenticated = useIsAuthenticated();
   const pathname = usePathname();
-  const [quickOpen, setQuickOpen] = useState(false);
-  const [quickQuery, setQuickQuery] = useState('');
-  const searchInputRef = useRef<HTMLInputElement>(null);
+  const { open: openPalette } = useCommandPalette();
 
   const isActive = (path: string) => {
     if (path === '/') return pathname === '/';
     return pathname === path || pathname.startsWith(path + '/');
   };
 
-  const filteredLinks = QUICK_LINKS.filter((l) => {
-    const q = quickQuery.trim().toLowerCase();
-    if (!q) return true;
-    return l.label.includes(q) || l.keywords?.toLowerCase().includes(q);
-  });
-
-  const handleKeyDown = useCallback((e: KeyboardEvent) => {
-    if (e.key === 'Escape') setQuickOpen(false);
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      setQuickOpen((v) => !v);
-    }
-  }, []);
-
-  useEffect(() => {
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [handleKeyDown]);
 
   return (
     <>
@@ -192,7 +174,7 @@ export function MobileIslandNav({ menuOpen, setMenuOpen }: { menuOpen: boolean; 
           )}
 
           <button
-            onClick={() => { setQuickOpen(true); setQuickQuery(''); setTimeout(() => searchInputRef.current?.focus(), 50); }}
+            onClick={openPalette}
             className="floating-nav__btn"
           >
             <div className="floating-nav__icon">
@@ -214,50 +196,6 @@ export function MobileIslandNav({ menuOpen, setMenuOpen }: { menuOpen: boolean; 
       </div>
 
       {/* Command Palette */}
-      <AnimatePresence>
-        {quickOpen && (
-          <div className="fixed inset-0 z-[100] flex items-start justify-center pt-[8vh] px-4">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-overlay/80 backdrop-blur-md" onClick={() => setQuickOpen(false)} />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: -8 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: -8 }}
-              transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-              className="relative z-10 w-full max-w-lg"
-              role="dialog" aria-modal="true"
-            >
-              <div className="relative glass-strong rounded-2xl overflow-hidden">
-                <div className="flex items-center gap-3 px-4 py-3.5 border-b border-border/40">
-                  <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary/10">
-                    <SvgIcon className="w-4 h-4 text-primary"><><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></></SvgIcon>
-                  </div>
-                  <input ref={searchInputRef} value={quickQuery} onChange={(e) => setQuickQuery(e.target.value)} placeholder="جستجو در ابزارها و صفحات..." className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground/70 outline-none" />
-                  <kbd className="hidden sm:flex items-center gap-1 px-2 py-1 rounded-md bg-surface-2 border border-border/50 text-[10px] text-muted-foreground font-sans">ESC</kbd>
-                </div>
-                <div className="max-h-[60vh] overflow-y-auto py-2">
-                  {filteredLinks.length > 0 ? (
-                    <div className="px-2">
-                      {filteredLinks.map((link) => (
-                        <Link key={link.href} href={link.href} onClick={() => setQuickOpen(false)} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-surface-2/60 transition-all">
-                          <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-surface-2/80">
-                            <SvgIcon className="w-5 w-5 text-muted-foreground">{link.icon}</SvgIcon>
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="text-sm font-medium text-foreground truncate">{link.label}</div>
-                            <div className="text-[11px] text-muted-foreground/70 truncate">{link.href}</div>
-                          </div>
-                        </Link>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="py-12 text-center text-sm text-muted-foreground">نتیجه‌ای برای «{quickQuery}» یافت نشد.</div>
-                  )}
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
     </>
   );
 }

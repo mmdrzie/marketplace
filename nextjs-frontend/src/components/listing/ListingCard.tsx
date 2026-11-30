@@ -18,9 +18,11 @@ interface ListingCardProps {
   listing: Listing;
   showStatus?: boolean;
   priority?: boolean;
+  /** Cloned cards in a carousel must not reuse a view-transition name. */
+  enableViewTransition?: boolean;
 }
 
-export const ListingCard = memo(function ListingCard({ listing, showStatus = false, priority = false }: ListingCardProps) {
+export const ListingCard = memo(function ListingCard({ listing, showStatus = false, priority = false, enableViewTransition = true }: ListingCardProps) {
   const addItem = useCompareStore((s) => s.addItem);
   const removeItem = useCompareStore((s) => s.removeItem);
   const isInCompare = useCompareStore((s) => s.hasItem(listing.id));
@@ -50,7 +52,10 @@ export const ListingCard = memo(function ListingCard({ listing, showStatus = fal
       <Link href={`/listings/${listing.slug}`} className="flex flex-col flex-1">
         
         {/* بخش تصویر */}
-        <div className="aspect-[4/3] bg-surface-2 relative overflow-hidden">
+        <div
+          className="aspect-[4/3] bg-surface-2 relative overflow-hidden"
+          style={enableViewTransition ? { viewTransitionName: `listing-image-${listing.slug}` } : undefined}
+        >
           {listing.primary_image ? (
             <Image
               src={listing.primary_image}

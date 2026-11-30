@@ -9,6 +9,7 @@ export interface QuickLink {
 }
 
 export const QUICK_LINKS: QuickLink[] = [
+  { href: '/ai', label: 'دستیار هوشمند', icon: ICON_PATHS.star, keywords: 'دستیار هوشمند ai assistant جستجو', category: 'tools' },
   { href: '/search', label: 'جستجوی پیشرفته', icon: ICON_PATHS.search, keywords: 'جستجو search فیلتر', category: 'browse' },
   { href: '/news', label: 'اخبار بازار', icon: ICON_PATHS.doc, keywords: 'news اخبار مقاله', category: 'browse' },
   { href: '/market-pulse', label: 'نبض بازار', icon: ICON_PATHS.chart, keywords: 'pulse نبض قیمت', category: 'browse' },

@@ -11,12 +11,16 @@ import { ToastContainer } from '@/components/common/Toast';
 import { CompareBar } from '@/components/common/CompareBar';
 import { PWAProvider } from '@/components/common/PWAProvider';
 import { DeviceDetector } from '@/components/common/DeviceDetector';
+import { ClientEffects } from '@/components/common/ClientEffects';
 import { Analytics } from '@vercel/analytics/next';
+import { LazyMotion, domAnimation } from 'framer-motion';
+import { CommandPaletteProvider } from '@/components/common/CommandPalette';
 import './globals.css';
 
 const vazirmatn = Vazirmatn({
   subsets: ['arabic', 'latin'],
   display: 'swap',
+  weight: ['300', '400', '500', '700'],
   variable: '--font-vazirmatn',
 });
 
@@ -57,8 +61,8 @@ export const metadata: Metadata = {
 // برای کنترل رنگ نوار مرورگر در موبایل (PWA vibe) — منطبق با توکن‌های واقعی تم
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#e8dcd0' },
-    { media: '(prefers-color-scheme: dark)', color: '#0c0c0c' },
+    { media: '(prefers-color-scheme: light)', color: '#f5e3c5' },
+    { media: '(prefers-color-scheme: dark)', color: '#08080a' },
   ],
   width: 'device-width',
   initialScale: 1,
@@ -74,6 +78,8 @@ export default function RootLayout({
     <html lang="fa" dir="rtl" suppressHydrationWarning>
       <body className={`${vazirmatn.variable} font-vazirmatn antialiased bg-background text-foreground overflow-x-hidden`}>
         <ThemeProvider>
+          <LazyMotion features={domAnimation} strict={false}>
+            <CommandPaletteProvider>
           <QueryProvider>
             <PWAProvider>
               <AuthProvider>
@@ -93,10 +99,13 @@ export default function RootLayout({
                 <ToastContainer />
                 <CompareBar />
                 <DeviceDetector />
+                <ClientEffects />
                 <Analytics />
               </AuthProvider>
             </PWAProvider>
           </QueryProvider>
+            </CommandPaletteProvider>
+          </LazyMotion>
         </ThemeProvider>
       </body>
     </html>

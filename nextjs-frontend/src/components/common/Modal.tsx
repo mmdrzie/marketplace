@@ -57,7 +57,7 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
             className="absolute inset-0 bg-overlay/80 backdrop-blur-md"
-            onClick={onClose}
+            onClick={close}
           />
           <motion.div
             ref={modalRef}
@@ -66,7 +66,7 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-            className={cn('relative rounded-3xl max-w-lg w-full border border-border/60 shadow-2xl shadow-primary/[0.03] animate-scale-in overflow-hidden', className)}
+            className={cn('relative rounded-3xl max-w-lg w-full border border-border/60 shadow-2xl shadow-primary/[0.03] overflow-hidden', className)}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Glow border */}
@@ -74,7 +74,7 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
             <div className="relative z-10 rounded-3xl" style={{ background: 'var(--color-glass-bg)', backdropFilter: 'blur(30px)', WebkitBackdropFilter: 'blur(30px)', border: '1px solid var(--color-glass-border)', boxShadow: 'var(--shadow-glass)' }}>
               <div className="flex items-start justify-between gap-4 p-6 pb-0">
                 <h3 id="modal-title" className="text-lg font-bold text-foreground flex-1">{title}</h3>
-                <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors shrink-0">
+                <button onClick={close} aria-label="بستن" className="text-muted-foreground hover:text-foreground transition-colors shrink-0">
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
                 </button>
               </div>

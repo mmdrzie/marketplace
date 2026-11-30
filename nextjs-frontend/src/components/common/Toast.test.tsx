@@ -1,6 +1,24 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import React from 'react';
 import { render, screen, act } from '@testing-library/react';
-import { ToastContainer, toast } from './Toast';
+
+// Toast behaviour (auto-dismiss, content, close) is independent of animation.
+// A lightweight mock keeps the timer assertions deterministic under fake timers.
+const MotionDiv = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
+  function MotionDiv(props, ref) {
+    return <div ref={ref} {...props} />;
+  },
+);
+
+vi.mock('framer-motion', () => ({
+  AnimatePresence: ({ children }: { children: React.ReactNode }) => children,
+  motion: { div: MotionDiv },
+  useMotionValue: () => ({ get: () => 0, set: () => {} }),
+  useReducedMotion: () => false,
+  animate: () => {},
+}));
+
+const { ToastContainer, toast } = await import('./Toast');
 
 describe('Toast', () => {
   beforeEach(() => {

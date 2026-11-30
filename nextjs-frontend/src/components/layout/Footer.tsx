@@ -71,7 +71,6 @@ export function Footer() {
                 { href: '/workshops', label: 'تعمیرکاران و تیونرها' },
                 { href: '/insurance', label: 'بیمه خودرو و ماشین‌آلات' },
                 { href: '/search', label: 'جستجوی پیشرفته' },
-                { href: '/cursor-test', label: 'تست کرسور' },
                 { href: '/dashboard/listings/new', label: 'ثبت آگهی رایگان' },
                 { href: '/pricing', label: 'تعرفه‌ها و خرید اشتراک' },
               ].map((link) => (

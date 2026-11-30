@@ -6,6 +6,7 @@ import { ListingImage } from '@/types';
 
 interface ListingGalleryProps {
   images: ListingImage[];
+  transitionName?: string;
 }
 
 // آیکون مدرن برای حالت بدون عکس
@@ -17,7 +18,7 @@ const ImageIcon = () => (
   </svg>
 );
 
-export function ListingGallery({ images }: ListingGalleryProps) {
+export function ListingGallery({ images, transitionName }: ListingGalleryProps) {
   const [activeIndex, setActiveIndex] = useState(0);
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
@@ -45,7 +46,10 @@ export function ListingGallery({ images }: ListingGalleryProps) {
     <div className="space-y-4">
       
       {/* تصویر اصلی */}
-      <div className="relative aspect-[4/3] glass rounded-3xl overflow-hidden group">
+      <div
+        className="relative aspect-[4/3] glass rounded-3xl overflow-hidden group"
+        style={{ viewTransitionName: transitionName ? `listing-image-${transitionName}` : undefined }}
+      >
         <Image
           src={active.url}
           alt="تصویر آگهی"

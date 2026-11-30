@@ -16,6 +16,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'daily',
       priority: 0.8,
     },
+    {
+      url: `${baseUrl}/ai`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.7,
+    },
     ...['sedan', 'motorcycles', 'tractor-head', 'trailer', 'truck', 'light-truck', 'industrial-machinery', 'agricultural-machinery', 'construction-machinery', 'bus-van', 'parts'].map((slug) => ({
       url: `${baseUrl}/categories/${slug}`,
       lastModified: new Date(),

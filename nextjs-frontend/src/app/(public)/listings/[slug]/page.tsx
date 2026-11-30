@@ -25,8 +25,9 @@ const STATUS_MAP: Record<string, { label: string; className: string }> = {
   archived: { label: 'بایگانی', className: 'bg-surface-2 text-muted-foreground border-border' },
 };
 
-function formatPrice(price: number): string {
-  return price.toLocaleString('fa-IR');
+function formatPrice(price: number | string): string {
+  // API returns bigint as string; prices are stored in rial and shown in toman.
+  return Math.floor(Number(price) / 10).toLocaleString('fa-IR');
 }
 
 export default function ListingDetailPage() {
@@ -108,7 +109,7 @@ export default function ListingDetailPage() {
             <div className="lg:col-span-2 space-y-8">
 
               {/* Gallery */}
-              <ListingGallery images={listing.images || []} />
+              <ListingGallery images={listing.images || []} transitionName={listing.slug} />
 
               {/* Title + actions */}
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">

@@ -63,6 +63,18 @@ const PARALLAX_Y = 14;
 const LIGHT_ALPHA = 1.9;
 const LIGHT_LINE = 2.4;
 
+type NavWithMemory = Navigator & { deviceMemory?: number };
+
+/** Weak hardware: yield to the lightweight mobile effect when it is mounted. */
+function isWeakDevice(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const nav = navigator as NavWithMemory;
+  return (
+    (typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency <= 4) ||
+    (typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 4)
+  );
+}
+
 function parseHex(hex: string): RGB | null {
   const m = hex.trim().match(/^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i);
   if (!m) return null;
@@ -118,6 +130,12 @@ export function ParticleBackground({ className }: { className?: string }) {
     if (typeof window === 'undefined') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
+    const weak = isWeakDevice();
+    // The mobile effect claims the single animation slot on weak devices.
+    // Standalone uses (e.g. /cursor-test) still get a reduced version here.
+    if (weak && document.querySelector('canvas[data-mobile-particles]')) return;
+    const lite = weak;
+
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -140,7 +158,7 @@ export function ParticleBackground({ className }: { className?: string }) {
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
     function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = lite ? 1 : Math.min(window.devicePixelRatio || 1, 2);
       const w = window.innerWidth;
       const h = window.innerHeight;
       cnv.width = Math.round(w * dpr);
@@ -151,7 +169,9 @@ export function ParticleBackground({ className }: { className?: string }) {
 
     function makeParticles(w: number, h: number) {
       const palette = themeRef.current.palette;
-      const count = Math.min(Math.max(Math.floor((w * h) / 17000), 40), 170);
+      const count = lite
+        ? Math.min(Math.max(Math.floor((w * h) / 34000), 24), 55)
+        : Math.min(Math.max(Math.floor((w * h) / 17000), 40), 170);
       const out: Particle[] = [];
       for (let i = 0; i < count; i++) {
         const roll = Math.random();
@@ -219,6 +239,7 @@ export function ParticleBackground({ className }: { className?: string }) {
     };
 
     const onClick = (e: MouseEvent) => {
+      if (lite) return;
       const x = e.clientX;
       const y = e.clientY;
       const waves = wavesRef.current;
@@ -254,9 +275,13 @@ export function ParticleBackground({ className }: { className?: string }) {
       }
     };
 
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('click', onClick);
-    document.addEventListener('mouseleave', onLeave);
+    // Lite mode keeps a single calm particle field — no cursor forces,
+    // waves, comets or embers competing for frames on weak hardware.
+    if (!lite) {
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('click', onClick);
+      document.addEventListener('mouseleave', onLeave);
+    }
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
@@ -430,7 +455,7 @@ export function ParticleBackground({ className }: { className?: string }) {
       const offsetX = parts.map(p => scX * PARALLAX_X * (0.25 + p.layer * 0.7));
       const offsetY = parts.map(p => scY * PARALLAX_Y * (0.35 + p.layer * 0.9));
 
-      const cursorActive = cx > -5000;
+      const cursorActive = !lite && cx > -5000;
       const linkHot = palette[1] ? core[1] : core[0];
 
       for (let i = 0; i < parts.length; i++) {

@@ -20,5 +20,6 @@ export const rateLimits: Record<string, RateLimitEntry> = {
   'conversation:create': config.rateLimits.createConversation,
   'message:send': config.rateLimits.sendMessage,
   'article:view': config.rateLimits.articleView,
+  ai: config.rateLimits.ai,
   admin: config.rateLimits.admin,
 };

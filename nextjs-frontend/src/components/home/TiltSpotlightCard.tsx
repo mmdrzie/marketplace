@@ -41,7 +41,7 @@ export function TiltSpotlightCard({ children, href, onClick }: { children: React
   };
 
   return (
-    <motion.div style={{ perspective: 800 }} className="h-full overflow-hidden rounded-2xl">
+    <motion.div style={{ perspective: 800 }} className="h-full rounded-2xl">
       <motion.div
         style={{ rotateX: rotX, rotateY: rotY, transformStyle: 'preserve-3d', boxShadow: shadowStr }}
         className="h-full"
@@ -64,7 +64,7 @@ export function TiltSpotlightCard({ children, href, onClick }: { children: React
             onClick={onClick}
             onMouseMove={handleMove}
             onMouseLeave={() => { rotX.set(0); rotY.set(0); shadowStr.set(''); }}
-            className="group relative bg-surface/40 border border-border rounded-2xl p-6 flex flex-col items-center justify-center text-center hover:border-primary/40 hover:bg-surface transition-colors duration-300 h-full w-full cursor-pointer"
+            className="group relative bg-surface/40 border border-border rounded-2xl p-6 flex flex-col items-center justify-center text-center hover:border-primary/40 hover:bg-surface transition-colors duration-300 h-full w-full cursor-pointer overflow-hidden"
           >
             <motion.div className="pointer-events-none absolute -inset-px opacity-0 group-hover:opacity-100 transition-opacity duration-300" style={{ background: spotlight }} />
             <div style={{ transform: 'translateZ(30px)' }} className="flex flex-col items-center">

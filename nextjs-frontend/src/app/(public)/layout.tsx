@@ -36,6 +36,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
   const menuLinks = [
     { href: '/', label: 'خانه' },
     { href: '/search', label: 'جستجو' },
+    { href: '/ai', label: 'دستیار هوشمند' },
     { href: '/categories', label: 'دسته‌بندی‌ها' },
     { href: '/news', label: 'اخبار' },
     { href: '/encyclopedia', label: 'دانشنامه' },

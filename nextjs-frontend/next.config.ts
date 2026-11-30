@@ -25,6 +25,7 @@ const nextConfig: NextConfig = bundleAnalyzer({
 
   experimental: {
     optimizePackageImports: ['@tanstack/react-query', 'react-icons', 'framer-motion'],
+    viewTransition: true,
   },
   allowedDevOrigins: (process.env.NEXT_PUBLIC_DEV_ORIGINS || 'localhost').split(',').map(s => s.trim()),
 
