@@ -1,5 +1,11 @@
 export { AiOrb } from './AiOrb';
 export type { AiOrbProps, AiOrbVisualState } from './AiOrb';
+export { NeuralCore } from './NeuralCore';
+export type { NeuralCoreProps } from './NeuralCore';
+export { AiHero } from './AiHero';
+export type { AiHeroProps } from './AiHero';
+export { ChatSidebar } from './ChatSidebar';
+export type { ChatSidebarProps, ChatSummary } from './ChatSidebar';
 export { ChatInput } from './ChatInput';
 export type { ChatInputProps } from './ChatInput';
 export { EmptyHero } from './EmptyHero';

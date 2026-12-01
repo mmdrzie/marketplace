@@ -40,10 +40,10 @@ function parseTranscript(text: string): AiChatMessage[] {
     .filter((message) => message.content.length > 0);
 }
 
-function readStoredConversation(): AiChatMessage[] {
+function readStoredConversation(storageKey: string): AiChatMessage[] {
   if (typeof window === 'undefined') return [];
   try {
-    const raw = window.sessionStorage.getItem(AI_CONVERSATION_STORAGE_KEY);
+    const raw = window.sessionStorage.getItem(storageKey);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (Array.isArray(parsed)) return parsed.filter(isChatMessage).map((m) => ({ ...m }));
@@ -54,10 +54,10 @@ function readStoredConversation(): AiChatMessage[] {
   return [];
 }
 
-function persistConversation(messages: AiChatMessage[]): void {
+function persistConversation(storageKey: string, messages: AiChatMessage[]): void {
   if (typeof window === 'undefined') return;
   try {
-    window.sessionStorage.setItem(AI_CONVERSATION_STORAGE_KEY, JSON.stringify(messages));
+    window.sessionStorage.setItem(storageKey, JSON.stringify(messages));
   } catch {
     // storage full or disabled — the in-memory conversation still works
   }
@@ -78,6 +78,11 @@ function streamError(err: unknown): { code: string; fallback?: string } {
   return { code, ...(fallback !== undefined ? { fallback } : {}) };
 }
 
+export interface UseAssistantStreamOptions {
+  /** Per-conversation key in sessionStorage. Defaults to the legacy single chat. */
+  storageKey?: string;
+}
+
 export interface UseAssistantStreamReturn {
   /** Committed chat turns (the in-flight assistant answer is in `assistantText`). */
   messages: AiChatMessage[];
@@ -90,6 +95,9 @@ export interface UseAssistantStreamReturn {
   error: { code: string; fallback?: string } | null;
   send(text: string, city?: string): Promise<void>;
   stop(): void;
+  /** Clear in-memory state without deleting the stored conversation. */
+  clear(): void;
+  /** Clear in-memory state and delete this conversation's stored transcript. */
   reset(): void;
   /** Let the voice layer drive listening/transcribing/speaking states. */
   setStatus(status: AiStatus): void;
@@ -99,7 +107,8 @@ export interface UseAssistantStreamReturn {
  * Client hook driving POST /api/v1/ai/assistant and its SSE response.
  * Results are only ever taken from `results` events — nothing is synthesised.
  */
-export function useAssistantStream(): UseAssistantStreamReturn {
+export function useAssistantStream(options: UseAssistantStreamOptions = {}): UseAssistantStreamReturn {
+  const storageKey = options.storageKey ?? AI_CONVERSATION_STORAGE_KEY;
   const [messages, setMessages] = useState<AiChatMessage[]>([]);
   const [assistantText, setAssistantText] = useState('');
   const [status, setStatusState] = useState<AiStatus>('idle');
@@ -125,18 +134,17 @@ export function useAssistantStream(): UseAssistantStreamReturn {
     setAssistantText(next);
   }, []);
 
-  // Hydrate after mount to avoid an SSR/client markup mismatch.
+  // Hydrate after mount / conversation switch to avoid an SSR markup mismatch.
   useEffect(() => {
-    const stored = readStoredConversation();
-    if (stored.length === 0) return;
     let cancelled = false;
+    const stored = readStoredConversation(storageKey);
     queueMicrotask(() => {
       if (!cancelled) commitMessages(stored);
     });
     return () => {
       cancelled = true;
     };
-  }, [commitMessages]);
+  }, [storageKey, commitMessages]);
 
   useEffect(
     () => () => {
@@ -155,7 +163,7 @@ export function useAssistantStream(): UseAssistantStreamReturn {
         if (text) {
           const next = [...messagesRef.current, { role: 'assistant' as const, content: text }];
           commitMessages(next);
-          persistConversation(next);
+          persistConversation(storageKey, next);
         }
       }
       if (terminalRef.current === null) {
@@ -163,7 +171,7 @@ export function useAssistantStream(): UseAssistantStreamReturn {
         setStatusState(finalStatus);
       }
     },
-    [commitMessages],
+    [commitMessages, storageKey],
   );
 
   const applyEvent = useCallback(
@@ -220,11 +228,11 @@ export function useAssistantStream(): UseAssistantStreamReturn {
       finalizedRef.current = false;
       terminalRef.current = null;
 
-      const stored = readStoredConversation();
+      const stored = readStoredConversation(storageKey);
       const history = stored.length > 0 ? stored : messagesRef.current;
       const outgoing: AiChatMessage[] = [...history, { role: 'user' as const, content }];
       commitMessages(outgoing);
-      persistConversation(outgoing);
+      persistConversation(storageKey, outgoing);
 
       commitText('');
       setFilters([]);
@@ -290,7 +298,7 @@ export function useAssistantStream(): UseAssistantStreamReturn {
         if (abortRef.current === controller) abortRef.current = null;
       }
     },
-    [applyEvent, commitMessages, commitText, finalize],
+    [applyEvent, commitMessages, commitText, finalize, storageKey],
   );
 
   const stop = useCallback(() => {
@@ -303,7 +311,7 @@ export function useAssistantStream(): UseAssistantStreamReturn {
     if (terminalRef.current === null) finalize('idle');
   }, [finalize]);
 
-  const reset = useCallback(() => {
+  const clear = useCallback(() => {
     abortRef.current?.abort();
     abortRef.current = null;
     generationRef.current++;
@@ -316,14 +324,18 @@ export function useAssistantStream(): UseAssistantStreamReturn {
     setResults([]);
     setError(null);
     setStatusState('idle');
+  }, [commitMessages, commitText]);
+
+  const reset = useCallback(() => {
+    clear();
     if (typeof window !== 'undefined') {
       try {
-        window.sessionStorage.removeItem(AI_CONVERSATION_STORAGE_KEY);
+        window.sessionStorage.removeItem(storageKey);
       } catch {
         // ignore unavailable storage
       }
     }
-  }, [commitMessages, commitText]);
+  }, [clear, storageKey]);
 
   const setStatus = useCallback((next: AiStatus) => {
     setStatusState(next);
@@ -339,6 +351,7 @@ export function useAssistantStream(): UseAssistantStreamReturn {
     error,
     send,
     stop,
+    clear,
     reset,
     setStatus,
   };

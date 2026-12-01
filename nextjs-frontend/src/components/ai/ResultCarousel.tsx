@@ -1,6 +1,8 @@
 'use client';
 
+import { m } from 'framer-motion';
 import type { AiResultItem } from '@/types/ai';
+import { DUR, EASE } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { ResultCard } from './ResultCard';
 
@@ -18,20 +20,25 @@ export function ResultCarousel({
   if (items.length === 0) return null;
 
   return (
-    <section
+    <m.section
       dir="rtl"
-      aria-label="نتایج پیشنهادی دستیار"
-      className={cn(
-        '-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0',
-        '[&::-webkit-scrollbar]:hidden',
-        className,
-      )}
-      style={{ scrollbarWidth: 'none' }}
+      aria-label="نتایج یافتشده در بازارگاه"
+      className={cn('pt-2', className)}
+      initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={reducedMotion ? { duration: 0 } : { duration: DUR.base, ease: EASE }}
     >
-      {items.map((item) => (
-        <ResultCard key={item.id} item={item} reducedMotion={reducedMotion} />
-      ))}
-    </section>
+      <div className="mb-3 flex items-center gap-2">
+        <span className="h-px w-6 bg-amber/40" aria-hidden="true" />
+        <h2 className="text-[11px] font-semibold text-foreground">نتایج یافتشده</h2>
+        <span className="text-[10px] text-muted-foreground">از بازارگاه، قابل باز شدن</span>
+      </div>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+        {items.map((item) => (
+          <ResultCard key={item.id} item={item} reducedMotion={reducedMotion} />
+        ))}
+      </div>
+    </m.section>
   );
 }
 

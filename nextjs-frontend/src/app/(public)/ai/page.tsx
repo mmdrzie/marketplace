@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function AiPage() {
   return (
-    <div className="relative mx-auto flex min-h-[calc(100dvh-9rem)] w-full max-w-5xl flex-col px-4 pb-28 pt-8 md:pb-16">
+    <div className="relative mx-auto flex h-[calc(100dvh-11rem)] w-full max-w-[1600px] flex-col px-3 pt-3 sm:px-5 lg:h-[calc(100dvh-5rem)] lg:pb-4 lg:pt-4">
       <AssistantChat />
     </div>
   );

@@ -82,6 +82,8 @@ const BARGE_IN_THRESHOLD = 0.12;
 export interface UseVoiceSessionOptions {
   onTranscript: (text: string) => void;
   onUserSpeech?: () => void;
+  /** Keep recognition and the mic open between utterances (live call mode). */
+  continuous?: boolean;
 }
 
 export interface UseVoiceSessionReturn {
@@ -108,6 +110,7 @@ export interface UseVoiceSessionReturn {
 export function useVoiceSession({
   onTranscript,
   onUserSpeech,
+  continuous = false,
 }: UseVoiceSessionOptions): UseVoiceSessionReturn {
   const [status, setStatusState] = useState<AiVoiceStatus>('unsupported');
   const [level, setLevel] = useState(0);
@@ -126,10 +129,14 @@ export function useVoiceSession({
 
   const onTranscriptRef = useRef(onTranscript);
   const onUserSpeechRef = useRef(onUserSpeech);
+  const continuousRef = useRef(continuous);
+  const manualStopRef = useRef(false);
+  const startRef = useRef<() => Promise<void>>(() => Promise.resolve());
 
   useEffect(() => {
     onTranscriptRef.current = onTranscript;
     onUserSpeechRef.current = onUserSpeech;
+    continuousRef.current = continuous;
   });
 
   useEffect(() => {
@@ -274,13 +281,14 @@ export function useVoiceSession({
     if (!Ctor) return null;
     const recognition = new Ctor();
     recognition.lang = 'fa-IR';
-    recognition.continuous = false;
+    recognition.continuous = continuousRef.current;
     recognition.interimResults = true;
     recognition.maxAlternatives = 1;
 
     recognition.onresult = (event) => {
       let finalText = '';
-      for (let i = 0; i < event.results.length; i += 1) {
+      const from = continuousRef.current ? (event.resultIndex ?? 0) : 0;
+      for (let i = from; i < event.results.length; i += 1) {
         const result = event.results[i];
         if (result.isFinal) finalText += result[0]?.transcript ?? '';
       }
@@ -289,18 +297,38 @@ export function useVoiceSession({
         return;
       }
       changeStatus('transcribing');
-      cleanupMic();
       onTranscriptRef.current(finalText.trim());
-      recognitionRef.current = null;
-      changeStatus('idle');
+      if (continuousRef.current) {
+        // Keep the mic and the analyser alive — the call stays open.
+        changeStatus('listening');
+      } else {
+        cleanupMic();
+        recognitionRef.current = null;
+        changeStatus('idle');
+      }
     };
     recognition.onerror = (event) => {
       stopRecognition();
+      if (continuousRef.current && !manualStopRef.current) {
+        // `start()` refuses to run while status is 'listening', so drop back to
+        // idle first — otherwise the restart is silently skipped and the mic
+        // never hears anything again.
+        changeStatus('idle');
+        void startRef.current?.();
+        return;
+      }
       cleanupMic();
       changeStatus(mapRecognitionError(event.error));
     };
     recognition.onend = () => {
       recognitionRef.current = null;
+      if (continuousRef.current && !manualStopRef.current) {
+        // Recognition may end on silence; reopen it without releasing the mic.
+        // The idle status is required for start() to accept the restart.
+        changeStatus('idle');
+        void startRef.current?.();
+        return;
+      }
       if (statusRef.current === 'listening' || statusRef.current === 'transcribing') {
         changeStatus('idle');
       }
@@ -315,6 +343,7 @@ export function useVoiceSession({
 
   const start = useCallback(async () => {
     if (!supportedRef.current) return;
+    manualStopRef.current = false;
     if (statusRef.current === 'listening' || statusRef.current === 'transcribing') return;
     if (statusRef.current === 'speaking') {
       onUserSpeechRef.current?.();
@@ -342,8 +371,13 @@ export function useVoiceSession({
     }
   }, [cancelSpeech, changeStatus, createRecognition, ensureMic, startLevelLoop, stopRecognition]);
 
+  useEffect(() => {
+    startRef.current = () => start();
+  }, [start]);
+
   const stop = useCallback(() => {
     if (!supportedRef.current) return;
+    manualStopRef.current = true;
     stopRecognition();
     cleanupMic();
     speakingRef.current = false;
@@ -365,19 +399,44 @@ export function useVoiceSession({
         return;
       }
       cancelSpeech();
-      stopRecognition();
+      if (!continuousRef.current) stopRecognition();
+
+      // Some browsers never fire `onend` for speech synthesis. In a live call
+      // that would leave the session stuck in `speaking` with a dead mic, so a
+      // watchdog reopens the call after an estimated speaking duration.
+      let watchdog: number | null = null;
+      const clearWatchdog = () => {
+        if (watchdog !== null) {
+          window.clearTimeout(watchdog);
+          watchdog = null;
+        }
+      };
 
       const utterance = new UtteranceCtor(text);
       utterance.lang = 'fa-IR';
       utterance.onboundary = () => setLevel(0.14);
       utterance.onend = () => {
+        clearWatchdog();
         speakingRef.current = false;
+        if (continuousRef.current && !manualStopRef.current) {
+          // Recognition may have ended while the answer was spoken; force an
+          // idle state so start() actually reopens the microphone.
+          changeStatus('idle');
+          void startRef.current?.();
+          return;
+        }
         stopLevelLoop();
         cleanupMic();
         changeStatus('idle');
       };
       utterance.onerror = () => {
+        clearWatchdog();
         speakingRef.current = false;
+        if (continuousRef.current && !manualStopRef.current) {
+          changeStatus('idle');
+          void startRef.current?.();
+          return;
+        }
         stopLevelLoop();
         cleanupMic();
         changeStatus('error');
@@ -391,6 +450,25 @@ export function useVoiceSession({
         speakingRef.current = false;
         changeStatus('error');
         return;
+      }
+      if (continuousRef.current) {
+        const duration = Math.min(14000, Math.max(3000, text.length * 120));
+        watchdog = window.setTimeout(() => {
+          if (
+            continuousRef.current &&
+            !manualStopRef.current &&
+            statusRef.current === 'speaking'
+          ) {
+            speakingRef.current = false;
+            try {
+              getSynthesis()?.cancel();
+            } catch {
+              // ignore
+            }
+            changeStatus('idle');
+            void startRef.current?.();
+          }
+        }, duration);
       }
       void ensureMic().then((ok) => {
         if (ok && speakingRef.current) startLevelLoop('speaking');

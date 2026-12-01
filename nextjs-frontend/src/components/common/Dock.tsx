@@ -93,10 +93,10 @@ export function Dock() {
     <>
       <motion.div
         style={{ y: dockYSpring }}
-        className="max-md:hidden fixed top-0 inset-x-0 z-50 pt-14"
+        className="max-md:hidden pointer-events-none fixed top-0 inset-x-0 z-50 pt-14"
       >
         <div className="flex justify-center">
-          <div className="dock-root" role="toolbar" aria-label="Application dock">
+          <div className="dock-root pointer-events-auto" role="toolbar" aria-label="Application dock">
             {NAV_LINKS.map((link) => {
               if (link.isToggle) {
                 return (

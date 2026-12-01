@@ -3,7 +3,19 @@
 import { m } from 'framer-motion';
 import type { AiFilter } from '@/types/ai';
 import { SPRING } from '@/lib/motion';
-import { cn } from '@/lib/utils';
+import { cn, toPersianNumber } from '@/lib/utils';
+
+const FILTER_LABEL: Record<string, string> = {
+  q: 'جستجو',
+  brand: 'برند',
+  model: 'مدل',
+  city: 'شهر',
+  category: 'دسته',
+  priceMin: 'کف قیمت',
+  priceMax: 'سقف قیمت',
+  yearFrom: 'از سال',
+  yearTo: 'تا سال',
+};
 
 export interface IntentChipsProps {
   filters: AiFilter[];
@@ -34,15 +46,15 @@ export function IntentChips({
             ? { duration: 0 }
             : { ...SPRING, delay: index * 0.05 },
         };
+        const numeric = /^\d+$/.test(filter.value);
         const content = (
           <>
-            <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
-              {filter.key}
+            <span className="text-[10px] text-muted-foreground">
+              {FILTER_LABEL[filter.key] ?? filter.key}
             </span>
-            <span className="text-xs font-medium text-foreground">
-              {filter.label}
+            <span className="text-[11px] font-medium text-foreground tabular-nums">
+              {numeric ? toPersianNumber(filter.value) : filter.value}
             </span>
-            <span className="text-[11px] text-amber">{filter.value}</span>
           </>
         );
         const classes = cn(

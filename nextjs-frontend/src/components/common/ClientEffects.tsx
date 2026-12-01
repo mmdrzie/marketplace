@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { usePathname } from 'next/navigation';
 import { useIsTouchDevice } from '@/hooks/useIsTouchDevice';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 
@@ -21,13 +22,16 @@ const MobileParticleBackground = dynamic(
 export function ClientEffects() {
   const isTouch = useIsTouchDevice();
   const reduced = usePrefersReducedMotion();
-  const enabled = !isTouch && !reduced;
+  const pathname = usePathname();
+  // The AI page has its own live core — no ambient particles behind it.
+  const isAiPage = pathname === '/ai';
+  const enabled = !isTouch && !reduced && !isAiPage;
 
   return (
     <>
       {enabled && <CustomCursor />}
       {enabled && <ParticleBackground className="fixed inset-0 z-[1] w-full h-full" />}
-      {!enabled && <MobileParticleBackground />}
+      {!isAiPage && !enabled && <MobileParticleBackground />}
     </>
   );
 }

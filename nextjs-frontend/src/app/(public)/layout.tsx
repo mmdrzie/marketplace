@@ -58,7 +58,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
     <div className="relative min-h-screen flex flex-col bg-background text-foreground">
       
       {/* شبکه نقطه‌ای — بقیه صفحات (همه دستگاه‌ها) */}
-      {pathname !== '/' && (
+      {pathname !== '/' && pathname !== '/ai' && (
         <div className="fixed inset-0 z-0 pointer-events-none">
           <div className="absolute inset-0 bg-grid-pattern opacity-[0.14] dark:opacity-[0.09]" />
         </div>
@@ -117,7 +117,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       <main id="main-content" className="flex-1 relative z-10 pt-16 pb-28 md:pt-16 md:pb-0">
         {children}
       </main>
-      <Footer />
+      {pathname !== '/ai' ? <Footer /> : null}
       <ScrollToTop />
     </div>
   );
