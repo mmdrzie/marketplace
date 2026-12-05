@@ -5,7 +5,6 @@ export default function PaymentSuccessPage() {
   return (
     <FadeIn>
       <div className="relative min-h-[80vh] bg-background text-foreground flex items-center justify-center p-4">
-        <div className="absolute top-0 left-1/3 w-[400px] h-[400px] bg-success/10 rounded-full blur-[150px] z-0 pointer-events-none" />
         <div className="relative z-10 glass rounded-3xl p-10 md:p-14 shadow-2xl max-w-md w-full text-center border border-success/20">
           <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-success/10 flex items-center justify-center">
             <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

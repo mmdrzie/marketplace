@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import dynamic from 'next/dynamic';
-import { Vazirmatn } from 'next/font/google';
+import localFont from 'next/font/local';
 import { QueryProvider } from '@/providers/QueryProvider';
 import { AuthProvider } from '@/providers/AuthProvider';
 import { ThemeProvider } from '@/providers/ThemeProvider';
@@ -17,11 +17,20 @@ import { LazyMotion, domAnimation } from 'framer-motion';
 import { CommandPaletteProvider } from '@/components/common/CommandPalette';
 import './globals.css';
 
-const vazirmatn = Vazirmatn({
-  subsets: ['arabic', 'latin'],
+const vazirmatnArabic = localFont({
+  src: './fonts/ar.woff2',
   display: 'swap',
-  weight: ['300', '400', '500', '700'],
-  variable: '--font-vazirmatn',
+  weight: '100 900',
+  style: 'normal',
+  variable: '--font-vazirmatn-ar',
+});
+
+const vazirmatnLatin = localFont({
+  src: './fonts/latin.woff2',
+  display: 'swap',
+  weight: '100 900',
+  style: 'normal',
+  variable: '--font-vazirmatn-latin',
 });
 
 export const metadata: Metadata = {
@@ -76,7 +85,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="fa" dir="rtl" suppressHydrationWarning>
-      <body className={`${vazirmatn.variable} font-vazirmatn antialiased bg-background text-foreground overflow-x-hidden`}>
+      <body className={`${vazirmatnArabic.variable} ${vazirmatnLatin.variable} antialiased bg-background text-foreground overflow-x-clip`}>
         <ThemeProvider>
           <LazyMotion features={domAnimation} strict={false}>
             <CommandPaletteProvider>

@@ -1,27 +1,35 @@
 'use client';
 
-import { useState, useCallback, Fragment, useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState, useCallback, useSyncExternalStore } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import api from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
 import { SearchBar } from '@/components/search/SearchBar';
 import { FilterPanel } from '@/components/search/FilterPanel';
 import { SortSelect } from '@/components/search/SortSelect';
-import { ListingGrid } from '@/components/listing/ListingGrid';
 import { ListingCard } from '@/components/listing/ListingCard';
+import { FeaturedListingCard } from '@/components/search/FeaturedListingCard';
+import { PrimaryFilterSidebar } from '@/components/search/PrimaryFilterSidebar';
+import { SearchMarketPulse } from '@/components/search/SearchMarketPulse';
 import { EmptyState } from '@/components/common/EmptyState';
 import { SmartAlert } from '@/components/common/SmartAlert';
-import { useSearch } from '@/hooks/useSearch';
-import { useDebounce } from '@/hooks/useDebounce';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ICON_PATHS } from '@/lib/icons';
-import { GlassSelect } from '@/components/common/GlassSelect';
-import { FilterButton } from '@/components/common/FilterButton';
 import { SkeletonListings } from '@/components/common/Skeleton';
+import { GlassSelect } from '@/components/common/GlassSelect';
+import { useSearchInfinite } from '@/hooks/useSearch';
+import { useDebounce } from '@/hooks/useDebounce';
+import { ICON_PATHS } from '@/lib/icons';
+import { cn } from '@/lib/utils';
 import type { Listing } from '@/types';
 
-const Icon = ({ d, className = "w-5 h-5" }: { d: string; className?: string }) => (
+const GLOBE_PATH = 'M12 2a10 10 0 100 20 10 10 0 000-20z M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z';
+
+const POPULAR_SEARCHES = ['لودر کوماتسو', 'تراکتور مسی فرگوسن', 'پژو ۲۰۷', 'کامیون فوتون'];
+
+const Icon = ({ d, className = 'h-5 w-5' }: { d: string; className?: string }) => (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={className}>
     <path d={d} />
   </svg>
@@ -65,8 +73,15 @@ const DEFAULT_FILTERS: Filters = {
   cylinders: '', drivetrain: '',
 };
 
-function findDeep(cat: { slug: string; children?: { slug: string; name: string }[] }, slug: string): { slug: string; name: string } | null {
-  if (cat.slug === slug) return { slug: cat.slug, name: (cat as any).name || slug };
+const ATTR_LABELS: Record<string, string> = {
+  origin: 'وارداتی',
+  import_country: 'کشور مبدأ',
+};
+
+type CategoryNode = { slug: string; name?: string; children?: CategoryNode[] };
+
+function findDeep(cat: CategoryNode, slug: string): { slug: string; name: string } | null {
+  if (cat.slug === slug) return { slug: cat.slug, name: cat.name || slug };
   if (!cat.children) return null;
   for (const child of cat.children) {
     const found = findDeep(child, slug);
@@ -75,8 +90,26 @@ function findDeep(cat: { slug: string; children?: { slug: string; name: string }
   return null;
 }
 
+function findCategoryNode(cats: CategoryNode[], slug: string): CategoryNode | null {
+  for (const cat of cats) {
+    if (cat.slug === slug) return cat;
+    const child = cat.children ? findCategoryNode(cat.children, slug) : null;
+    if (child) return child;
+  }
+  return null;
+}
+
+/** Top-level categories have no listings of their own; include every branch. */
+function collectCategorySlugs(cat: CategoryNode): string[] {
+  return [cat.slug, ...(cat.children ?? []).flatMap(collectCategorySlugs)];
+}
+
 function parseFiltersFromParams(sp: URLSearchParams): Filters {
   const attr: Record<string, string> = {};
+  for (const key of ['origin', 'import_country']) {
+    const value = sp.get(key);
+    if (value) attr[key] = value;
+  }
   const rawCat = sp.get('category') || '';
   const rawSub = sp.get('subcategories') || '';
   const hasCommas = rawCat.includes(',');
@@ -109,8 +142,18 @@ function parseFiltersFromParams(sp: URLSearchParams): Filters {
   };
 }
 
-function filtersToParams(filters: Filters, query: string, page: number): Record<string, unknown> {
-  const cat = filters.subcategories || filters.category || undefined;
+/** The filter UI works in Toman; the API stores and filters in Rial. */
+function tomanToRial(value: string): number | undefined {
+  const amount = Number(value);
+  return Number.isFinite(amount) && amount > 0 ? Math.round(amount * 10) : undefined;
+}
+
+function filtersToParams(filters: Filters, query: string, categories: CategoryNode[]): Record<string, unknown> {
+  let cat = filters.subcategories || filters.category || undefined;
+  if (!filters.subcategories && filters.category && categories.length) {
+    const node = findCategoryNode(categories, filters.category);
+    if (node?.children?.length) cat = collectCategorySlugs(node).join(',');
+  }
   return {
     q: query || undefined,
     category: cat,
@@ -120,8 +163,8 @@ function filtersToParams(filters: Filters, query: string, page: number): Record<
     model: filters.model || undefined,
     year_from: filters.year_from || undefined,
     year_to: filters.year_to || undefined,
-    price_min: filters.price_min || undefined,
-    price_max: filters.price_max || undefined,
+    price_min: tomanToRial(filters.price_min),
+    price_max: tomanToRial(filters.price_max),
     seller_type: filters.seller_type || undefined,
     mileage_from: filters.mileage_from || undefined,
     mileage_to: filters.mileage_to || undefined,
@@ -136,9 +179,20 @@ function filtersToParams(filters: Filters, query: string, page: number): Record<
     cylinders: filters.cylinders || undefined,
     drivetrain: filters.drivetrain || undefined,
     sort: filters.sort,
-    page,
+    per_page: 12,
     ...filters.attributeFilters,
   };
+}
+
+function formatCompactPrice(price: number): string {
+  const toman = Math.floor(price / 10);
+  if (toman >= 1_000_000_000) {
+    return `${(toman / 1_000_000_000).toLocaleString('fa-IR', { maximumFractionDigits: 1 })} میلیارد تومان`;
+  }
+  if (toman >= 1_000_000) {
+    return `${(toman / 1_000_000).toLocaleString('fa-IR', { maximumFractionDigits: 0 })} میلیون تومان`;
+  }
+  return `${toman.toLocaleString('fa-IR')} تومان`;
 }
 
 export default function SearchPage() {
@@ -150,31 +204,79 @@ export default function SearchPage() {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [isSearchSaved, setIsSearchSaved] = useState(false);
   const [filters, setFilters] = useState<Filters>(() => parseFiltersFromParams(sp));
-  const [page, setPage] = useState(Number(sp.get('page')) || 1);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const filterDialogRef = useRef<HTMLDivElement>(null);
+  const [showAdvancedFab, setShowAdvancedFab] = useState(false);
+  /* Portals need the DOM; this also lets AnimatePresence play the close animation. */
+  const hydrated = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
   const debouncedQuery = useDebounce(query, 300);
 
   const { data: apiCategories } = useQuery({
     queryKey: queryKeys.categories.all,
     queryFn: async () => (await api.get('/categories')).data.data,
-    retry: 1, staleTime: 300000,
+    retry: 1,
+    staleTime: 300000,
   });
   const { data: apiProvinces } = useQuery({
     queryKey: queryKeys.categories.provinces,
     queryFn: async () => (await api.get('/provinces')).data.data as Array<{ id: number; name: string; slug: string; cities: Array<{ id: number; name: string }> }>,
-    retry: 2, staleTime: 300000,
+    retry: 2,
+    staleTime: 300000,
   });
 
   const categories = apiCategories ?? [];
   const provinces = apiProvinces ?? [];
 
-  const searchParams = filtersToParams(filters, debouncedQuery, page);
+  const searchParams = filtersToParams(filters, debouncedQuery, categories);
+  const {
+    data,
+    isLoading,
+    isError,
+    isFetching,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
+    refetch,
+  } = useSearchInfinite(searchParams);
 
-  const { data, isLoading, isError } = useSearch(searchParams);
-  const total = data?.meta?.total || 0;
-  const lastPage = data?.meta?.last_page || 1;
+  const results = useMemo<Listing[]>(
+    () => data?.pages.flatMap((page) => page.data) ?? [],
+    [data],
+  );
+  const total = data?.pages[0]?.meta?.total ?? 0;
+  const loadedCount = results.length;
+  const featured = results[0];
+  const listResults = results.slice(1);
 
-  // Sync URL on filter/page/query change
+  const marketStats = useMemo(() => {
+    const prices = results
+      .map((listing) => Number(listing.price))
+      .filter((price) => Number.isFinite(price) && price > 0);
+    const sellers = new Set(results.map((listing) => listing.seller_name).filter(Boolean));
+    const verifiedSellers = new Set(
+      results
+        .filter((listing) => listing.seller_verified)
+        .map((listing) => listing.seller_name)
+        .filter(Boolean),
+    );
+    return {
+      averagePrice: prices.length ? prices.reduce((sum, price) => sum + price, 0) / prices.length : null,
+      lowestPrice: prices.length ? Math.min(...prices) : null,
+      totalViews: results.reduce((sum, listing) => sum + (Number(listing.views) || 0), 0),
+      sellerCount: sellers.size,
+      verifiedSellerCount: verifiedSellers.size,
+    };
+  }, [results]);
+
+  const { averagePrice, lowestPrice, totalViews, sellerCount, verifiedSellerCount } = marketStats;
+
+  /* URL stays shareable, but pagination is not part of it anymore. */
   useEffect(() => {
     const params = new URLSearchParams();
     if (debouncedQuery) params.set('q', debouncedQuery);
@@ -202,13 +304,14 @@ export default function SearchPage() {
     if (filters.body_condition) params.set('body_condition', filters.body_condition);
     if (filters.cylinders) params.set('cylinders', filters.cylinders);
     if (filters.drivetrain) params.set('drivetrain', filters.drivetrain);
-    if (page > 1) params.set('page', String(page));
+    Object.entries(filters.attributeFilters).forEach(([key, value]) => {
+      if (value) params.set(key, value);
+    });
     const qs = params.toString();
     router.replace(qs ? `/search?${qs}` : '/search', { scroll: false });
-  }, [debouncedQuery, filters, page, router]);
+  }, [debouncedQuery, filters, router]);
 
-  // Normalize URL state: when subcategories are set but category is empty,
-  // find the parent from the category tree (handles homepage multi-select redirect)
+  /* Homepage category redirects can arrive as comma-separated subcategories. */
   useEffect(() => {
     if (!apiCategories?.length) return;
     if (!filters.subcategories || filters.category) return;
@@ -216,345 +319,670 @@ export default function SearchPage() {
     for (const top of apiCategories) {
       const childSlugs = (top.children ?? []).map((c: { slug: string }) => c.slug);
       if (slugs.some((s: string) => childSlugs.includes(s))) {
-        setFilters(prev => ({ ...prev, category: top.slug }));
+        // Normalize URL state coming from the homepage category links.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setFilters((prev) => ({ ...prev, category: top.slug }));
         break;
       }
     }
-  }, [apiCategories]);
+  }, [apiCategories, filters.subcategories, filters.category]);
 
   const updateFilters = useCallback((newFilters: Filters) => {
     setFilters(newFilters);
-    setPage(1);
   }, []);
 
+  const resetPrimaryFilters = useCallback(() => {
+    setFilters((prev) => ({
+      ...prev,
+      category: '',
+      subcategories: '',
+      brand: '',
+      model: '',
+      province_id: '',
+      city_id: '',
+      price_min: '',
+      price_max: '',
+      has_photo: '',
+      has_price: '',
+    }));
+  }, []);
+
+  const primaryFilterCount = useMemo(() => {
+    const subcategories = filters.subcategories.split(',').filter(Boolean).length;
+    return (
+      [
+        filters.category,
+        filters.brand,
+        filters.model,
+        filters.province_id,
+        filters.city_id,
+        filters.price_min,
+        filters.price_max,
+        filters.has_photo,
+        filters.has_price,
+      ].filter(Boolean).length + subcategories
+    );
+  }, [filters]);
+
+  const averageLabel = averagePrice ? formatCompactPrice(averagePrice) : '—';
+  const lowestLabel = lowestPrice ? formatCompactPrice(lowestPrice) : '—';
+  const sellerMetric = verifiedSellerCount || sellerCount;
+  const sellerMetricLabel = verifiedSellerCount ? 'فروشنده تأییدشده' : 'فروشنده';
+
+  /* Infinite scroll sentinel. */
+  useEffect(() => {
+    const node = sentinelRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting) && hasNextPage && !isFetchingNextPage) {
+          void fetchNextPage();
+        }
+      },
+      { rootMargin: '520px 0px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  /* Once the result box leaves the viewport, the advanced-filter action becomes
+     a floating button at the bottom — the same pattern as mobile. */
+  useEffect(() => {
+    const node = toolbarRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowAdvancedFab(!entry.isIntersecting && entry.boundingClientRect.top < 0),
+      { threshold: 0, rootMargin: '-96px 0px 0px 0px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  /* Modal scroll lock, focus trap and focus restoration. */
+  useEffect(() => {
+    if (!showFilter) return;
+    const previousOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement as HTMLElement | null;
+    document.body.style.overflow = 'hidden';
+    filterDialogRef.current?.focus();
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowFilter(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusables = filterDialogRef.current?.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusables?.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === filterDialogRef.current)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', onKey);
+      previousFocus?.focus?.();
+    };
+  }, [showFilter]);
+
   const categoryLabel = categories?.find(
-    (c: { slug: string; name: string }) => c.slug === filters.category
+    (c: { slug: string; name: string }) => c.slug === filters.category,
   )?.name;
 
   const provinceLabel = provinces?.find(
-    (p: { id: number; name: string }) => String(p.id) === filters.province_id
+    (p: { id: number; name: string }) => String(p.id) === filters.province_id,
   )?.name;
 
   const subcatNames = useMemo(() => {
     if (!filters.subcategories || !apiCategories) return [];
     const slugs = filters.subcategories.split(',');
-    return slugs.map(s => {
+    return slugs.map((slug) => {
       for (const top of apiCategories) {
-        const found = findDeep(top, s);
-        if (found) return { slug: s, name: found.name };
+        const found = findDeep(top, slug);
+        if (found) return { slug, name: found.name };
       }
-      return { slug: s, name: s };
+      return { slug, name: slug };
     });
   }, [filters.subcategories, apiCategories]);
 
-  const ACTIVE_FILTER_LABELS: Record<string, string> = {
-    seller_type: 'نوع فروشنده',
-    mileage_zero: 'صفر کیلومتر',
-    gearbox: 'گیربکس',
-    has_photo: 'عکس دار',
-    has_price: 'قیمت دار',
-    color: 'رنگ',
-  };
-
-  const activeFilters = [
-    filters.brand && { key: 'brand', label: filters.brand },
-    filters.model && { key: 'model', label: filters.model },
-    filters.year_from && { key: 'year_from', label: `از ${filters.year_from}` },
-    filters.year_to && { key: 'year_to', label: `تا ${filters.year_to}` },
-    filters.price_min && { key: 'price_min', label: `قیمت از ${Number(filters.price_min).toLocaleString('fa-IR')}` },
-    filters.price_max && { key: 'price_max', label: `قیمت تا ${Number(filters.price_max).toLocaleString('fa-IR')}` },
-    filters.category && { key: 'category', label: categoryLabel || filters.category },
-    filters.province_id && { key: 'province_id', label: provinceLabel || filters.province_id },
-    filters.seller_type && { key: 'seller_type', label: `${ACTIVE_FILTER_LABELS.seller_type}: ${filters.seller_type === 'personal' ? 'شخصی' : 'نمایشگاه'}` },
-    filters.mileage_zero && { key: 'mileage_zero', label: ACTIVE_FILTER_LABELS.mileage_zero },
-    filters.mileage_from && { key: 'mileage_from', label: `کارکرد از ${Number(filters.mileage_from).toLocaleString('fa-IR')}` },
-    filters.mileage_to && { key: 'mileage_to', label: `کارکرد تا ${Number(filters.mileage_to).toLocaleString('fa-IR')}` },
-    filters.gearbox && { key: 'gearbox', label: `${ACTIVE_FILTER_LABELS.gearbox}: ${filters.gearbox === 'automatic' ? 'اتوماتیک' : 'دنده‌ای'}` },
-    filters.has_photo && { key: 'has_photo', label: ACTIVE_FILTER_LABELS.has_photo },
-    filters.has_price && { key: 'has_price', label: ACTIVE_FILTER_LABELS.has_price },
-    filters.color && { key: 'color', label: `${ACTIVE_FILTER_LABELS.color}: ${filters.color}` },
-    filters.fuel_type && { key: 'fuel_type', label: `سوخت: ${filters.fuel_type}` },
-    filters.special_case && { key: 'special_case', label: `ویژه: ${filters.special_case}` },
-    filters.body_condition && { key: 'body_condition', label: `بدنه: ${filters.body_condition}` },
-    filters.cylinders && { key: 'cylinders', label: filters.cylinders },
-    filters.drivetrain && { key: 'drivetrain', label: `دیفرانسیل: ${filters.drivetrain}` },
-    ...subcatNames.map(s => ({ key: `subcat:${s.slug}`, label: s.name })),
-  ].filter(Boolean) as { key: string; label: string }[];
+  const activeFilters = useMemo(() => {
+    const labels: Record<string, string> = {
+      seller_type: 'نوع فروشنده',
+      mileage_zero: 'صفر کیلومتر',
+      gearbox: 'گیربکس',
+      has_photo: 'عکس دار',
+      has_price: 'قیمت دار',
+      color: 'رنگ',
+    };
+    return [
+      filters.brand && { key: 'brand', label: filters.brand },
+      filters.model && { key: 'model', label: filters.model },
+      filters.year_from && { key: 'year_from', label: `از ${filters.year_from}` },
+      filters.year_to && { key: 'year_to', label: `تا ${filters.year_to}` },
+      filters.price_min && { key: 'price_min', label: `قیمت از ${Number(filters.price_min).toLocaleString('fa-IR')} تومان` },
+      filters.price_max && { key: 'price_max', label: `قیمت تا ${Number(filters.price_max).toLocaleString('fa-IR')} تومان` },
+      filters.category && { key: 'category', label: categoryLabel || filters.category },
+      filters.province_id && { key: 'province_id', label: `استان: ${provinceLabel || filters.province_id}` },
+      filters.seller_type && { key: 'seller_type', label: `${labels.seller_type}: ${filters.seller_type === 'personal' ? 'شخصی' : 'نمایشگاه'}` },
+      filters.mileage_zero && { key: 'mileage_zero', label: labels.mileage_zero },
+      filters.mileage_from && { key: 'mileage_from', label: `کارکرد از ${Number(filters.mileage_from).toLocaleString('fa-IR')}` },
+      filters.mileage_to && { key: 'mileage_to', label: `کارکرد تا ${Number(filters.mileage_to).toLocaleString('fa-IR')}` },
+      filters.gearbox && { key: 'gearbox', label: `${labels.gearbox}: ${filters.gearbox === 'automatic' ? 'اتوماتیک' : 'دنده‌ای'}` },
+      filters.has_photo && { key: 'has_photo', label: labels.has_photo },
+      filters.has_price && { key: 'has_price', label: labels.has_price },
+      filters.color && { key: 'color', label: `${labels.color}: ${filters.color}` },
+      filters.fuel_type && { key: 'fuel_type', label: `سوخت: ${filters.fuel_type}` },
+      filters.special_case && { key: 'special_case', label: `ویژه: ${filters.special_case}` },
+      filters.body_condition && { key: 'body_condition', label: `بدنه: ${filters.body_condition}` },
+      filters.cylinders && { key: 'cylinders', label: filters.cylinders },
+      filters.drivetrain && { key: 'drivetrain', label: `دیفرانسیل: ${filters.drivetrain}` },
+      ...subcatNames.map((s) => ({ key: `subcat:${s.slug}`, label: s.name })),
+      ...Object.entries(filters.attributeFilters)
+        .filter(([, value]) => value)
+        .map(([key, value]) => ({
+          key: `attr:${key}`,
+          label: `${ATTR_LABELS[key] || key}: ${value}`,
+        })),
+    ].filter(Boolean) as { key: string; label: string }[];
+  }, [filters, categoryLabel, provinceLabel, subcatNames]);
 
   const removeFilter = (key: string) => {
+    if (key === 'category') {
+      // A subcategory cannot survive on its own; clear the whole branch.
+      updateFilters({ ...filters, category: '', subcategories: '' });
+      return;
+    }
     if (key.startsWith('subcat:')) {
       const slug = key.slice(7);
-      const next = filters.subcategories.split(',').filter(s => s !== slug).join(',');
+      const next = filters.subcategories.split(',').filter((item) => item !== slug).join(',');
       updateFilters({ ...filters, subcategories: next });
+      return;
+    }
+    if (key.startsWith('attr:')) {
+      const attrKey = key.slice(5);
+      const next = { ...filters.attributeFilters };
+      delete next[attrKey];
+      updateFilters({ ...filters, attributeFilters: next });
       return;
     }
     updateFilters({ ...filters, [key]: '' });
   };
 
-  const renderPagination = () => {
-    if (lastPage <= 1) return null;
-    const pages: (number | string)[] = [];
-    const maxPagesToShow = 5;
-    let startPage = Math.max(1, page - 2);
-    const endPage = Math.min(lastPage, startPage + maxPagesToShow - 1);
-    if (endPage - startPage + 1 < maxPagesToShow) {
-      startPage = Math.max(1, endPage - maxPagesToShow + 1);
-    }
-    if (startPage > 1) {
-      pages.push(1);
-      if (startPage > 2) pages.push('...');
-    }
-    for (let i = startPage; i <= endPage; i++) pages.push(i);
-    if (endPage < lastPage) {
-      if (endPage < lastPage - 1) pages.push('...');
-      pages.push(lastPage);
-    }
-    return pages;
-  };
+  const toggleSavedSearch = () => setIsSearchSaved((saved) => !saved);
 
-  return (
-    <div className="relative min-h-screen text-foreground overflow-hidden">
-            <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[150px] -z-0 pointer-events-none" />
-      <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-primary/5 rounded-full blur-[130px] -z-0 pointer-events-none" />
+  const emptyState = (
+    <div className="glass rounded-3xl border border-border-subtle px-6 py-20 text-center">
+      <EmptyState
+        icon="search"
+        title="نتیجه‌ای یافت نشد"
+        description="عبارت جستجو یا فیلترهای خود را تغییر دهید"
+      />
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+        <button type="button" className="btn btn-glass" onClick={() => updateFilters(DEFAULT_FILTERS)}>
+          پاک کردن فیلترها
+        </button>
+        <Link href="/ai" className="btn btn-primary">
+          پرسش از دستیار
+        </Link>
+      </div>
+    </div>
+  );
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 py-12 md:py-16">
-
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-          <div>
-            <span className="inline-flex items-center gap-2 border border-border bg-surface/40 px-4 py-1.5 rounded-full text-xs text-muted-foreground mb-4 backdrop-blur-sm">
-              <span className="w-1.5 h-1.5 bg-primary rounded-full motion-safe:animate-pulse" />
-              ADVANCED SEARCH
-            </span>
-            <h1 className="text-3xl md:text-4xl font-bold tracking-tighter text-foreground">کاوش هوشمند در بازار</h1>
-            <p className="text-muted-foreground mt-2 text-sm md:text-base font-light">دقیق‌ترین ماشین‌آلات را با فیلترهای تخصصی پیدا کنید</p>
-          </div>
-          <button
-            onClick={() => setIsSearchSaved(!isSearchSaved)}
-            className={`btn ${isSearchSaved ? 'btn-primary' : 'btn-glass'} rounded-full flex items-center gap-2 shrink-0`}
+  const filterModal = (
+    <AnimatePresence>
+      {showFilter && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-[100] flex items-end justify-center md:items-center md:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="فیلترهای پیشرفته"
+        >
+          <div
+            className="absolute inset-0 bg-overlay backdrop-blur-md"
+            onClick={() => setShowFilter(false)}
+          />
+          <motion.div
+            ref={filterDialogRef}
+            tabIndex={-1}
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 24, scale: 0.98 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 30 }}
+            className="glass-strong relative flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-3xl border border-glass-border shadow-2xl outline-none md:max-h-[88dvh] md:rounded-3xl"
           >
-            <Icon d={ICON_PATHS.bell} className="w-4 h-4" />
-            {isSearchSaved ? 'اعلان فعال شد' : 'ذخیره جستجو'}
-          </button>
-        </div>
-
-        <div className="glass rounded-3xl p-3 mb-6 border border-border-subtle">
-          <SearchBar value={query} onChange={setQuery} />
-        </div>
-
-        <div className="mb-6"><SmartAlert /></div>
-
-          <div className="flex flex-col md:flex-row gap-6">
-
-          {/* Main Results Area */}
-          <div className="flex-1 min-w-0">
-
-            {/* Results Toolbar */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 glass rounded-2xl p-4 border border-border-subtle gap-3">
-              <div className="flex items-center gap-3">
-                <FilterButton
-                  onClick={() => setShowFilter(true)}
-                  count={activeFilters.length}
-                  className="px-4 py-2 rounded-full"
-                />
-                <div>
-                  <span className="text-xl md:text-2xl font-bold text-foreground tracking-tighter">{total.toLocaleString('fa-IR')}</span>
-                  <span className="text-sm text-muted-foreground mr-1">آگهی یافت شد</span>
+            <div className="flex shrink-0 items-center justify-between gap-4 border-b border-border-subtle bg-background/70 px-5 py-4 backdrop-blur-xl">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+                  <Icon d={ICON_PATHS.filter} className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="text-sm font-bold text-foreground md:text-base">فیلترهای پیشرفته</h2>
+                  <p className="mt-0.5 text-[10px] text-muted-foreground">همه گزینه‌های بازار، یک‌جا</p>
                 </div>
               </div>
-              <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-                <div className="flex items-center gap-1 p-1 rounded-full bg-surface-2/50 border border-border-subtle">
-                  <button
-                    onClick={() => setViewMode('grid')}
-                    className={`p-1.5 rounded-full transition-colors ${viewMode === 'grid' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-                  >
-                    <Icon d={ICON_PATHS.grid} className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => setViewMode('list')}
-                    className={`p-1.5 rounded-full transition-colors ${viewMode === 'list' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-                  >
-                    <Icon d={ICON_PATHS.list} className="w-4 h-4" />
-                  </button>
-                </div>
-                <SortSelect
-                  value={filters.sort}
-                  onChange={(sort) => updateFilters({ ...filters, sort })}
-                />
+              <div className="flex shrink-0 items-center gap-2">
+                <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-primary px-2 text-[10px] font-bold text-primary-foreground">
+                  {activeFilters.length.toLocaleString('fa-IR')}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowFilter(false)}
+                  className="btn-icon h-9 w-9"
+                  aria-label="بستن فیلترها"
+                >
+                  <Icon d={ICON_PATHS.close} className="h-4 w-4" />
+                </button>
               </div>
             </div>
 
-            {/* Active Filter Chips */}
-            {activeFilters.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2 mb-6">
-                {activeFilters.map((chip) => (
-                  <button
-                    key={chip.key}
-                    onClick={() => removeFilter(chip.key)}
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-medium hover:bg-primary/20 transition-colors"
-                  >
-                    {chip.label}
-                    <Icon d={ICON_PATHS.close} className="w-3 h-3" />
-                  </button>
-                ))}
-                <button
-                  onClick={() => updateFilters(DEFAULT_FILTERS)}
-                  className="text-xs text-muted-foreground hover:text-destructive transition-colors px-2"
-                >
-                  حذف همه
-                </button>
-              </div>
-            )}
-
-            {/* Loading State */}
-            {isLoading ? (
-              <SkeletonListings count={8} />
-            ) : isError ? (
-              <div className="glass rounded-2xl p-12 text-center">
-                <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-destructive/10 border border-destructive/20 flex items-center justify-center">
-                  <Icon d={ICON_PATHS.alert} className="h-8 w-8 text-destructive" />
-                </div>
-                <h3 className="text-lg font-bold text-foreground mb-1">خطا در جستجو</h3>
-                <p className="text-sm text-muted-foreground mb-4">مشکلی در دریافت نتایج پیش آمده است. دوباره تلاش کنید.</p>
-                <button onClick={() => window.location.reload()} className="btn btn-primary">
-                  تلاش مجدد
-                </button>
-              </div>
-            ) : data?.data?.length > 0 ? (
-              <Fragment>
-                {viewMode === 'list' ? (
-                  <div className="flex flex-col gap-4">
-                    {data.data.map((listing: Listing) => (
-                      <ListingCard key={listing.id} listing={listing} />
-                    ))}
-                  </div>
-                ) : (
-                  <ListingGrid listings={data.data} />
-                )}
-                {lastPage > 1 && (
-                  <div className="flex justify-center items-center gap-2 mt-12" dir="ltr">
-                    <button
-                      onClick={() => setPage(Math.max(1, page - 1))}
-                      disabled={page <= 1}
-                      className="w-10 h-10 rounded-full flex items-center justify-center btn btn-glass disabled:opacity-30 disabled:cursor-not-allowed p-0"
-                    >
-                      <Icon d={ICON_PATHS.chevron_left} className="w-4 h-4" />
-                    </button>
-                    {renderPagination()?.map((p, i) => (
-                      typeof p === 'number' ? (
-                        <button
-                          key={i}
-                          onClick={() => setPage(p)}
-                          className={`w-10 h-10 rounded-full text-sm font-bold transition-all duration-200 p-0 flex items-center justify-center ${
-                            page === p ? 'btn btn-primary shadow-md shadow-primary/30' : 'btn btn-glass hover:bg-surface-2'
-                          }`}
-                        >
-                          {p}
-                        </button>
-                      ) : (
-                        <span key={i} className="w-10 h-10 flex items-center justify-center text-muted-foreground">...</span>
-                      )
-                    ))}
-                    <button
-                      onClick={() => setPage(Math.min(lastPage, page + 1))}
-                      disabled={page >= lastPage}
-                      className="w-10 h-10 rounded-full flex items-center justify-center btn btn-glass disabled:opacity-30 disabled:cursor-not-allowed p-0"
-                    >
-                      <Icon d={ICON_PATHS.chevron_right} className="w-4 h-4" />
-                    </button>
-                  </div>
-                )}
-              </Fragment>
-            ) : (
-              <div className="bg-surface/30 border border-border rounded-3xl py-24 flex items-center justify-center">
-                <EmptyState
-                  icon="search"
-                  title="نتیجه‌ای یافت نشد"
-                  description="متن جستجو یا فیلترهای خود را تغییر دهید"
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 md:p-6">
+              <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
+                <FilterPanel
+                  filters={filters}
+                  onFilterChange={updateFilters}
+                  categories={categories}
+                  provinces={provinces}
+                  showHeader={false}
                 />
+
+                <aside className="space-y-4">
+                  <div className="rounded-2xl border border-border-subtle bg-surface-2/30 p-4">
+                    <div className="mb-3 flex items-center gap-2">
+                      <Icon d={GLOBE_PATH} className="h-4 w-4 text-primary" />
+                      <span className="text-xs font-bold text-muted-foreground">وارداتی</span>
+                    </div>
+                    <div className="space-y-3">
+                      <GlassSelect
+                        value={filters.attributeFilters.origin || ''}
+                        onChange={(value) => updateFilters({ ...filters, attributeFilters: { ...filters.attributeFilters, origin: value } })}
+                        options={[
+                          { value: 'وارداتی (طرح نوین)', label: 'وارداتی (طرح نوین)' },
+                          { value: 'وارداتی (شمال)', label: 'وارداتی (شمال)' },
+                          { value: 'وارداتی (منطقه آزاد)', label: 'وارداتی (منطقه آزاد)' },
+                          { value: 'وارداتی (تهران)', label: 'وارداتی (تهران)' },
+                        ]}
+                        placeholder="همه خودروها"
+                      />
+                      <GlassSelect
+                        value={filters.attributeFilters.import_country || ''}
+                        onChange={(value) => updateFilters({ ...filters, attributeFilters: { ...filters.attributeFilters, import_country: value } })}
+                        options={['آلمان', 'ژاپن', 'کره جنوبی', 'چین', 'آمریکا', 'فرانسه', 'ایتالیا', 'انگلستان', 'سوئد', 'ترکیه', 'هند'].map((country) => ({ value: country, label: country }))}
+                        placeholder="کشور مبدأ"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-primary/15 bg-primary/5 p-4">
+                    <div className="flex items-center gap-2 text-[11px] font-bold text-primary">
+                      <span className="h-1.5 w-1.5 rounded-full bg-success motion-safe:animate-pulse" />
+                      بینش بازار
+                    </div>
+                    <p className="mt-2 text-xs leading-6 text-muted-foreground">
+                      میانگین قیمت نتایج فعلی{' '}
+                      <b className="font-bold text-foreground">
+                        {averagePrice ? formatCompactPrice(averagePrice) : '—'}
+                      </b>{' '}
+                      است.
+                    </p>
+                  </div>
+
+                  <p className="px-1 text-[10px] leading-5 text-muted-foreground">
+                    فیلترها به‌صورت زنده روی نتایج اعمال می‌شوند؛ برای بستن این پنجره دکمه «نمایش آگهی‌ها» را بزنید.
+                  </p>
+                </aside>
               </div>
-            )}
+            </div>
+
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-border-subtle bg-background/70 px-5 py-4 backdrop-blur-xl">
+              <div className="text-xs text-muted-foreground">
+                <b className="font-bold text-foreground">{total.toLocaleString('fa-IR')}</b> آگهی مطابق فیلترها
+                {isFetching && <span className="mr-2 text-[10px] text-primary">در حال به‌روزرسانی…</span>}
+              </div>
+              <div className="flex w-full items-center gap-2 sm:w-auto">
+                {activeFilters.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => updateFilters(DEFAULT_FILTERS)}
+                    className="btn btn-glass flex-1 sm:flex-none"
+                  >
+                    پاک کردن همه
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowFilter(false)}
+                  className="btn btn-primary min-w-40 flex-1 sm:flex-none"
+                >
+                  نمایش {total.toLocaleString('fa-IR')} آگهی
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+
+  return (
+    <div className="relative min-h-screen pb-24 text-foreground lg:pb-16">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 py-8 md:py-12">
+        {/* ===== masthead ===== */}
+        <div className="mb-6">
+          <p className="mb-2 flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
+            <span className="h-1.5 w-1.5 rounded-full bg-primary ring-2 ring-primary/15" />
+            بازار اختصاصی خودرو و ماشین‌آلات
+          </p>
+          <div className="flex items-start justify-between gap-4 md:items-end md:gap-5">
+            <div className="min-w-0">
+              <h1 className="text-3xl font-bold leading-tight text-foreground md:text-4xl">جستجو در بازار</h1>
+              <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+                <span className="hidden h-px w-6 bg-primary/50 sm:block" />
+                انتخاب‌های مطمئن از فروشندگان تأییدشده
+              </p>
+            </div>
+
+            <div className="flex shrink-0 items-center gap-3 md:items-end md:gap-5">
+              <div className="hidden items-center gap-0 md:flex">
+                <div className="px-4 first:ps-0">
+                  <div className="text-xl font-bold tabular-nums text-foreground">{total.toLocaleString('fa-IR')}</div>
+                  <div className="text-[10px] text-muted-foreground">آگهی فعال</div>
+                </div>
+                <div className="border-s border-border-subtle px-4">
+                  <div className="text-xl font-bold tabular-nums text-foreground">{sellerMetric.toLocaleString('fa-IR')}</div>
+                  <div className="text-[10px] text-muted-foreground">{sellerMetricLabel}</div>
+                </div>
+                <div className="border-s border-border-subtle px-4">
+                  <div className="text-xl font-bold tabular-nums text-foreground">{activeFilters.length.toLocaleString('fa-IR')}</div>
+                  <div className="text-[10px] text-muted-foreground">فیلتر فعال</div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={toggleSavedSearch}
+                aria-pressed={isSearchSaved}
+                className={cn(
+                  'btn shrink-0 rounded-full',
+                  isSearchSaved ? 'btn-primary' : 'btn-glass',
+                )}
+              >
+                <Icon d={ICON_PATHS.bell} className="h-4 w-4" />
+                <span className="hidden sm:inline">{isSearchSaved ? 'ذخیره شد' : 'ذخیره جستجو'}</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Filter Popup (mobile & desktop) */}
-        <AnimatePresence>
-          {showFilter && (
-            <motion.div
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+        {/* ===== search ===== */}
+        <div className="mb-3 px-0.5">
+          <SearchBar value={query} onChange={setQuery} />
+        </div>
+
+        {/* popular searches */}
+        <div className="mb-4 flex items-center gap-2 overflow-x-auto pb-1">
+          <span className="flex shrink-0 items-center gap-1 text-[10px] font-bold text-muted-foreground">
+            <Icon d={ICON_PATHS.search} className="h-3.5 w-3.5" />
+            پرجستجوها
+          </span>
+          {POPULAR_SEARCHES.map((item) => (
+            <button
+              key={item}
+              type="button"
+              onClick={() => setQuery(item)}
+              className="shrink-0 rounded-full border border-border-subtle bg-surface-2/40 px-3 py-1.5 text-[10px] text-muted-foreground transition-colors hover:border-primary/30 hover:text-primary"
             >
-              <div className="absolute inset-0 bg-overlay backdrop-blur-md" onClick={() => setShowFilter(false)} />
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-                className="relative w-full max-w-lg md:max-w-2xl max-h-[85dvh] rounded-2xl md:rounded-3xl glass border-border overflow-y-auto overscroll-contain shadow-2xl"
-              >
-                {/* sticky header */}
-                <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-4 border-b border-border bg-background/80 backdrop-blur-xl">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-                      <Icon d={ICON_PATHS.filter} className="w-5 h-5" />
-                    </div>
-                    <span className="font-bold text-foreground">فیلترهای پیشرفته</span>
+              {item}
+            </button>
+          ))}
+        </div>
+
+        <div className="mb-4">
+          <SmartAlert />
+        </div>
+
+        {/* ===== workspace ===== */}
+        <div className="grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)]">
+          <PrimaryFilterSidebar
+            filters={filters}
+            onFilterChange={updateFilters}
+            onResetPrimary={resetPrimaryFilters}
+            categories={categories}
+            provinces={provinces}
+            primaryCount={primaryFilterCount}
+          />
+
+          <section className="min-w-0 self-start" aria-label="نتایج جستجو">
+            {/* ===== results box: live border, glass, count + tools ===== */}
+            <div ref={toolbarRef} className="glass relative mb-4 rounded-3xl border border-border-subtle px-3 py-3 md:px-4">
+              <span className="pointer-events-none absolute inset-0 rounded-3xl bg-background/40 backdrop-blur-xl" aria-hidden="true" />
+              <div className="relative flex flex-wrap items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="shrink-0">
+                    <span className="text-xl font-bold tabular-nums text-foreground sm:text-2xl">{total.toLocaleString('fa-IR')}</span>
+                    <span className="mr-1 text-sm text-muted-foreground">نتیجه</span>
+                    {isFetching && !isFetchingNextPage && (
+                      <span className="ms-2 inline-flex items-center gap-1 text-[9px] text-primary">
+                        <span className="h-1.5 w-1.5 rounded-full bg-primary motion-safe:animate-pulse" />
+                        در حال به‌روزرسانی
+                      </span>
+                    )}
                   </div>
+                  <div className="min-w-0 flex-1 sm:min-w-[180px] sm:flex-none">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-muted-foreground">
+                      <span className="h-1.5 w-1.5 rounded-full bg-success motion-safe:animate-pulse" />
+                      میانگین قیمت: <b className="font-semibold text-foreground">{averageLabel}</b>
+                    </div>
+                    {total > 0 && (
+                      <div className="mt-1 flex items-center gap-2">
+                        <div className="h-1 w-20 overflow-hidden rounded-full bg-surface-3">
+                          <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${Math.min(100, Math.round((loadedCount / total) * 100))}%` }} />
+                        </div>
+                        <span className="text-[9px] tabular-nums text-muted-foreground">
+                          {loadedCount.toLocaleString('fa-IR')} از {total.toLocaleString('fa-IR')}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
                   <button
-                    onClick={() => setShowFilter(false)}
-                    className="w-8 h-8 rounded-full bg-surface-2 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
-                    aria-label="بستن"
+                    type="button"
+                    onClick={() => setShowFilter(true)}
+                    className="btn btn-primary relative inline-flex shrink-0 rounded-full px-2.5 md:px-4"
+                    aria-haspopup="dialog"
+                    aria-label="فیلترهای پیشرفته"
+                    aria-expanded={showFilter}
                   >
-                    <Icon d={ICON_PATHS.close} className="w-4 h-4" />
+                    <Icon d={ICON_PATHS.filter} className="h-4 w-4" />
+                    <span className="text-[10px] font-bold md:hidden">فیلترها</span>
+                    <span className="hidden md:inline">فیلترهای پیشرفته</span>
+                    {activeFilters.length > 0 && (
+                      <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary-foreground px-1 text-[9px] font-bold text-primary md:static md:h-5 md:min-w-5 md:text-[10px]">
+                        {activeFilters.length.toLocaleString('fa-IR')}
+                      </span>
+                    )}
                   </button>
-                </div>
-
-                <div className="p-5">
-                  <FilterPanel
-                    filters={filters}
-                    onFilterChange={(newFilters) => { updateFilters(newFilters); }}
-                    categories={categories}
-                    provinces={provinces}
+                  <SortSelect
+                    value={filters.sort}
+                    onChange={(sort) => updateFilters({ ...filters, sort })}
+                    className="w-[126px] shrink-0 sm:w-[150px]"
                   />
-                  <div className="mt-6 space-y-3 pt-6 border-t border-border-subtle">
-                    <div className="flex items-center gap-2 mb-3">
-                      <svg className="h-4 w-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" />
-                      </svg>
-                      <span className="text-xs font-bold text-muted-foreground tracking-widest uppercase">وارداتی</span>
-                    </div>
-                    <GlassSelect
-                      value={filters.attributeFilters.origin || ''}
-                      onChange={(v) => updateFilters({ ...filters, attributeFilters: { ...filters.attributeFilters, origin: v } })}
-                      options={[
-                        { value: 'وارداتی (طرح نوین)', label: 'وارداتی (طرح نوین)' },
-                        { value: 'وارداتی (شمال)', label: 'وارداتی (شمال)' },
-                        { value: 'وارداتی (منطقه آزاد)', label: 'وارداتی (منطقه آزاد)' },
-                        { value: 'وارداتی (تهران)', label: 'وارداتی (تهران)' },
-                      ]}
-                      placeholder="همه خودروها"
-                    />
-                    <GlassSelect
-                      value={filters.attributeFilters.import_country || ''}
-                      onChange={(v) => updateFilters({ ...filters, attributeFilters: { ...filters.attributeFilters, import_country: v } })}
-                      options={['آلمان','ژاپن','کره جنوبی','چین','آمریکا','فرانسه','ایتالیا','انگلستان','سوئد','ترکیه','هند'].map((c) => ({ value: c, label: c }))}
-                      placeholder="کشور مبدأ"
-                    />
+                  <div className="flex shrink-0 items-center gap-1 rounded-xl border border-border-subtle bg-surface-2/50 p-1">
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('grid')}
+                      aria-label="نمایش گرید"
+                      aria-pressed={viewMode === 'grid'}
+                      className={cn('btn-icon h-8 w-8 rounded-lg', viewMode === 'grid' && 'border-primary/25 bg-primary/10 text-primary')}
+                    >
+                      <Icon d={ICON_PATHS.grid} className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('list')}
+                      aria-label="نمایش لیست"
+                      aria-pressed={viewMode === 'list'}
+                      className={cn('btn-icon h-8 w-8 rounded-lg', viewMode === 'list' && 'border-primary/25 bg-primary/10 text-primary')}
+                    >
+                      <Icon d={ICON_PATHS.list} className="h-4 w-4" />
+                    </button>
                   </div>
                 </div>
+              </div>
+            </div>
 
-                {/* sticky footer */}
-                <div className="sticky bottom-0 z-10 px-5 py-4 border-t border-border bg-background/80 backdrop-blur-xl flex items-center gap-3">
-                  {activeFilters.length > 0 && (
-                    <button onClick={() => updateFilters(DEFAULT_FILTERS)} className="flex-1 py-3 rounded-xl border border-border text-muted-foreground font-medium text-sm hover:bg-surface-2 transition-colors">
-                      پاک کردن فیلترها
-                    </button>
-                  )}
-                  <button onClick={() => setShowFilter(false)} className="flex-1 py-3 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:bg-primary/90 transition-colors">
-                    {total > 0 ? `نمایش ${total.toLocaleString('fa-IR')} آگهی` : 'اعمال فیلترها'}
-                  </button>
+        {/* ===== active filters ===== */}
+        {activeFilters.length > 0 && (
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            {activeFilters.map((chip) => (
+              <button
+                key={chip.key}
+                type="button"
+                onClick={() => removeFilter(chip.key)}
+                className="flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1.5 text-[11px] font-medium text-primary transition-colors hover:bg-primary/20"
+              >
+                {chip.label}
+                <Icon d={ICON_PATHS.close} className="h-3 w-3" />
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => updateFilters(DEFAULT_FILTERS)}
+              className="px-2 text-[11px] text-muted-foreground transition-colors hover:text-destructive"
+            >
+              حذف همه
+            </button>
+          </div>
+        )}
+
+        <SearchMarketPulse
+          results={total}
+          loadedResults={loadedCount}
+          sellers={sellerCount}
+          averageLabel={averageLabel}
+          lowestLabel={lowestLabel}
+          views={totalViews}
+        />
+
+        {/* ===== results ===== */}
+        {isLoading ? (
+          <SkeletonListings count={8} className="grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-3 2xl:grid-cols-4" />
+        ) : isError ? (
+          <div className="glass rounded-2xl p-12 text-center">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border border-destructive/20 bg-destructive/10">
+              <Icon d={ICON_PATHS.alert} className="h-8 w-8 text-destructive" />
+            </div>
+            <h3 className="mb-1 text-lg font-bold text-foreground">خطا در جستجو</h3>
+            <p className="mb-4 text-sm text-muted-foreground">مشکلی در دریافت نتایج پیش آمده است. دوباره تلاش کنید.</p>
+            <button type="button" onClick={() => void refetch()} className="btn btn-primary">
+              تلاش مجدد
+            </button>
+          </div>
+        ) : results.length === 0 ? (
+          emptyState
+        ) : (
+          <>
+            {featured && <FeaturedListingCard listing={featured} />}
+
+            {listResults.length > 0 && (
+              viewMode === 'grid' ? (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-3 2xl:grid-cols-4">
+                  {listResults.map((listing) => (
+                    <ListingCard key={listing.id} listing={listing} layout="grid" />
+                  ))}
                 </div>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+              ) : (
+                <div className="flex flex-col gap-4">
+                  {listResults.map((listing) => (
+                    <ListingCard key={listing.id} listing={listing} layout="list" />
+                  ))}
+                </div>
+              )
+            )}
+
+            <div ref={sentinelRef} className="h-2" aria-hidden="true" />
+
+            {isFetchingNextPage && (
+              <div className="py-6">
+                <SkeletonListings count={4} className="grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-3 2xl:grid-cols-4" />
+              </div>
+            )}
+
+            {hasNextPage && !isFetchingNextPage && (
+              <div className="flex justify-center py-6">
+                <button type="button" onClick={() => void fetchNextPage()} className="btn btn-glass">
+                  نمایش نتایج بیشتر
+                </button>
+              </div>
+            )}
+
+            {!hasNextPage && !isFetchingNextPage && (
+              <div className="glass mt-2 rounded-2xl border border-border-subtle px-5 py-7 text-center">
+                <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-primary">
+                  <Icon d={ICON_PATHS.check} className="h-5 w-5" />
+                </div>
+                <h3 className="text-sm font-bold text-foreground">به پایان این جستجو رسیدید</h3>
+                <p className="mx-auto mt-1 max-w-md text-[11px] leading-6 text-muted-foreground">
+                  همه {total.toLocaleString('fa-IR')} نتیجه این جستجو را دیدید. جستجو را ذخیره کنید تا آگهی‌های تازه را از دست ندهید.
+                </p>
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={toggleSavedSearch}
+                    aria-pressed={isSearchSaved}
+                    className={cn('btn btn-sm', isSearchSaved ? 'btn-glass' : 'btn-primary')}
+                  >
+                    <Icon d={ICON_PATHS.bell} className="h-3.5 w-3.5" />
+                    {isSearchSaved ? 'ذخیره شد' : 'ذخیره جستجو'}
+                  </button>
+                  <Link href="/ai" className="btn btn-glass btn-sm">
+                    <Icon d={ICON_PATHS.message} className="h-3.5 w-3.5" />
+                    پرسش از دستیار
+                  </Link>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+          </section>
+        </div>
+
+        {showAdvancedFab && (
+          <div className="pointer-events-none fixed inset-x-0 bottom-32 z-40 flex justify-center md:bottom-8">
+            <button
+              type="button"
+              onClick={() => setShowFilter(true)}
+              className="btn btn-primary pointer-events-auto animate-fade-in-up rounded-full px-5 shadow-xl"
+              aria-haspopup="dialog"
+              aria-expanded={showFilter}
+            >
+              <Icon d={ICON_PATHS.filter} className="h-4 w-4" />
+              <span className="hidden sm:inline">فیلترهای پیشرفته</span>
+              <span className="sm:hidden">فیلترها</span>
+              {activeFilters.length > 0 && (
+                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-background px-1 text-[10px] font-bold text-primary">
+                  {activeFilters.length.toLocaleString('fa-IR')}
+                </span>
+              )}
+            </button>
+          </div>
+        )}
+
+        {hydrated ? createPortal(filterModal, document.body) : null}
       </div>
     </div>
   );

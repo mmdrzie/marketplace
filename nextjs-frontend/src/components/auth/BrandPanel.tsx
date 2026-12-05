@@ -139,7 +139,7 @@ function LatestNewsWidget() {
         <MiniList
           icon={<Newspaper className="h-3 w-3" aria-hidden="true" />}
           items={news.map((n) => (
-            <Link key={n.id} href={`/news/${n.slug}`} className="hover:text-amber-bright transition-colors">
+            <Link key={n.id} href={`/articles/${n.slug}`} className="hover:text-amber-bright transition-colors">
               {n.title}
             </Link>
           ))}

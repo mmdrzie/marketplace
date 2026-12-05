@@ -40,7 +40,6 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
   return (
     <FadeIn>
       <div className="relative min-h-screen text-foreground overflow-hidden">
-        <div className="absolute top-0 left-1/4 w-[600px] h-[600px] rounded-full blur-[150px] -z-0" style={{ backgroundColor: 'color-mix(in srgb, var(--color-accent-indigo) 8%, transparent)' }} />
         <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] rounded-full blur-[130px] -z-0" style={{ backgroundColor: 'color-mix(in srgb, var(--color-accent-blue) 8%, transparent)' }} />
         <div className="relative z-10">
           <Breadcrumbs />

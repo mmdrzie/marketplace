@@ -114,11 +114,11 @@ export const GlassSelect = forwardRef<HTMLDivElement, GlassSelectProps>(function
         aria-activedescendant={highlightedIndex >= 0 ? `${baseId}-option-${highlightedIndex}` : undefined}
         className="w-full flex items-center justify-between gap-2 px-4 py-3 bg-surface border border-border rounded-xl text-sm text-foreground cursor-pointer transition-colors duration-200 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-surface-2 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50"
       >
-        <span className={selected ? 'text-foreground' : 'text-muted-foreground'}>
+        <span className={`min-w-0 truncate ${selected ? 'text-foreground' : 'text-muted-foreground'}`}>
           {selected ? selected.label : placeholder}
         </span>
         <svg
-          className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+          className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
           viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
         >
           <polyline points="6 9 12 15 18 9" />

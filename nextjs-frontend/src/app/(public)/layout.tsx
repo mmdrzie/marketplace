@@ -38,12 +38,10 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
     { href: '/search', label: 'جستجو' },
     { href: '/ai', label: 'دستیار هوشمند' },
     { href: '/categories', label: 'دسته‌بندی‌ها' },
-    { href: '/news', label: 'اخبار' },
-    { href: '/encyclopedia', label: 'دانشنامه' },
+    { href: '/articles', label: 'اخبار و دانش' },
     { href: '/compare', label: 'مقایسه' },
     { href: '/car-vs-car', label: 'ماشین با ماشین' },
-    { href: '/market-pulse', label: 'نبض بازار' },
-    { href: '/price-estimator', label: 'تخمین قیمت' },
+    { href: '/market-pulse', label: 'اتاق تصمیم' },
     { href: '/tenders', label: 'مناقصات' },
     { href: '/imported', label: 'وارداتی' },
     { href: '/parts', label: 'قطعات یدکی' },
@@ -57,13 +55,6 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
   return (
     <div className="relative min-h-screen flex flex-col bg-background text-foreground">
       
-      {/* شبکه نقطه‌ای — بقیه صفحات (همه دستگاه‌ها) */}
-      {pathname !== '/' && pathname !== '/ai' && (
-        <div className="fixed inset-0 z-0 pointer-events-none">
-          <div className="absolute inset-0 bg-grid-pattern opacity-[0.14] dark:opacity-[0.09]" />
-        </div>
-      )}
-
       {/* ایلند نویگیشن موبایل (جایگزین هدر + باتوم) */}
       <MobileIslandNav menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
 

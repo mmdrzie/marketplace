@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useRef, useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { LiveBorder } from '@/components/common/LiveBorder';
 
 interface SearchBarProps {
   value: string;
@@ -52,14 +53,17 @@ interface SpeechRecognitionErrorEvent {
 
 export function SearchBar({ value, onChange, onSubmit }: SearchBarProps) {
   const [listening, setListening] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const hydrated = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   const recognitionRef = useRef<SpeechRecognition | null>(null);
-  const supported = useMemo(() => {
-    if (typeof window === 'undefined') return false;
-    return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
-  }, []);
+  const supported = hydrated && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
     onSubmit?.();
   };
 
@@ -107,43 +111,56 @@ export function SearchBar({ value, onChange, onSubmit }: SearchBarProps) {
   }, []);
 
   return (
-    <form onSubmit={handleSubmit} className="flex items-center gap-3 w-full">
-      
-      {/* فیلد ورودی جستجو */}
-      <div className="relative flex-1 group">
-        {/* آیکون جستجو در سمت راست (مطابق با RTL) */}
-        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground group-hover:text-muted-foreground group-focus-within:text-primary transition-colors pointer-events-none">
+    <form onSubmit={handleSubmit} className="flex w-full items-center gap-3">
+      <div
+        dir="rtl"
+        className="relative flex min-w-0 flex-1 items-center gap-1.5 rounded-[26px] border border-border-subtle bg-transparent p-2"
+        onFocus={() => setFocused(true)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            setFocused(false);
+          }
+        }}
+      >
+        <LiveBorder active={focused} radius={26} speed={7} />
+
+        <button
+          type="submit"
+          aria-label="جستجو"
+          style={{ outline: 'none' }}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-muted-foreground transition-colors duration-200 hover:text-primary focus-visible:outline-none"
+        >
           <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="11" cy="11" r="8" />
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
-        </span>
-        
+        </button>
+
         <input
           type="text"
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(event) => onChange(event.target.value)}
           placeholder="جستجو در هزاران آگهی خودرو و ماشین‌آلات..."
-          className="w-full pr-12 pl-12 py-4 glass-input rounded-2xl text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 hover:border-border-subtle transition-all duration-300"
+          aria-label="جستجو در آگهی‌ها"
+          style={{ outline: 'none' }}
+          className="min-w-0 flex-1 border-0 bg-transparent px-2 py-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:outline-none focus:ring-0"
         />
 
-        {/* دکمه میکروفون برای جستجوی صوتی — سمت چپ (RTL) */}
         {supported && (
           <button
             type="button"
             onClick={startListening}
-            className={`absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-xl transition-all duration-200 ${
-              listening
-                ? 'bg-destructive/15 text-destructive'
-                : 'text-muted-foreground hover:text-primary hover:bg-surface-2/50'
+            style={{ outline: 'none' }}
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl transition-colors duration-200 focus-visible:outline-none ${
+              listening ? 'text-destructive' : 'text-muted-foreground hover:text-primary'
             }`}
             title={listening ? 'توقف ضبط صدا' : 'جستجوی صوتی'}
             aria-label={listening ? 'توقف ضبط صدا' : 'جستجوی صوتی'}
           >
             {listening ? (
               <span className="relative flex items-center justify-center">
-                <span className="absolute w-5 h-5 rounded-full bg-destructive/30 animate-ping" />
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 relative" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <span className="absolute h-5 w-5 animate-ping rounded-full bg-destructive/30" />
+                <svg xmlns="http://www.w3.org/2000/svg" className="relative h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <rect x="6" y="4" width="4" height="16" rx="1" />
                   <rect x="14" y="4" width="4" height="16" rx="1" />
                 </svg>
@@ -160,15 +177,14 @@ export function SearchBar({ value, onChange, onSubmit }: SearchBarProps) {
         )}
       </div>
 
-      {/* دکمه جستجو */}
       <button
         type="submit"
-        className="flex-shrink-0 flex items-center justify-center gap-2 px-8 py-4 btn btn-primary btn-lg"
+        style={{ outline: 'none' }}
+        className="btn btn-primary btn-lg flex shrink-0 items-center justify-center gap-2 px-6 py-4"
       >
-        <span className="hidden sm:inline">جستجو</span>
-        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 sm:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="11" cy="11" r="8" />
-          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        <span>جستجو</span>
+        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M19 12H5M11 6l-6 6 6 6" />
         </svg>
       </button>
     </form>

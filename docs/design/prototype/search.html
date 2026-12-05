@@ -1,0 +1,2569 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark light" />
+<title>پیش‌نمایش طراحی — جستجو | Team Decision</title>
+<style>
+  @font-face{font-family:"Vazir";font-style:normal;font-weight:100 900;font-display:swap;
+    src:url("fonts/ar.woff2") format("woff2");
+    unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
+  @font-face{font-family:"Vazir";font-style:normal;font-weight:100 900;font-display:swap;
+    src:url("fonts/latin.woff2") format("woff2");
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:"Vazir";font-style:normal;font-weight:100 900;font-display:swap;
+    src:url("fonts/latin-ext.woff2") format("woff2");
+    unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+2020,U+A720-A7FF;}
+
+  /* Site theme tokens — light (globals.css) */
+  html[data-theme="light"]{
+    color-scheme:light;
+    --color-background:#f5e3c5;
+    --color-foreground:#3d3024;
+    --color-card:#f0dbb8;
+    --color-card-foreground:#3d3024;
+    --color-muted:#e0c7a8;
+    --color-muted-foreground:#7a6048;
+    --color-border:rgba(61,48,36,.18);
+    --color-input:rgba(61,48,36,.22);
+    --color-primary:#6b3f22;
+    --color-primary-foreground:#ffffff;
+    --color-secondary:#e0c7a8;
+    --color-secondary-foreground:#3d3024;
+    --color-accent:#e0c7a8;
+    --color-accent-foreground:#3d3024;
+    --color-destructive:#dc2626;
+    --color-destructive-foreground:#ffffff;
+    --color-success:#15803d;
+    --color-warning:#b45309;
+    --color-amber:#b45309;
+    --color-amber-bright:#f0b35f;
+    --color-surface:#f0dbb8;
+    --color-surface-1:#f0dbb8;
+    --color-surface-2:#e8ccaa;
+    --color-surface-3:#dcb890;
+    --color-border-subtle:rgba(61,48,36,.10);
+    --color-overlay:rgba(38,26,12,.55);
+    --color-ring:#6b3f22;
+    --color-glass-bg:rgba(255,255,255,.55);
+    --color-glass-border:rgba(61,48,36,.14);
+    --color-glass-input-bg:rgba(255,255,255,.6);
+    --color-glass-input-border:rgba(61,48,36,.20);
+    --shadow-glass:0 4px 24px rgba(61,48,36,.10), inset 0 1px 0 rgba(255,255,255,.9);
+    --shadow-card:0 2px 8px rgba(61,48,36,.06), 0 12px 24px -10px rgba(61,48,36,.10);
+    --shadow-popover:0 14px 36px -8px rgba(61,48,36,.18), 0 4px 12px -4px rgba(61,48,36,.10);
+    --shadow-glow-primary:0 0 20px -5px var(--color-primary);
+
+    --bg:var(--color-background);
+    --bg-2:var(--color-background);
+    --surface:var(--color-surface);
+    --surface-2:var(--color-surface-2);
+    --surface-3:var(--color-surface-3);
+    --surface-4:var(--color-surface-3);
+    --ink:var(--color-foreground);
+    --ink-2:var(--color-foreground);
+    --muted:var(--color-muted-foreground);
+    --faint:color-mix(in srgb, var(--color-muted-foreground) 72%, transparent);
+    --line:var(--color-border);
+    --line-2:var(--color-border);
+    --accent:var(--color-primary);
+    --accent-strong:var(--color-primary);
+    --accent-soft:color-mix(in srgb, var(--color-primary) 12%, transparent);
+    --accent-ink:var(--color-primary-foreground);
+    --success:var(--color-success);
+    --success-soft:color-mix(in srgb, var(--color-success) 10%, transparent);
+    --danger:var(--color-destructive);
+    --info:var(--color-primary);
+    --shadow:var(--shadow-card);
+    --shadow-soft:var(--shadow-popover);
+    --glass:var(--color-glass-bg);
+    --glass-strong:color-mix(in srgb, var(--color-glass-bg) 84%, transparent);
+    --noise-opacity:.03;
+    --hero-glow:color-mix(in srgb, var(--color-primary) 8%, transparent);
+    --skeleton-a:var(--color-surface-2);
+    --skeleton-b:var(--color-surface-3);
+  }
+
+  /* Site theme tokens — dark (globals.css) */
+  html[data-theme="dark"]{
+    color-scheme:dark;
+    --color-background:#08080A;
+    --color-foreground:#e6e6e6;
+    --color-card:rgba(20,20,23,.85);
+    --color-card-foreground:#e6e6e6;
+    --color-muted:rgba(20,20,23,.8);
+    --color-muted-foreground:#a1a1a1;
+    --color-border:rgba(255,255,255,.08);
+    --color-input:rgba(255,255,255,.12);
+    --color-primary:#c8956e;
+    --color-primary-foreground:#08080A;
+    --color-secondary:rgba(20,20,23,.8);
+    --color-secondary-foreground:#d4d4d4;
+    --color-accent:rgba(20,20,23,.8);
+    --color-accent-foreground:#d4d4d4;
+    --color-destructive:#f43f5e;
+    --color-destructive-foreground:#ffffff;
+    --color-success:#10b981;
+    --color-warning:#f59e0b;
+    --color-amber:#fcd34d;
+    --color-amber-bright:#f5b971;
+    --color-surface:rgba(20,20,23,.85);
+    --color-surface-1:rgba(20,20,23,.85);
+    --color-surface-2:rgba(30,30,35,.75);
+    --color-surface-3:rgba(40,40,45,.65);
+    --color-border-subtle:rgba(255,255,255,.04);
+    --color-overlay:rgba(0,0,0,.75);
+    --color-ring:#c8956e;
+    --color-glass-bg:rgba(20,20,23,.8);
+    --color-glass-border:rgba(255,255,255,.06);
+    --color-glass-input-bg:rgba(30,30,35,.65);
+    --color-glass-input-border:rgba(255,255,255,.12);
+    --shadow-glass:0 8px 32px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.03);
+    --shadow-card:0 2px 8px rgba(0,0,0,.45), 0 12px 24px -10px rgba(0,0,0,.5);
+    --shadow-popover:0 14px 36px -8px rgba(0,0,0,.7), 0 4px 12px -4px rgba(0,0,0,.5);
+    --shadow-glow-primary:0 0 25px -5px var(--color-primary);
+
+    --bg:var(--color-background);
+    --bg-2:var(--color-background);
+    --surface:var(--color-surface);
+    --surface-2:var(--color-surface-2);
+    --surface-3:var(--color-surface-3);
+    --surface-4:var(--color-surface-3);
+    --ink:var(--color-foreground);
+    --ink-2:var(--color-foreground);
+    --muted:var(--color-muted-foreground);
+    --faint:color-mix(in srgb, var(--color-muted-foreground) 72%, transparent);
+    --line:var(--color-border);
+    --line-2:var(--color-border);
+    --accent:var(--color-primary);
+    --accent-strong:var(--color-primary);
+    --accent-soft:color-mix(in srgb, var(--color-primary) 14%, transparent);
+    --accent-ink:var(--color-primary-foreground);
+    --success:var(--color-success);
+    --success-soft:color-mix(in srgb, var(--color-success) 10%, transparent);
+    --danger:var(--color-destructive);
+    --info:var(--color-primary);
+    --shadow:var(--shadow-card);
+    --shadow-soft:var(--shadow-popover);
+    --glass:var(--color-glass-bg);
+    --glass-strong:color-mix(in srgb, var(--color-glass-bg) 84%, transparent);
+    --noise-opacity:.04;
+    --hero-glow:color-mix(in srgb, var(--color-primary) 10%, transparent);
+    --skeleton-a:rgba(30,30,35,.75);
+    --skeleton-b:rgba(40,40,45,.65);
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Vazir",system-ui,sans-serif;font-size:16px;line-height:1.75;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    opacity:var(--noise-opacity);
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E");
+    background-size:180px 180px;
+  }
+  [hidden]{display:none!important}
+  a{color:inherit;text-decoration:none}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer;background:none;border:0;padding:0}
+  img{display:block;max-width:100%}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+  ::selection{background:var(--accent-soft);color:var(--ink)}
+  .container{max-width:1360px;margin:0 auto;padding:0 28px;position:relative;z-index:1}
+  .sprite{position:absolute;width:0;height:0;overflow:hidden}
+  .ic{
+    display:inline-block;width:18px;height:18px;vertical-align:-3px;
+    fill:none;stroke:currentColor;stroke-width:1.8;
+    stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;
+  }
+  .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+
+  /* ---------- site component primitives ---------- */
+  .glass{
+    background:var(--color-glass-bg);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border:1px solid var(--color-glass-border);
+    box-shadow:var(--shadow-glass);
+  }
+  .glass-strong{
+    background:color-mix(in srgb, var(--color-glass-bg) 82%, transparent);
+    backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);
+    border:1px solid var(--color-glass-border);
+    box-shadow:var(--shadow-glass);
+  }
+  .glass-input{
+    background:var(--color-glass-input-bg);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid var(--color-glass-input-border);
+  }
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border-radius:12px;font-size:13px;font-weight:500;line-height:1.25;
+    padding:10px 16px;border:1px solid transparent;cursor:pointer;
+    user-select:none;white-space:nowrap;transition:all .2s ease;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .btn-primary{background:var(--color-primary);color:var(--color-primary-foreground);border-color:transparent}
+  .btn-primary:hover{filter:brightness(1.08)}
+  .btn-glass{
+    background:var(--color-glass-bg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border-color:var(--color-glass-border);color:var(--color-foreground);
+  }
+  .btn-glass:hover{border-color:var(--color-primary);box-shadow:var(--shadow-glow-primary)}
+  .btn-ghost{background:transparent;border-color:transparent;color:var(--color-muted-foreground)}
+  .btn-ghost:hover{background:var(--color-surface-2);border-color:var(--color-border);color:var(--color-foreground)}
+  .btn-sm{padding:7px 12px;font-size:11px;border-radius:10px}
+  .btn-lg{padding:11px 24px;font-size:14px;border-radius:14px}
+  .btn-icon{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:36px;height:36px;border-radius:12px;
+    background:var(--color-surface-2);border:1px solid var(--color-border-subtle);
+    color:var(--color-muted-foreground);transition:all .2s ease;flex:0 0 auto;
+  }
+  .btn-icon:hover{background:var(--color-surface-3);border-color:var(--color-border);color:var(--color-foreground)}
+
+  /* ambient pointer light */
+  .ambient{
+    position:fixed;top:0;left:0;z-index:0;width:680px;height:680px;border-radius:50%;
+    pointer-events:none;opacity:.55;
+    background:radial-gradient(circle,var(--hero-glow),transparent 66%);
+    filter:blur(18px);will-change:transform;mix-blend-mode:screen;
+  }
+  html[data-theme="light"] .ambient{mix-blend-mode:multiply;opacity:.42}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:70;height:62px;
+    background:color-mix(in srgb,var(--color-glass-bg) 88%,transparent);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--color-glass-border);
+    box-shadow:var(--shadow-glass);
+  }
+  .topbar::after{
+    content:"";position:absolute;inset-inline:0;bottom:-1px;height:1px;
+    background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 45%,transparent),transparent);
+    opacity:.55;pointer-events:none;
+  }
+  .topbar-inner{height:62px;display:flex;align-items:center;gap:22px}
+  .brand{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+  .brand-mark{
+    width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+    border:1px solid color-mix(in srgb,var(--color-primary) 32%,var(--color-glass-border));
+    background:var(--color-glass-bg);
+    color:var(--color-primary);font-size:11px;font-weight:900;letter-spacing:.05em;
+    box-shadow:var(--shadow-glass);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  }
+  .brand-text b{display:block;font-size:12.5px;line-height:1.45;font-weight:800}
+  .brand-text small{display:block;font-size:9.5px;color:var(--muted);line-height:1.5}
+  .crumbs{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted)}
+  .crumbs .sep{width:3px;height:3px;border-radius:50%;background:var(--faint);opacity:.7}
+  .crumbs .current{color:var(--ink-2)}
+  .top-actions{margin-inline-start:auto;display:flex;align-items:center;gap:8px}
+  .assistant{
+    display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;
+    border:1px solid var(--color-glass-border);border-radius:999px;background:var(--color-glass-bg);
+    color:var(--color-muted-foreground);font-size:11px;font-weight:500;transition:.2s;
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  }
+  .assistant .ic{width:14px;height:14px;color:var(--accent)}
+  .assistant:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+  .icon-btn{
+    width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+    border:1px solid var(--color-glass-border);background:var(--color-glass-bg);
+    color:var(--color-muted-foreground);transition:.2s;
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    box-shadow:var(--shadow-glass);
+  }
+  .icon-btn:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+  .theme-toggle .ic{width:15px;height:15px}
+  html[data-theme="dark"] .theme-toggle .moon{display:none}
+  html[data-theme="light"] .theme-toggle .sun{display:none}
+
+  /* ---------- masthead ---------- */
+  .page{padding-top:20px;padding-bottom:56px}
+  .masthead{
+    display:flex;align-items:flex-end;justify-content:space-between;gap:26px;
+    padding:0 0 12px;
+  }
+  .eyebrow{
+    display:flex;align-items:center;gap:8px;margin:0 0 6px;
+    color:var(--muted);font-size:11.5px;font-weight:500;
+  }
+  .eyebrow i{
+    width:5px;height:5px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 0 4px var(--accent-soft);
+  }
+  h1{
+    margin:0;font-size:clamp(27px,3.1vw,36px);line-height:1.25;font-weight:900;
+    letter-spacing:0;color:var(--ink);
+  }
+  .title-note{
+    display:flex;align-items:center;gap:9px;margin:4px 0 0;
+    color:var(--muted);font-size:12px;
+  }
+  .title-note::before{
+    content:"";width:24px;height:1px;background:color-mix(in srgb,var(--accent) 55%,transparent);
+  }
+  .masthead-side{display:flex;align-items:flex-end;gap:18px;flex:0 0 auto}
+  .metrics{display:flex;align-items:center;gap:0}
+  .metric{padding:0 17px;display:flex;flex-direction:column;gap:1px;border-inline-start:1px solid var(--line)}
+  .metric:first-child{border-inline-start:0;padding-inline-start:0}
+  .metric b{font-size:21px;line-height:1.2;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+  .metric span{font-size:10px;color:var(--faint);white-space:nowrap}
+  .save-btn{
+    display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 13px;
+    border-radius:10px;border:1px solid var(--color-glass-border);
+    background:var(--color-glass-bg);
+    color:var(--color-foreground);font-size:11.5px;font-weight:600;white-space:nowrap;transition:.2s;
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    box-shadow:var(--shadow-glass);
+  }
+  .save-btn .ic{width:15px;height:15px;color:var(--color-primary)}
+  .save-btn:hover{border-color:var(--color-primary);color:var(--color-primary)}
+  .save-btn.is-on{background:var(--color-primary);border-color:transparent;color:var(--color-primary-foreground)}
+  .save-btn.is-on .ic{color:var(--color-primary-foreground);fill:currentColor}
+
+  /* ---------- search dock ---------- */
+  .search-dock{
+    position:sticky;top:62px;z-index:60;padding:7px 0 6px;
+    background:linear-gradient(to bottom,var(--bg) 74%,transparent);
+    border-bottom:1px solid transparent;
+    transition:background .25s,padding .25s,border-color .25s;
+  }
+  .search-dock.is-stuck{
+    padding:7px 0;
+    background:color-mix(in srgb,var(--bg) 92%,transparent);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    border-bottom-color:var(--line);
+  }
+  .search-frame{
+    padding:1px;border-radius:18px;
+    background:var(--color-glass-bg);
+    border:1px solid var(--color-glass-border);
+    box-shadow:var(--shadow-glass);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    transition:box-shadow .25s,border-color .25s;
+  }
+  .search-frame:focus-within{
+    border-color:color-mix(in srgb,var(--color-primary) 42%,var(--color-glass-border));
+    box-shadow:0 0 0 3px var(--accent-soft),var(--shadow-glass);
+  }
+  .search-shell{
+    display:flex;align-items:center;gap:8px;height:56px;
+    border-radius:17px;background:transparent;padding:5px 7px;
+  }
+  .scope-wrap{position:relative;flex:0 0 auto}
+  .scope{
+    appearance:none;-webkit-appearance:none;
+    display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;padding-inline-end:28px;
+    border-radius:10px;border:1px solid var(--color-glass-input-border);
+    background:var(--color-glass-input-bg);
+    color:var(--color-foreground);font-size:11.5px;font-weight:700;white-space:nowrap;cursor:pointer;
+  }
+  .scope:hover{border-color:var(--color-primary)}
+  .scope-wrap .ic{position:absolute;inset-inline-end:9px;top:50%;transform:translateY(-50%);width:12px;height:12px;color:var(--faint);pointer-events:none}
+  .v-rule{width:1px;height:26px;background:var(--line);flex:0 0 auto}
+  .search-field{position:relative;display:flex;align-items:center;gap:9px;flex:1;min-width:0;padding-inline:8px}
+  .search-field > .ic{width:18px;height:18px;color:var(--muted)}
+  #searchInput{
+    flex:1;min-width:0;height:42px;border:0;outline:0;background:transparent;
+    font-size:13px;color:var(--ink);
+  }
+  #searchInput::placeholder{color:var(--faint)}
+  #searchInput::-webkit-search-cancel-button{display:none}
+  .key-hint{
+    display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 5px;
+    border:1px solid var(--line);border-radius:5px;background:var(--surface-2);
+    color:var(--faint);font-size:10px;font-family:system-ui,sans-serif;
+  }
+  .clear-search{
+    display:grid;place-items:center;width:25px;height:25px;border-radius:50%;
+    background:var(--surface-3);color:var(--muted);transition:.2s;
+  }
+  .clear-search .ic{width:12px;height:12px}
+  .clear-search:hover{color:var(--ink);background:var(--surface-4)}
+  .mic{
+    width:37px;height:37px;border-radius:10px;display:grid;place-items:center;
+    color:var(--muted);border:1px solid transparent;transition:.2s;
+  }
+  .mic .ic{width:16px;height:16px}
+  .mic:hover{background:var(--surface-2);color:var(--accent)}
+  .search-btn{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    height:43px;padding:0 20px;border-radius:11px;flex:0 0 auto;
+    background:var(--color-primary);
+    color:var(--color-primary-foreground);font-size:12px;font-weight:800;
+    border:1px solid transparent;
+    box-shadow:var(--shadow-glow-primary);
+    transition:filter .2s,transform .18s;
+  }
+  .search-btn .ic{width:16px;height:16px}
+  .search-btn:hover{filter:brightness(1.06)}
+  .search-btn:active{transform:translateY(1px)}
+  .search-hints{
+    display:flex;align-items:center;gap:6px;padding:5px 4px 0;
+    max-height:32px;opacity:1;overflow:hidden;
+    transition:max-height .24s,opacity .2s,padding .24s;
+  }
+  .search-dock.is-stuck .search-hints{max-height:0;opacity:0;padding-top:0}
+  .hints-label{font-size:10px;color:var(--faint);white-space:nowrap}
+  .hint{
+    white-space:nowrap;padding:3px 9px;border-radius:999px;
+    border:1px solid var(--line);background:transparent;
+    color:var(--muted);font-size:10.5px;transition:.2s;
+  }
+  .hint:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+
+  /* ---------- active filters ---------- */
+  .active-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 10px;flex-wrap:wrap}
+  .chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+  .chip{
+    display:inline-flex;align-items:center;gap:7px;height:27px;padding:0 9px;
+    border-radius:999px;
+    border:1px solid color-mix(in srgb,var(--color-primary) 22%,transparent);
+    background:color-mix(in srgb,var(--color-primary) 10%,transparent);
+    color:var(--color-primary);font-size:10.5px;font-weight:600;transition:.2s;
+  }
+  .chip:hover{border-color:var(--color-primary);background:color-mix(in srgb,var(--color-primary) 16%,transparent)}
+  .chip .x{
+    width:14px;height:14px;border-radius:50%;display:grid;place-items:center;
+    background:var(--surface-3);color:var(--muted);font-size:10.5px;line-height:1;
+  }
+  .chip:hover .x{background:var(--accent-soft);color:var(--accent)}
+  .active-actions{display:flex;align-items:center;gap:9px}
+  .text-btn{font-size:10.5px;color:var(--muted);padding:4px 2px;transition:.2s}
+  .text-btn:hover{color:var(--ink)}
+  .text-btn.danger:hover{color:var(--danger)}
+  .add-filter{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;color:var(--accent);padding:4px 2px}
+  .add-filter .ic{width:12px;height:12px}
+
+  /* ---------- workspace ---------- */
+  .workspace{display:block}
+
+  /* ---------- filter rail ---------- */
+  .filters{
+    position:sticky;top:145px;display:flex;flex-direction:column;
+    max-height:calc(100vh - 165px);overflow:hidden;
+    background:
+      linear-gradient(165deg,color-mix(in srgb,var(--accent) 4%,transparent),transparent 28%),
+      var(--surface);
+    border:1px solid var(--line);border-radius:19px;box-shadow:var(--shadow);
+  }
+  .filters-head{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:13px 15px;border-bottom:1px solid var(--line);flex:0 0 auto;
+  }
+  .filters-title{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:900;color:var(--ink)}
+  .filters-title .ic{width:15px;height:15px;color:var(--accent)}
+  .f-count{
+    display:grid;place-items:center;min-width:18px;height:18px;padding:0 5px;
+    border-radius:999px;background:var(--accent);color:var(--accent-ink);
+    font-size:9.5px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;
+  }
+  .filters-scroll{overflow:auto;padding:0 15px;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+  .filters-scroll::-webkit-scrollbar{width:5px}
+  .filters-scroll::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:99px}
+  .f-section{border-top:1px solid var(--line)}
+  .f-section:first-child{border-top:0}
+  .f-section summary{
+    list-style:none;display:flex;align-items:center;gap:7px;padding:12px 0;
+    font-size:12px;font-weight:800;color:var(--ink-2);cursor:pointer;user-select:none;
+  }
+  .f-section summary::-webkit-details-marker{display:none}
+  .f-section summary .meta{margin-inline-start:auto;font-size:9px;font-weight:400;color:var(--faint)}
+  .f-section summary .ic{width:12px;height:12px;color:var(--faint);transition:transform .2s}
+  .f-section[open] summary .ic{transform:rotate(180deg)}
+  .f-body{padding-bottom:14px}
+  .radio-row{display:flex;align-items:center;gap:7px;padding:5.5px 0;font-size:12px;color:var(--muted);cursor:pointer;transition:color .18s}
+  .radio-row:hover{color:var(--ink)}
+  .radio-row input{
+    appearance:none;-webkit-appearance:none;width:13px;height:13px;margin:0;
+    border:1px solid var(--line-2);border-radius:50%;flex:0 0 auto;transition:.18s;
+  }
+  .radio-row input:checked{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 3px var(--surface)}
+  .radio-row.is-active{color:var(--ink);font-weight:700}
+  .radio-row .count{margin-inline-start:auto;font-size:9.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .hist{display:flex;align-items:flex-end;gap:3px;height:54px;padding:6px 0 3px;border-bottom:1px solid var(--line);direction:ltr}
+  .hist span{flex:1;min-height:4px;border-radius:2px 2px 0 0;background:var(--surface-3)}
+  .hist span.hot{background:linear-gradient(to top,color-mix(in srgb,var(--accent) 48%,var(--surface-3)),var(--accent))}
+  .hist-meta{display:flex;justify-content:space-between;gap:6px;margin:4px 0 9px;font-size:9.5px;color:var(--faint)}
+  .price-inputs{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .mini-field{display:flex;flex-direction:column;gap:3px;font-size:10px;color:var(--faint)}
+  .mini-field input{
+    width:100%;height:33px;border-radius:8px;border:1px solid var(--line);
+    background:var(--surface-2);padding:0 8px;font-size:11px;color:var(--ink);outline:0;
+    font-variant-numeric:tabular-nums;
+  }
+  .mini-field input:focus{border-color:var(--accent)}
+  .two-selects{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .select-wrap{position:relative;min-width:0}
+  .select-wrap select{
+    appearance:none;-webkit-appearance:none;width:100%;height:33px;
+    border-radius:8px;border:1px solid var(--line);background:var(--surface-2);
+    padding:0 8px;padding-inline-end:23px;font-size:11px;color:var(--ink-2);outline:0;
+  }
+  .select-wrap select:focus{border-color:var(--accent)}
+  .select-wrap .ic{position:absolute;inset-inline-end:7px;top:50%;transform:translateY(-50%);width:11px;height:11px;color:var(--faint);pointer-events:none}
+  .pills{display:flex;flex-wrap:wrap;gap:4px}
+  .pill{
+    height:26px;padding:0 8px;border-radius:7px;border:1px solid var(--line);
+    background:var(--surface-2);color:var(--muted);font-size:10px;font-weight:500;transition:.18s;
+  }
+  .pill:hover{color:var(--ink);border-color:var(--line-2)}
+  .pill.is-on{background:var(--accent);border-color:transparent;color:var(--accent-ink);font-weight:800}
+  .segmented{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:3px}
+  .segmented button{height:27px;border-radius:6px;font-size:10px;font-weight:600;color:var(--muted);transition:.18s}
+  .segmented button:hover{color:var(--ink)}
+  .segmented button.is-on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+  .live-note{
+    display:flex;align-items:center;gap:6px;margin:13px 0 14px;padding:9px 10px;
+    border:1px solid var(--line);border-radius:10px;background:var(--surface-2);
+    font-size:9.5px;color:var(--muted);line-height:1.6;
+  }
+  .live-note i{width:5px;height:5px;border-radius:50%;background:var(--success);box-shadow:0 0 0 3px var(--success-soft);flex:0 0 auto}
+  .filters-apply{display:none}
+
+  /* ---------- results header ---------- */
+  .results{min-width:0}
+  .results-head{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:10px 13px;margin-bottom:14px;
+    background:var(--color-glass-bg);
+    border:1px solid var(--color-glass-border);
+    border-radius:16px;
+    box-shadow:var(--shadow-glass);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    flex-wrap:wrap;
+  }
+  .result-summary{display:flex;align-items:center;gap:10px;min-width:0}
+  .result-total{display:flex;align-items:baseline;gap:5px}
+  .result-total b{font-size:28px;line-height:1;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+  .result-total span{font-size:11px;color:var(--muted)}
+  .result-hint{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .result-hint strong{font-size:11.5px;font-weight:600;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .live-line{display:flex;align-items:center;gap:5px;font-size:9.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .live-line b{color:var(--color-foreground);font-weight:700;font-variant-numeric:tabular-nums}
+  .live-line i{width:5px;height:5px;border-radius:50%;background:var(--success);box-shadow:0 0 0 3px var(--success-soft)}
+  .results-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-inline-start:auto}
+  .sort-tabs{display:flex;align-items:center;gap:0;min-width:0;overflow-x:auto;scrollbar-width:none}
+  .sort-tabs::-webkit-scrollbar{display:none}
+  .sort-tab{
+    position:relative;height:32px;padding:0 10px;font-size:11px;font-weight:600;
+    color:var(--muted);white-space:nowrap;transition:color .18s;
+  }
+  .sort-tab:hover{color:var(--ink)}
+  .sort-tab.is-on{color:var(--ink);font-weight:800}
+  .sort-tab.is-on::after{
+    content:"";position:absolute;bottom:-9px;inset-inline:7px;height:2px;
+    border-radius:2px;background:var(--color-primary);
+  }
+  .view-switch{display:flex;align-items:center;gap:2px;padding:3px;background:var(--color-glass-input-bg);border:1px solid var(--color-glass-input-border);border-radius:9px;flex:0 0 auto}
+  .view-btn{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;color:var(--faint);transition:.18s}
+  .view-btn .ic{width:14px;height:14px}
+  .view-btn:hover{color:var(--ink)}
+  .view-btn.is-on{background:var(--surface-2);color:var(--accent)}
+  .filter-trigger{
+    position:relative;display:inline-flex;align-items:center;gap:8px;
+    height:42px;padding:0 15px;border-radius:999px;flex:0 0 auto;
+    background:linear-gradient(135deg,
+      var(--color-primary) 0%,
+      color-mix(in srgb, var(--color-primary) 74%, var(--color-amber-bright) 26%) 100%);
+    color:var(--color-primary-foreground);
+    border:1px solid color-mix(in srgb, var(--color-amber-bright) 34%, transparent);
+    box-shadow:0 8px 24px -14px color-mix(in srgb, var(--color-primary) 80%, transparent),
+      inset 0 1px 0 rgba(255,255,255,.24);
+    font-size:12px;font-weight:800;white-space:nowrap;
+    transition:filter .2s,transform .18s,box-shadow .2s;
+    overflow:hidden;
+  }
+  .filter-trigger::after{
+    content:"";position:absolute;top:-30%;bottom:-30%;width:38%;
+    inset-inline-start:-55%;transform:skewX(-22deg);
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);
+    transition:inset-inline-start .55s ease;pointer-events:none;
+  }
+  .filter-trigger:hover::after{inset-inline-start:118%}
+  .filter-trigger:hover{filter:brightness(1.06);box-shadow:0 10px 28px -12px color-mix(in srgb,var(--color-primary) 80%,transparent),inset 0 1px 0 rgba(255,255,255,.28)}
+  .filter-trigger:active{transform:scale(.985)}
+  .filter-trigger .ic{width:16px;height:16px;flex:0 0 auto}
+  .filter-trigger-count{
+    display:grid;place-items:center;min-width:20px;height:20px;padding:0 5px;
+    border-radius:999px;background:var(--color-amber);color:var(--color-background);
+    font-size:10px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;
+  }
+  .filter-trigger.is-active{border-color:var(--color-amber)}
+  .filter-fab{
+    display:none;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:66;
+    align-items:center;gap:7px;height:44px;padding:0 17px;border-radius:999px;
+    background:linear-gradient(135deg,
+      var(--color-primary) 0%,
+      color-mix(in srgb, var(--color-primary) 74%, var(--color-amber-bright) 26%) 100%);
+    color:var(--color-primary-foreground);
+    border:1px solid color-mix(in srgb,var(--color-amber-bright) 35%,transparent);
+    box-shadow:0 12px 30px -14px color-mix(in srgb,var(--color-primary) 90%,transparent),inset 0 1px 0 rgba(255,255,255,.24);
+    font-size:12px;font-weight:800;white-space:nowrap;
+  }
+  .filter-fab .ic{width:16px;height:16px}
+  .filter-fab-count{
+    display:grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;
+    background:var(--color-amber);color:var(--color-background);font-size:10px;font-weight:900;
+  }
+  .load-meter{display:flex;align-items:center;gap:7px;margin-top:3px;font-size:9.5px;color:var(--faint);white-space:nowrap}
+  .load-meter .bar{width:52px;height:2px;border-radius:99px;background:var(--surface-3);overflow:hidden}
+  .load-meter .bar i{display:block;height:100%;width:0;border-radius:inherit;background:var(--accent);transition:width .35s ease}
+
+  /* ---------- featured ---------- */
+  .featured-slot{margin-bottom:13px}
+  .featured-card{
+    position:relative;display:grid;grid-template-columns:1.08fr .92fr;
+    height:312px;min-height:0;overflow:hidden;border-radius:20px;
+    border:1px solid var(--color-glass-border);
+    background:
+      linear-gradient(145deg,color-mix(in srgb,var(--color-foreground) 5%,transparent),transparent 42%,color-mix(in srgb,var(--color-foreground) 3%,transparent)),
+      var(--color-glass-bg);
+    backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);
+    box-shadow:var(--shadow-glass);
+  }
+  .featured-card:hover{
+    border-color:color-mix(in srgb,var(--color-primary) 26%,var(--color-glass-border));
+    box-shadow:var(--shadow-popover),var(--shadow-glow-primary);
+  }
+  .featured-card::before{
+    content:"";position:absolute;inset-inline:24px;top:0;height:1px;
+    background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.55;z-index:3;
+  }
+  .featured-media{position:relative;min-height:0;height:100%;overflow:hidden;background:var(--surface-3)}
+  .featured-media img{width:100%;height:100%;object-fit:cover;object-position:center 46%;transition:transform .7s ease}
+  .featured-card:hover .featured-media img{transform:scale(1.035)}
+  .featured-media::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to left,rgba(8,7,6,.5),transparent 48%)}
+  .featured-badge{
+    position:absolute;top:13px;inset-inline-end:13px;z-index:2;
+    display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;
+    background:var(--accent);color:var(--accent-ink);font-size:9px;font-weight:900;
+    box-shadow:0 8px 18px -12px rgba(0,0,0,.7);
+  }
+  .featured-badge .ic{width:11px;height:11px}
+  .featured-media .media-actions{position:absolute;top:13px;inset-inline-start:13px;z-index:2}
+  .featured-media .round-btn{width:33px;height:33px;background:rgba(8,7,6,.5)}
+  .featured-photo{
+    position:absolute;bottom:12px;inset-inline-start:12px;z-index:2;
+    display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:999px;
+    background:rgba(8,7,6,.55);border:1px solid rgba(255,255,255,.18);
+    color:#f3e8d9;font-size:9px;backdrop-filter:blur(8px);
+  }
+  .featured-photo .ic{width:11px;height:11px}
+  .featured-body{display:flex;flex-direction:column;justify-content:center;padding:18px 21px 17px;min-height:0}
+  .featured-kicker{display:flex;align-items:center;gap:7px;margin-bottom:6px;color:var(--accent);font-size:10px;font-weight:800}
+  .featured-kicker i{width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .featured-title{margin:0;font-size:20px;line-height:1.5;font-weight:900;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .featured-meta{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;color:var(--muted)}
+  .featured-meta .ic{width:12px;height:12px;color:var(--faint)}
+  .featured-meta .sep{width:3px;height:3px;border-radius:50%;background:var(--faint)}
+  .featured-specs{display:grid;grid-template-columns:repeat(3,1fr);margin:9px 0;padding:8px 0;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line)}
+  .featured-specs > div{display:flex;flex-direction:column;gap:1px}
+  .featured-specs > div + div{border-inline-start:1px solid var(--line);padding-inline-start:10px}
+  .featured-specs span{font-size:10px;color:var(--faint)}
+  .featured-specs b{font-size:12.5px;font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .seller-row{display:flex;align-items:center;gap:7px;min-width:0}
+  .seller-avatar{
+    width:21px;height:21px;border-radius:7px;display:grid;place-items:center;flex:0 0 auto;
+    background:var(--surface-3);border:1px solid var(--line);color:var(--ink-2);
+    font-size:9px;font-weight:900;
+  }
+  .seller-name{font-size:11px;color:var(--ink-2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .verified{width:13px;height:13px;color:var(--success);flex:0 0 auto}
+  .seller-kind{margin-inline-start:auto;font-size:9.5px;color:var(--faint);white-space:nowrap}
+  .featured-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:11px}
+  .price{display:flex;align-items:baseline;gap:4px;min-width:0}
+  .price b{font-size:16.5px;line-height:1.3;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:0}
+  .price span{font-size:9.5px;color:var(--muted);flex:0 0 auto}
+  .price-lg b{font-size:24px}
+  .price-lg span{font-size:10.5px}
+  .price-note{
+    font-size:8.5px;color:var(--accent);background:var(--accent-soft);
+    border:1px solid color-mix(in srgb,var(--accent) 22%,transparent);
+    padding:1px 5px;border-radius:5px;white-space:nowrap;margin-inline-start:4px;
+  }
+  .featured-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+  .btn-accent,.btn-line{
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    height:35px;padding:0 12px;border-radius:9px;font-size:10.5px;font-weight:800;transition:.18s;
+  }
+  .btn-accent{background:var(--accent);color:var(--accent-ink)}
+  .btn-accent:hover{background:var(--accent-strong)}
+  .btn-line{border:1px solid var(--line-2);background:transparent;color:var(--ink-2)}
+  .btn-line:hover{border-color:var(--ink-2);color:var(--ink);background:var(--surface-2)}
+  .btn-accent .ic,.btn-line .ic{width:13px;height:13px}
+
+  /* ---------- cards ---------- */
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;align-items:start}
+  .card{
+    position:relative;overflow:hidden;border-radius:20px;
+    border:1px solid var(--color-glass-border);
+    background:
+      linear-gradient(145deg,color-mix(in srgb,var(--color-foreground) 5%,transparent),transparent 38%,color-mix(in srgb,var(--color-foreground) 3%,transparent)),
+      var(--color-glass-bg);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    box-shadow:var(--shadow-glass);
+    transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease;
+    animation:cardIn .45s cubic-bezier(.2,.8,.25,1) both;
+    animation-delay:var(--delay,0ms);
+    cursor:pointer;
+  }
+  .card::after{
+    content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),
+      color-mix(in srgb,var(--color-primary) 14%,transparent),transparent 78%);
+    opacity:0;transition:opacity .35s ease;mix-blend-mode:screen;
+  }
+  .card:hover::after{opacity:1}
+  .card-media,.card-body{position:relative;z-index:1}
+  .card:hover{
+    transform:translateY(-3px);
+    border-color:color-mix(in srgb,var(--color-primary) 26%,var(--color-glass-border));
+    box-shadow:var(--shadow-popover),var(--shadow-glow-primary);
+  }
+  .card-media{position:relative;aspect-ratio:3/2;overflow:hidden;background:var(--surface-3)}
+  .card-media img{width:100%;height:100%;object-fit:cover;object-position:center 46%;transition:transform .6s ease}
+  .card:hover .card-media img{transform:scale(1.045)}
+  .card-media::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(8,7,6,.62),transparent 52%)}
+  .badge-stack{position:absolute;top:9px;inset-inline-end:9px;z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+  .badge{
+    display:inline-flex;align-items:center;gap:4px;padding:2.5px 7px;border-radius:999px;
+    font-size:9.5px;font-weight:900;line-height:1.7;backdrop-filter:blur(8px);
+  }
+  .badge-featured{background:var(--accent);color:var(--accent-ink)}
+  .badge-imported{background:rgba(8,7,6,.55);border:1px solid rgba(255,255,255,.2);color:#f2e8da}
+  .badge-low{
+    background:color-mix(in srgb,var(--color-success) 16%,var(--color-glass-bg));
+    border:1px solid color-mix(in srgb,var(--color-success) 42%,transparent);
+    color:var(--color-success);
+  }
+  .media-actions{position:absolute;top:9px;inset-inline-start:9px;z-index:2;display:flex;flex-direction:column;gap:5px}
+  .round-btn{
+    width:29px;height:29px;border-radius:50%;display:grid;place-items:center;
+    background:rgba(8,7,6,.48);border:1px solid rgba(255,255,255,.19);color:#f1e7d8;
+    backdrop-filter:blur(8px);transition:.18s;
+  }
+  .round-btn .ic{width:13px;height:13px}
+  .round-btn:hover{background:rgba(8,7,6,.74);border-color:rgba(255,255,255,.4)}
+  .round-btn.is-on{color:var(--color-destructive);border-color:color-mix(in srgb,var(--color-destructive) 60%,transparent)}
+  .round-btn.is-on .ic{fill:currentColor}
+  .round-btn.cmp.is-on{color:var(--color-primary);border-color:var(--color-primary);background:color-mix(in srgb,var(--color-primary) 20%,var(--color-glass-bg))}
+  .photo-count{
+    position:absolute;bottom:9px;inset-inline-start:9px;z-index:2;
+    display:inline-flex;align-items:center;gap:4px;padding:2.5px 7px;border-radius:999px;
+    background:rgba(8,7,6,.5);border:1px solid rgba(255,255,255,.16);color:#efe3d4;
+    font-size:9px;backdrop-filter:blur(8px);
+  }
+  .photo-count .ic{width:10px;height:10px}
+  .view-pill{
+    position:absolute;bottom:9px;inset-inline:0;z-index:2;margin-inline:auto;
+    display:inline-flex;align-items:center;gap:4px;width:max-content;padding:4px 8px;
+    border-radius:999px;background:rgba(8,7,6,.64);border:1px solid rgba(255,255,255,.22);
+    color:#fff;font-size:9.5px;opacity:0;transform:translateY(4px);transition:.2s;backdrop-filter:blur(8px);
+  }
+  .view-pill .ic{width:10px;height:10px}
+  .card:hover .view-pill{opacity:1;transform:none}
+  .card-body{padding:11px 12px 12px}
+  .card-topline{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:15px}
+  .card-type{font-size:9.5px;color:var(--faint);font-weight:600}
+  .market-chip{font-size:9px;font-weight:700;color:var(--success);background:var(--success-soft);padding:1px 5px;border-radius:4px;white-space:nowrap}
+  .market-chip.up{color:var(--danger);background:color-mix(in srgb,var(--danger) 9%,transparent)}
+  .card-title{
+    margin:1px 0 0;font-size:14px;font-weight:800;line-height:1.7;color:var(--ink);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:48px;
+  }
+  .card-meta{display:flex;align-items:center;gap:5px;margin-top:4px;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden}
+  .card-meta .ic{width:11px;height:11px;color:var(--faint)}
+  .card-meta .sep{width:3px;height:3px;border-radius:50%;background:var(--faint);flex:0 0 auto}
+  .specs{display:grid;grid-template-columns:repeat(3,1fr);margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+  .specs > div{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .specs > div + div{border-inline-start:1px solid var(--line);padding-inline-start:8px}
+  .specs span{font-size:9.5px;color:var(--faint);white-space:nowrap}
+  .specs b{font-size:11px;font-weight:600;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+  .card .seller-row{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+  .card .seller-avatar{width:19px;height:19px;font-size:8px}
+  .card-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;margin-top:9px}
+  .card-cta{
+    display:inline-flex;align-items:center;gap:4px;height:27px;padding:0 8px;
+    border:1px solid var(--line);border-radius:7px;background:transparent;
+    color:var(--muted);font-size:9.5px;font-weight:700;transition:.18s;flex:0 0 auto;
+  }
+  .card-cta .ic{width:11px;height:11px;transition:transform .18s}
+  .card:hover .card-cta{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--accent-soft)}
+  .card:hover .card-cta .ic{transform:translateX(-2px)}
+
+  /* list view */
+  .cards.no-anim .card{animation:none}
+  .cards.is-list{grid-template-columns:1fr;gap:11px}
+  .cards.is-list .card{display:grid;grid-template-columns:232px minmax(0,1fr)}
+  .cards.is-list .card-media{aspect-ratio:auto;min-height:190px;height:100%}
+  .cards.is-list .card-body{display:flex;flex-direction:column;padding:13px 16px}
+  .cards.is-list .card-title{font-size:14px;min-height:0}
+  .cards.is-list .specs{margin-top:auto;padding-top:10px}
+  .cards.is-list .price b{font-size:17px}
+  .cards.is-list .view-pill{display:none}
+
+  /* skeleton */
+  .skeleton-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;margin-top:18px;width:100%}
+  .skeleton-card{height:380px;border:1px solid var(--line-2);border-radius:17px;background:var(--surface-2);overflow:hidden}
+  .sk-media{height:162px;background:linear-gradient(90deg,var(--skeleton-a),var(--skeleton-b),var(--skeleton-a));background-size:200% 100%;animation:shimmer 1.3s linear infinite}
+  .sk-lines{padding:14px 13px;display:flex;flex-direction:column;gap:9px}
+  .sk-line{height:9px;border-radius:5px;background:var(--skeleton-a)}
+  .sk-line.w70{width:70%}.sk-line.w45{width:45%}.sk-line.w85{width:85%}
+  .sk-line.tall{height:32px;background:var(--surface-3)}
+
+  /* infinite + end */
+  .infinite-area{display:flex;flex-direction:column;align-items:center;padding:20px 0 4px}
+  .loader-row{
+    position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:66;
+    display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:999px;
+    background:var(--glass);border:1px solid var(--line-2);color:var(--ink-2);
+    box-shadow:var(--shadow-soft);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    font-size:10px;white-space:nowrap;
+  }
+  .spinner{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line-2);border-top-color:var(--accent);animation:spin .8s linear infinite}
+  .load-more{
+    margin-top:4px;height:35px;padding:0 15px;border-radius:9px;
+    border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);
+    font-size:10px;font-weight:700;transition:.18s;
+  }
+  .load-more:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .sentinel{width:100%;height:2px}
+  .end-state{
+    width:100%;margin-top:6px;padding:28px 20px;text-align:center;
+    border:1px solid var(--color-glass-border);border-radius:18px;
+    background:
+      radial-gradient(ellipse 70% 100% at 50% 0%,var(--accent-soft),transparent 65%),
+      var(--color-glass-bg);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    box-shadow:var(--shadow-glass);
+  }
+  .end-icon{width:38px;height:38px;margin:0 auto 9px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 22%,transparent)}
+  .end-icon .ic{width:17px;height:17px}
+  .end-state h3{margin:0 0 4px;font-size:14px;font-weight:900;color:var(--ink)}
+  .end-state p{margin:0 auto;max-width:440px;font-size:10.5px;line-height:1.9;color:var(--muted)}
+  .end-actions{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:13px}
+  .end-actions .btn-accent,.end-actions .btn-line{height:32px;font-size:9.5px}
+
+  /* empty */
+  .empty-state{
+    padding:52px 24px;text-align:center;border:1px dashed var(--color-border);border-radius:19px;
+    background:
+      radial-gradient(ellipse 60% 100% at 50% 0%,var(--accent-soft),transparent 65%),
+      var(--color-glass-bg);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    box-shadow:var(--shadow-glass);
+  }
+  .empty-icon{width:54px;height:54px;margin:0 auto 13px;border-radius:16px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 22%,transparent)}
+  .empty-icon .ic{width:24px;height:24px}
+  .empty-state h2{margin:0 0 5px;font-size:17px;font-weight:900;color:var(--ink)}
+  .empty-state p{margin:0 auto;max-width:450px;font-size:11.5px;line-height:1.9;color:var(--muted)}
+  .empty-state p b{color:var(--ink-2)}
+  .empty-actions{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:15px}
+  .empty-suggest{display:flex;justify-content:center;align-items:center;gap:5px;flex-wrap:wrap;margin-top:15px;font-size:9.5px;color:var(--faint)}
+  .empty-suggest button{border:1px solid var(--line);border-radius:999px;padding:3px 8px;font-size:9.5px;color:var(--muted);transition:.18s}
+  .empty-suggest button:hover{color:var(--accent);border-color:var(--accent)}
+
+  /* ---------- footer ---------- */
+  .foot{border-top:1px solid var(--line);padding:20px 0 26px;background:var(--bg-2)}
+  .foot-in{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:9.5px;color:var(--faint)}
+  .foot-in b{color:var(--muted);font-weight:700}
+  .foot-in a{color:var(--accent);border-bottom:1px dashed color-mix(in srgb,var(--accent) 45%,transparent)}
+  .foot-in a:hover{color:var(--accent-strong)}
+
+  /* ---------- back to top ---------- */
+  .to-top{
+    position:fixed;bottom:20px;inset-inline-start:20px;z-index:65;
+    width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+    background:var(--glass);border:1px solid var(--line-2);color:var(--ink-2);
+    backdrop-filter:blur(14px);box-shadow:var(--shadow-soft);
+    opacity:0;pointer-events:none;transform:translateY(8px);transition:.22s;
+  }
+  .to-top.is-on{opacity:1;pointer-events:auto;transform:none}
+  .to-top:hover{color:var(--accent);border-color:var(--accent)}
+  .to-top .ic{width:16px;height:16px}
+
+  /* ---------- quick view ---------- */
+  body.qv-open{overflow:hidden}
+  .qv{
+    position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:22px;
+  }
+  .qv-backdrop{position:absolute;inset:0;background:rgba(4,3,2,.68);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .qv-panel{
+    position:relative;z-index:1;width:min(960px,100%);max-height:88dvh;overflow:hidden;
+    display:grid;grid-template-columns:1.03fr .97fr;
+    border:1px solid var(--color-glass-border);border-radius:23px;
+    background:var(--color-glass-bg);
+    box-shadow:var(--shadow-popover),var(--shadow-glass);
+    backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);
+    transform:translateY(10px) scale(.985);transition:transform .25s cubic-bezier(.2,.8,.3,1);
+  }
+  .qv.is-open .qv-panel{transform:none}
+  .qv-media{position:relative;min-height:420px;background:var(--surface-3);overflow:hidden}
+  .qv-media img{width:100%;height:100%;object-fit:cover;object-position:center 46%}
+  .qv-media::after{content:"";position:absolute;inset:0;background:linear-gradient(to left,rgba(8,7,6,.5),transparent 45%);pointer-events:none}
+  .qv-close{
+    position:absolute;top:12px;inset-inline-end:12px;z-index:2;
+    width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+    background:rgba(8,7,6,.55);border:1px solid rgba(255,255,255,.2);color:#f4eadb;backdrop-filter:blur(8px);
+  }
+  .qv-close:hover{background:rgba(8,7,6,.8)}
+  .qv-close .ic{width:15px;height:15px}
+  .qv-content{padding:25px 24px 22px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+  .qv-kicker{display:flex;align-items:center;gap:6px;margin:0 0 7px;font-size:9.5px;font-weight:800;color:var(--accent)}
+  .qv-kicker .ic{width:12px;height:12px}
+  .qv-title{margin:0;font-size:21px;line-height:1.55;font-weight:900;color:var(--ink)}
+  .qv-meta{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:10.5px;color:var(--muted)}
+  .qv-meta .ic{width:12px;height:12px;color:var(--faint)}
+  .qv-meta .sep{width:3px;height:3px;border-radius:50%;background:var(--faint)}
+  .qv-specs{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0;padding:12px 0;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line)}
+  .qv-specs > div{display:flex;flex-direction:column;gap:2px}
+  .qv-specs > div + div{border-inline-start:1px solid var(--line);padding-inline-start:10px}
+  .qv-specs span{font-size:9px;color:var(--faint)}
+  .qv-specs b{font-size:11.5px;font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .qv-seller{display:flex;align-items:center;gap:8px;padding:10px 11px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2)}
+  .qv-seller .seller-avatar{width:26px;height:26px;font-size:10px}
+  .qv-seller strong{display:block;font-size:10.5px;font-weight:700;color:var(--ink-2)}
+  .qv-seller small{display:block;font-size:8.5px;color:var(--faint)}
+  .qv-seller .verified{margin-inline-start:auto}
+  .qv-price{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:15px}
+  .qv-price .price b{font-size:22px}
+  .qv-badges{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+  .qv-badges .badge{font-size:8px}
+  .qv-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:15px}
+  .qv-actions .btn-accent,.qv-actions .btn-line{height:36px;flex:1;font-size:10px}
+  .qv-note{margin-top:10px;font-size:9px;color:var(--faint);line-height:1.7}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;bottom:22px;left:50%;z-index:140;transform:translate(-50%,14px);
+    max-width:calc(100vw - 32px);padding:9px 14px;border-radius:10px;
+    background:var(--ink);color:var(--bg);font-size:10.5px;font-weight:600;
+    box-shadow:0 18px 45px -18px rgba(0,0,0,.55);opacity:0;pointer-events:none;
+    transition:opacity .22s,transform .22s;
+  }
+  .toast.is-on{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- mobile bottom sheet ---------- */
+  .sheet-overlay{display:none}
+  .apply-btn{width:100%;height:43px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:900}
+
+  /* ---------- filter modal ---------- */
+  .filter-modal-root{position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:20px}
+  .filter-modal-root[hidden]{display:none}
+  .filter-modal-backdrop{
+    position:absolute;inset:0;background:var(--color-overlay);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  }
+  .filter-modal{
+    position:relative;z-index:1;display:flex;flex-direction:column;
+    width:min(1040px,100%);max-height:88dvh;overflow:hidden;
+    border-radius:24px;background:var(--color-glass-bg);
+    border:1px solid var(--color-glass-border);
+    box-shadow:var(--shadow-popover),var(--shadow-glass);
+    backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);
+    animation:modalIn .24s cubic-bezier(.2,.8,.25,1) both;
+  }
+  .filter-modal-head{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:14px 18px;border-bottom:1px solid var(--color-border);
+    background:color-mix(in srgb,var(--color-background) 62%,transparent);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    flex:0 0 auto;
+  }
+  .filter-modal-title{display:flex;align-items:center;gap:10px;min-width:0}
+  .filter-modal-icon{
+    width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;
+    background:color-mix(in srgb,var(--color-primary) 12%,transparent);
+    color:var(--color-primary);border:1px solid color-mix(in srgb,var(--color-primary) 22%,transparent);
+  }
+  .filter-modal-icon .ic{width:18px;height:18px}
+  .filter-modal-title h2{margin:0;font-size:15px;font-weight:800;color:var(--color-foreground);line-height:1.5}
+  .filter-modal-title p{margin:1px 0 0;font-size:10px;color:var(--color-muted-foreground)}
+  .filter-modal-head-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+  .filter-modal-count{
+    min-width:23px;height:23px;padding:0 7px;border-radius:999px;
+    display:grid;place-items:center;background:var(--color-primary);
+    color:var(--color-primary-foreground);font-size:10px;font-weight:900;
+    font-variant-numeric:tabular-nums;
+  }
+  .filter-scroll{overflow:auto;padding:16px 18px;flex:1;scrollbar-width:thin;scrollbar-color:var(--color-border) transparent}
+  .filter-scroll::-webkit-scrollbar{width:6px}
+  .filter-scroll::-webkit-scrollbar-thumb{background:var(--color-border);border-radius:99px}
+  .filter-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  .filter-group{
+    display:flex;flex-direction:column;gap:9px;
+    padding:11px 12px 12px;border-radius:14px;
+    background:color-mix(in srgb,var(--color-surface-2) 30%,transparent);
+    border:1px solid var(--color-border-subtle);
+  }
+  .filter-group.span-2{grid-column:1/-1}
+  .filter-group-head{display:flex;align-items:center;gap:7px}
+  .filter-group-head i{width:3px;height:15px;border-radius:99px;background:var(--color-primary);flex:0 0 auto}
+  .filter-group-head h3{margin:0;font-size:11.5px;font-weight:800;color:var(--color-foreground)}
+  .filter-group-head .count{
+    margin-inline-start:auto;font-size:9px;color:var(--color-muted-foreground);
+    background:color-mix(in srgb,var(--color-muted-foreground) 10%,transparent);
+    border:1px solid var(--color-border-subtle);border-radius:999px;padding:1px 6px;
+  }
+  .field-label{display:block;font-size:9.5px;font-weight:700;color:var(--color-muted-foreground);margin-bottom:4px}
+  .filter-options{display:flex;flex-wrap:wrap;gap:4px}
+  .filter-opt{
+    height:28px;padding:0 8px;border-radius:8px;
+    background:var(--color-muted);border:1px solid transparent;
+    color:var(--color-muted-foreground);font-size:10px;font-weight:500;
+    transition:all .16s ease;white-space:nowrap;
+  }
+  .filter-opt:hover{color:var(--color-foreground);background:var(--color-surface-3)}
+  .filter-opt.is-on{background:var(--color-primary);color:var(--color-primary-foreground);font-weight:700;box-shadow:var(--shadow-sm)}
+  .filter-field{display:flex;flex-direction:column;gap:4px}
+  .filter-input{
+    width:100%;height:35px;border-radius:9px;border:1px solid var(--color-glass-input-border);
+    background:var(--color-glass-input-bg);padding:0 9px;
+    font-size:11px;color:var(--color-foreground);outline:0;
+    font-variant-numeric:tabular-nums;
+  }
+  .filter-input::placeholder{color:var(--color-muted-foreground)}
+  .filter-input:focus{border-color:var(--color-primary);box-shadow:0 0 0 2px var(--accent-soft)}
+  .filter-select-wrap{position:relative;min-width:0}
+  .filter-select{
+    appearance:none;-webkit-appearance:none;width:100%;height:35px;border-radius:9px;
+    border:1px solid var(--color-glass-input-border);background:var(--color-glass-input-bg);
+    padding:0 9px;padding-inline-end:25px;font-size:11px;color:var(--color-foreground);outline:0;
+  }
+  .filter-select:focus{border-color:var(--color-primary);box-shadow:0 0 0 2px var(--accent-soft)}
+  .filter-select-wrap .ic{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);width:11px;height:11px;color:var(--color-muted-foreground);pointer-events:none}
+  .filter-two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .filter-presets{display:flex;flex-wrap:wrap;gap:4px}
+  .filter-preset{
+    height:26px;padding:0 8px;border-radius:7px;border:1px solid var(--color-border);
+    background:transparent;color:var(--color-muted-foreground);font-size:9.5px;
+  }
+  .filter-preset:hover{border-color:var(--color-primary);color:var(--color-primary)}
+  .filter-preset.is-on{background:color-mix(in srgb,var(--color-primary) 12%,transparent);border-color:var(--color-primary);color:var(--color-primary);font-weight:700}
+  .filter-swatches{display:flex;flex-wrap:wrap;gap:4px}
+  .filter-swatch{
+    display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 8px;border-radius:8px;
+    border:1px solid var(--color-border);background:var(--color-muted);
+    color:var(--color-muted-foreground);font-size:9.5px;
+  }
+  .filter-swatch i{width:10px;height:10px;border-radius:50%;background:var(--swatch);border:1px solid color-mix(in srgb,var(--color-foreground) 18%,transparent);flex:0 0 auto}
+  .filter-swatch:hover{color:var(--color-foreground)}
+  .filter-swatch.is-on{border-color:var(--color-primary);color:var(--color-foreground);box-shadow:0 0 0 1px var(--color-primary)}
+  .filter-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;font-size:10.5px;color:var(--color-muted-foreground)}
+  .filter-toggle-row:first-child{padding-top:0}
+  .filter-switch{position:relative;width:34px;height:19px;flex:0 0 auto}
+  .filter-switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+  .filter-switch span{position:absolute;inset:0;border-radius:999px;background:var(--color-surface-3);border:1px solid var(--color-border);transition:.18s}
+  .filter-switch span::after{content:"";position:absolute;top:2px;inset-inline-end:2px;width:13px;height:13px;border-radius:50%;background:var(--color-muted-foreground);transition:.18s}
+  .filter-switch input:checked + span{background:var(--color-primary);border-color:var(--color-primary)}
+  .filter-switch input:checked + span::after{inset-inline-end:17px;background:var(--color-primary-foreground)}
+  .filter-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    padding:12px 18px;border-top:1px solid var(--color-border);flex:0 0 auto;
+    background:color-mix(in srgb,var(--color-background) 62%,transparent);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  }
+  .filter-foot-info{font-size:10.5px;color:var(--color-muted-foreground)}
+  .filter-foot-info b{color:var(--color-foreground);font-weight:800;font-variant-numeric:tabular-nums}
+  .filter-foot-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .filter-foot-actions .btn{height:38px;font-size:11px;padding:0 14px}
+  .filter-foot-actions .btn-primary{min-width:150px}
+  .filter-note{font-size:9.5px;line-height:1.7;color:var(--color-muted-foreground)}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1240px){
+    .featured-card{grid-template-columns:1fr .95fr;min-height:280px}
+    .featured-media{min-height:280px}
+    .paired-metrics .metric:nth-child(2){display:none}
+    .cards{grid-template-columns:repeat(auto-fill,minmax(235px,1fr))}
+  }
+  @media (max-width:1120px){
+    .masthead-side .metrics .metric:nth-child(2){display:none}
+  }
+  @media (max-width:900px){
+    .featured-card{grid-template-columns:1fr;height:auto;min-height:0}
+    .featured-media{min-height:220px;height:auto;aspect-ratio:16/9}
+    .featured-body{padding:18px 20px 19px}
+    .featured-title{font-size:18px}
+    .featured-specs{margin:10px 0}
+    .featured-foot{margin-top:12px}
+    .cards{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+  }
+  @media (max-width:900px){
+    .container{padding:0 20px}
+    .crumbs{display:none}
+    .masthead-side .metrics{display:none}
+    .masthead-side{gap:0}
+    .masthead{align-items:flex-end;gap:12px}
+    .workspace{display:block}
+    .results-tools{margin-inline-start:0;width:100%;justify-content:space-between}
+    .sort-tabs{flex:1}
+    .sort-tab.is-on::after{bottom:-9px}
+    .results-head{gap:10px}
+    .result-summary{flex:0 0 auto}
+    .featured-card{grid-template-columns:1fr}
+    .assistant span{display:none}
+    .assistant{width:35px;padding:0;justify-content:center}
+    .card-body{padding:11px 12px 12px}
+    .cards{grid-template-columns:repeat(auto-fill,minmax(245px,1fr))}
+    .filter-grid{grid-template-columns:1fr}
+    .filter-modal-root{padding:12px}
+  }
+  @media (max-width:700px){
+    .page{padding-bottom:92px}
+    .foot{padding-bottom:76px}
+    .toast{bottom:82px}
+    .results-tools .filter-trigger{display:none}
+    .filter-fab{display:inline-flex}
+    body.filter-open .filter-fab{opacity:0;pointer-events:none}
+    .filter-modal-root{padding:0;place-items:end}
+    .filter-modal{
+      width:100%;max-height:92dvh;border-radius:22px 22px 0 0;
+      border-bottom:0;animation:sheetIn .28s cubic-bezier(.22,.8,.36,1) both;
+    }
+    .filter-modal-head{padding-top:21px;position:relative;border-radius:22px 22px 0 0}
+    .filter-modal-head::before{
+      content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);
+      width:36px;height:4px;border-radius:999px;background:var(--color-border);
+    }
+    .filter-scroll{padding:13px 13px}
+    .filter-foot{padding:10px 13px 15px}
+    .filter-foot-actions{width:100%}
+    .filter-foot-actions .btn{flex:1}
+    .filter-foot-info{width:100%;text-align:center;font-size:10px}
+    .filter-modal-title h2{font-size:14px}
+  }
+  @media (max-width:680px){
+    .container{padding:0 15px}
+    .topbar{height:57px}
+    .topbar-inner{height:57px;gap:10px}
+    .brand-text small{display:none}
+    .search-dock{top:57px;padding-top:7px}
+    .page{padding-top:17px;padding-bottom:92px}
+    .foot{padding-bottom:76px}
+    .masthead{align-items:flex-start}
+    h1{font-size:25px}
+    .title-note{font-size:10.5px}
+    .save-btn{height:35px;padding:0 10px}
+    .save-btn .save-text{display:none}
+    .scope-wrap,.v-rule{display:none}
+    .search-shell{height:54px;padding:5px;gap:5px}
+    .search-field{padding-inline:5px}
+    #searchInput{font-size:12px}
+    .key-hint{display:none}
+    .search-btn{padding:0 12px;height:42px}
+    .search-btn span{display:none}
+    .search-btn .ic{width:18px;height:18px}
+    .search-hints{max-height:38px;overflow-x:auto;scrollbar-width:none}
+    .search-hints::-webkit-scrollbar{display:none}
+    .active-bar{margin-bottom:11px}
+    .active-actions .add-filter{display:none}
+    .chips{gap:4px}
+    .results-head{padding-bottom:9px;margin-bottom:11px}
+    .result-total b{font-size:23px}
+    .result-hint strong{font-size:10px;max-width:180px}
+    .live-line{display:none}
+    .sort-tab{padding:0 8px;font-size:9.5px}
+    .featured-card{min-height:0}
+    .featured-media{min-height:190px;aspect-ratio:16/10}
+    .featured-body{padding:15px 16px 16px}
+    .featured-title{font-size:16px}
+    .featured-specs{margin:9px 0;padding:8px 0}
+    .featured-foot{align-items:center}
+    .featured-actions .btn-line{display:none}
+    .price-lg b{font-size:19px}
+    .cards{grid-template-columns:1fr}
+    .cards.is-list .card{grid-template-columns:1fr}
+    .cards.is-list .card-media{aspect-ratio:3/2;min-height:0}
+    .cards.is-list .specs{margin-top:8px;padding-top:8px}
+    .qv{padding:0;place-items:end}
+    .qv-panel{width:100%;max-height:92dvh;grid-template-columns:1fr;border-radius:21px 21px 0 0;transform:translateY(20px)}
+    .qv-media{min-height:180px;max-height:200px;aspect-ratio:16/9}
+    .qv-content{padding:14px 16px 18px;max-height:calc(92dvh - 200px)}
+    .qv-specs{margin:10px 0;padding:9px 0}
+    .qv-note{display:none}
+    .qv-title{font-size:18px}
+    .qv-actions .btn-accent,.qv-actions .btn-line{flex:1;min-width:0;font-size:9.5px;height:34px}
+    .foot-in{flex-direction:column;align-items:flex-start;gap:4px}
+    .open-mobile{display:none}
+    .to-top{width:37px;height:37px;bottom:15px;inset-inline-start:15px}
+  }
+  @media (max-width:430px){
+    .sort-tab[data-sort="price-desc"]{display:none}
+    .price b{font-size:14.5px}
+    .card-title{font-size:12.5px}
+    .skeleton-row{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{scroll-behavior:auto!important}
+    .ambient{display:none}
+    .card,.featured-card,.card-media img,.view-pill,.toast,.filters,.search-dock,.search-hints,.skeleton-row{transition:none!important;animation:none!important}
+  }
+
+  @keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes shimmer{to{background-position:-200% 0}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes modalIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+  @keyframes sheetIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+  body.filter-open{overflow:hidden}
+  body.filter-open .filter-fab{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="m20 20-4.2-4.2"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-5.1 7-11a7 7 0 1 0-14 0c0 5.9 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></symbol>
+  <symbol id="i-compare" viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="16" rx="1.5"/><rect x="15" y="4" width="6" height="16" rx="1.5"/><path d="M9 12h6"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6.2 7.2V19l-3.6 2v-8.8L4 5Z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></symbol>
+  <symbol id="i-verified" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><path d="m8.4 12 2.4 2.4 4.8-5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.4-2h5.2L16 7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-3.2M8.7 13.4l6.6 3.2"/></symbol>
+  <symbol id="i-end" viewBox="0 0 24 24"><path d="M4 12h16M8 8l4-4 4 4M8 16l4 4 4-4"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-10.8 6.7L4 20l1.7-4.4A7.5 7.5 0 1 1 20 11.5Z"/></symbol>
+</svg>
+
+<div class="ambient" id="ambient" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="container topbar-inner">
+    <div class="brand">
+      <span class="brand-mark">TD</span>
+      <span class="brand-text"><b>Team Decision</b><small>بازار اختصاصی خودرو و ماشین‌آلات</small></span>
+    </div>
+    <nav class="crumbs" aria-label="مسیر صفحه">
+      <span>خانه</span><span class="sep"></span><span class="current">جستجو</span>
+    </nav>
+    <div class="top-actions">
+      <span class="assistant btn btn-glass btn-sm"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg><span>دستیار هوشمند</span></span>
+      <button class="icon-btn btn-icon theme-toggle" id="themeToggle" type="button" aria-label="تغییر به حالت روشن">
+        <svg class="ic sun" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="ic moon" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="container page">
+  <section class="masthead">
+    <div>
+      <p class="eyebrow"><i></i> بازار اختصاصی خودرو و ماشین‌آلات</p>
+      <h1>جستجو در بازار</h1>
+      <p class="title-note">انتخاب‌های مطمئن از فروشندگان تأییدشده</p>
+    </div>
+    <div class="masthead-side">
+      <div class="metrics">
+        <div class="metric"><b id="metricTotal">۲۴</b><span>آگهی فعال</span></div>
+        <div class="metric"><b id="metricSellers">۱۸</b><span>فروشنده تأییدشده</span></div>
+        <div class="metric"><b id="metricFilters">۰</b><span>فیلتر فعال</span></div>
+      </div>
+      <button class="save-btn btn btn-glass" id="saveSearch" type="button" aria-pressed="false">
+        <svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>
+        <span class="save-text">ذخیره جستجو</span>
+      </button>
+    </div>
+  </section>
+
+  <div class="search-dock" id="searchDock">
+    <div class="search-frame">
+      <form class="search-shell" id="searchForm" role="search">
+        <div class="scope-wrap">
+          <select class="scope" id="scopeSelect" aria-label="دسته‌بندی جستجو">
+            <option value="all">همه دسته‌ها</option>
+            <option value="car">خودرو</option>
+            <option value="machinery">ماشین‌آلات</option>
+          </select>
+          <svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+        </div>
+        <span class="v-rule"></span>
+        <div class="search-field">
+          <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="searchInput" type="text" placeholder="برند، مدل یا کد آگهی را جستجو کنید…" autocomplete="off" aria-label="جستجو" />
+          <kbd class="key-hint" title="میانبر جستجو">/</kbd>
+          <button class="clear-search" id="clearSearch" type="button" aria-label="پاک کردن جستجو" hidden><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+          <button class="mic" type="button" aria-label="جستجوی صوتی"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></button>
+        </div>
+        <button class="search-btn btn btn-primary" type="submit"><span>جستجو</span><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
+      </form>
+    </div>
+    <div class="search-hints">
+      <span class="hints-label">پرجستجوها</span>
+      <button class="hint" type="button">لودر کوماتسو</button>
+      <button class="hint" type="button">تراکتور مسی فرگوسن</button>
+      <button class="hint" type="button">پژو ۲۰۷</button>
+      <button class="hint" type="button">کامیون فوتون</button>
+    </div>
+  </div>
+
+  <div class="active-bar">
+    <div class="chips" id="chips"></div>
+    <div class="active-actions">
+      <button class="text-btn" id="clearAll" type="button">حذف همه</button>
+      <button class="add-filter" id="addFilter" type="button"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg> افزودن فیلتر</button>
+    </div>
+  </div>
+
+  <div class="workspace">
+
+    <section class="results" aria-label="نتایج جستجو">
+      <div class="results-head">
+        <div class="result-summary">
+          <div class="result-total"><b id="resultCount">۲۴</b><span>نتیجه</span></div>
+          <div class="result-hint">
+            <strong id="resultHint">مرتب‌شده بر اساس جدیدترین</strong>
+            <span class="live-line"><i></i> میانگین قیمت: <b id="avgPrice">—</b></span>
+            <div class="load-meter" id="loadMeter"><span id="loadText">۹ از ۲۴</span><span class="bar"><i id="loadBar"></i></span></div>
+          </div>
+        </div>
+        <div class="results-tools">
+          <button class="filter-trigger" id="openFilters" type="button" aria-haspopup="dialog">
+            <svg class="ic" aria-hidden="true"><use href="#i-filter"/></svg>
+            <span>فیلترها</span>
+            <span class="filter-trigger-count" id="filterTriggerCount" hidden>۰</span>
+          </button>
+          <div class="sort-tabs" role="group" aria-label="مرتب‌سازی">
+            <button class="sort-tab is-on" data-sort="newest" type="button" aria-pressed="true">جدیدترین</button>
+            <button class="sort-tab" data-sort="price-asc" type="button" aria-pressed="false">ارزان‌ترین</button>
+            <button class="sort-tab" data-sort="price-desc" type="button" aria-pressed="false">گران‌ترین</button>
+            <button class="sort-tab" data-sort="views" type="button" aria-pressed="false">پربازدید</button>
+          </div>
+          <div class="view-switch" role="group" aria-label="نوع نمایش">
+            <button class="view-btn is-on" data-view="grid" type="button" aria-label="نمایش گرید" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></button>
+            <button class="view-btn" data-view="list" type="button" aria-label="نمایش لیست" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="featured-slot" id="featuredSlot"></div>
+      <div class="cards" id="cards"></div>
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-icon"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></div>
+        <h2>نتیجه‌ای پیدا نشد</h2>
+        <p>برای «<b id="emptyQuery"></b>» آگهی مطابق با فیلترها نیست. عبارت یا فیلترها را تغییر دهید.</p>
+        <div class="empty-actions">
+          <button class="btn btn-glass btn-line" id="emptyReset" type="button">پاک کردن جستجو</button>
+          <button class="btn btn-primary btn-accent" id="emptySave" type="button">ذخیره جستجو و اطلاع‌رسانی</button>
+        </div>
+        <div class="empty-suggest">
+          <span>شاید این‌ها را بخواهید:</span>
+          <button type="button">لودر</button>
+          <button type="button">تراکتور</button>
+          <button type="button">پژو ۲۰۷</button>
+        </div>
+      </div>
+
+      <div class="infinite-area" id="infiniteArea">
+        <div class="skeleton-row" id="skeletonRow" hidden>
+          <div class="skeleton-card"><div class="sk-media"></div><div class="sk-lines"><div class="sk-line w70"></div><div class="sk-line w45"></div><div class="sk-line tall"></div><div class="sk-line w85"></div></div></div>
+          <div class="skeleton-card"><div class="sk-media"></div><div class="sk-lines"><div class="sk-line w70"></div><div class="sk-line w45"></div><div class="sk-line tall"></div><div class="sk-line w85"></div></div></div>
+          <div class="skeleton-card"><div class="sk-media"></div><div class="sk-lines"><div class="sk-line w70"></div><div class="sk-line w45"></div><div class="sk-line tall"></div><div class="sk-line w85"></div></div></div>
+          <div class="skeleton-card"><div class="sk-media"></div><div class="sk-lines"><div class="sk-line w70"></div><div class="sk-line w45"></div><div class="sk-line tall"></div><div class="sk-line w85"></div></div></div>
+        </div>
+        <div class="loader-row" id="loaderRow" hidden><span class="spinner"></span><span id="loaderText">در حال بارگذاری نتایج بعدی…</span></div>
+        <button class="load-more" id="loadMore" type="button">نمایش نتایج بیشتر</button>
+        <div class="end-state" id="endState" hidden>
+          <div class="end-icon"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></div>
+          <h3>به پایان این جستجو رسیدید</h3>
+          <p id="endText">همه نتایج این جستجو را دیدید. جستجو را ذخیره کنید تا آگهی‌های تازه را از دست ندهید.</p>
+          <div class="end-actions">
+            <button class="btn btn-primary btn-accent" id="endSave" type="button"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg> ذخیره جستجو</button>
+            <button class="btn btn-glass btn-line" type="button" onclick="return false"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg> پرسش از دستیار</button>
+          </div>
+        </div>
+        <div class="sentinel" id="sentinel" aria-hidden="true"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="container foot-in">
+    <span>پیش‌نمایش طراحی صفحه جستجو · داده‌ها آزمایشی · <a href="search-mobile.html">نمای موبایل</a></span>
+    <span><b>Team Decision</b> · نسخه مفهوم</span>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" type="button" aria-label="بازگشت به بالا"><svg class="ic" aria-hidden="true"><use href="#i-arrow-up"/></svg></button>
+
+<div class="qv" id="quickView" hidden>
+  <div class="qv-backdrop" data-close="qv"></div>
+  <div class="qv-panel" role="dialog" aria-modal="true" aria-labelledby="qvTitle">
+    <div class="qv-media">
+      <img id="qvImage" src="" alt="" />
+      <button class="qv-close" type="button" data-close="qv" aria-label="بستن"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="qv-content">
+      <p class="qv-kicker"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg> نمای سریع آگهی</p>
+      <h2 class="qv-title" id="qvTitle"></h2>
+      <div class="qv-meta" id="qvMeta"></div>
+      <div class="qv-specs" id="qvSpecs"></div>
+      <div class="qv-seller" id="qvSeller"></div>
+      <div class="qv-price">
+        <div class="price price-lg" id="qvPrice"></div>
+        <div class="qv-badges" id="qvBadges"></div>
+      </div>
+      <div class="qv-actions">
+        <button class="btn btn-primary btn-accent" id="qvOpen" type="button">مشاهده کامل آگهی <svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
+        <button class="btn btn-glass btn-line" id="qvSave" type="button">ذخیره</button>
+      </div>
+      <p class="qv-note">این یک پیش‌نمایش طراحی است؛ در نسخه واقعی با زدن دکمه، صفحه کامل آگهی باز می‌شود.</p>
+    </div>
+  </div>
+</div>
+
+<button class="filter-fab" id="filterFab" type="button" aria-haspopup="dialog" aria-label="باز کردن فیلترهای پیشرفته">
+  <svg class="ic" aria-hidden="true"><use href="#i-filter"/></svg>
+  فیلترها
+  <span class="filter-fab-count" id="filterFabCount" hidden>۰</span>
+</button>
+
+<div class="filter-modal-root" id="filterModal" hidden>
+  <div class="filter-modal-backdrop" data-close-filter></div>
+  <div class="filter-modal" role="dialog" aria-modal="true" aria-labelledby="filterTitle">
+    <header class="filter-modal-head">
+      <div class="filter-modal-title">
+        <span class="filter-modal-icon"><svg class="ic" aria-hidden="true"><use href="#i-filter"/></svg></span>
+        <div>
+          <h2 id="filterTitle">فیلترهای پیشرفته</h2>
+          <p>همه گزینه‌های بازار، یک‌جا</p>
+        </div>
+      </div>
+      <div class="filter-modal-head-actions">
+        <span class="filter-modal-count" id="filterModalCount">۰</span>
+        <button class="btn-icon" type="button" data-close-filter aria-label="بستن فیلترها"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+    </header>
+
+    <div class="filter-scroll">
+      <div class="filter-grid">
+        <section class="filter-group">
+          <div class="filter-group-head"><i></i><h3>دسته‌بندی</h3><span class="count" id="categoryHint">همه</span></div>
+          <div class="filter-options">
+            <button class="filter-opt" data-filter="category" data-value="all" type="button">همه آگهی‌ها</button>
+            <button class="filter-opt" data-filter="category" data-value="car" type="button">خودرو</button>
+            <button class="filter-opt" data-filter="category" data-value="machinery" type="button">ماشین‌آلات</button>
+          </div>
+          <div class="filter-field">
+            <span class="field-label">زیردسته</span>
+            <div class="filter-options">
+              <button class="filter-opt" data-filter="subcategory" data-value="all" type="button">همه</button>
+              <button class="filter-opt" data-filter="subcategory" data-value="sedan" type="button">سدان</button>
+              <button class="filter-opt" data-filter="subcategory" data-value="suv" type="button">شاسی‌بلند</button>
+              <button class="filter-opt" data-filter="subcategory" data-value="loader" type="button">لودر</button>
+              <button class="filter-opt" data-filter="subcategory" data-value="tractor" type="button">تراکتور</button>
+              <button class="filter-opt" data-filter="subcategory" data-value="excavator" type="button">بیل مکانیکی</button>
+              <button class="filter-opt" data-filter="subcategory" data-value="truck" type="button">کامیون</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="filter-group">
+          <div class="filter-group-head"><i></i><h3>فروشنده و ویژگی‌ها</h3></div>
+          <div class="filter-options">
+            <button class="filter-opt" data-filter="sellerType" data-value="all" type="button">همه فروشندگان</button>
+            <button class="filter-opt" data-filter="sellerType" data-value="personal" type="button">شخصی</button>
+            <button class="filter-opt" data-filter="sellerType" data-value="dealership" type="button">نمایشگاه</button>
+          </div>
+          <div class="filter-field">
+            <span class="field-label">ویژگی‌ها</span>
+            <div class="filter-options">
+              <button class="filter-opt" data-toggle="hasPhoto" type="button">عکس‌دار</button>
+              <button class="filter-opt" data-toggle="hasPrice" type="button">قیمت‌دار</button>
+              <button class="filter-opt" data-toggle="verifiedOnly" type="button">تأییدشده</button>
+              <button class="filter-opt" data-toggle="featuredOnly" type="button">ویژه</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="filter-group">
+          <div class="filter-group-head"><i></i><h3>برند و مدل</h3></div>
+          <div class="filter-two">
+            <label class="filter-field"><span class="field-label">برند</span><span class="filter-select-wrap"><select class="filter-select" data-select="brand" aria-label="برند"><option value="all">همه برندها</option></select><svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label>
+            <label class="filter-field"><span class="field-label">مدل</span><span class="filter-select-wrap"><select class="filter-select" data-select="model" aria-label="مدل"><option value="all">همه مدل‌ها</option></select><svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label>
+          </div>
+          <div class="filter-field">
+            <span class="field-label">گیربکس</span>
+            <div class="filter-options">
+              <button class="filter-opt" data-filter="gearbox" data-value="all" type="button">همه</button>
+              <button class="filter-opt" data-filter="gearbox" data-value="automatic" type="button">اتوماتیک</button>
+              <button class="filter-opt" data-filter="gearbox" data-value="manual" type="button">دنده‌ای</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="filter-group">
+          <div class="filter-group-head"><i></i><h3>موقعیت و سال</h3></div>
+          <div class="filter-two">
+            <label class="filter-field"><span class="field-label">استان</span><span class="filter-select-wrap"><select class="filter-select" data-select="province" id="filterProvince" aria-label="استان"><option value="all">همه استان‌ها</option></select><svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label>
+            <label class="filter-field"><span class="field-label">شهر</span><span class="filter-select-wrap"><select class="filter-select" data-select="city" id="filterCity" aria-label="شهر"><option value="all">همه شهرها</option></select><svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label>
+          </div>
+          <div class="filter-two">
+            <label class="filter-field"><span class="field-label">سال ساخت از</span><span class="filter-select-wrap"><select class="filter-select" data-select="yearFrom" aria-label="سال ساخت از"><option value="">از سال</option><option value="1395">۱۳۹۵</option><option value="1396">۱۳۹۶</option><option value="1397">۱۳۹۷</option><option value="1398">۱۳۹۸</option><option value="1399">۱۳۹۹</option><option value="1400">۱۴۰۰</option><option value="1401">۱۴۰۱</option><option value="1402">۱۴۰۲</option><option value="1403">۱۴۰۳</option></select><svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label>
+            <label class="filter-field"><span class="field-label">سال ساخت تا</span><span class="filter-select-wrap"><select class="filter-select" data-select="yearTo" aria-label="سال ساخت تا"><option value="">تا سال</option><option value="1395">۱۳۹۵</option><option value="1396">۱۳۹۶</option><option value="1397">۱۳۹۷</option><option value="1398">۱۳۹۸</option><option value="1399">۱۳۹۹</option><option value="1400">۱۴۰۰</option><option value="1401">۱۴۰۱</option><option value="1402">۱۴۰۲</option><option value="1403">۱۴۰۳</option></select><svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label>
+          </div>
+        </section>
+
+        <section class="filter-group">
+          <div class="filter-group-head"><i></i><h3>محدوده قیمت</h3><span class="count">تومان</span></div>
+          <div class="filter-presets">
+            <button class="filter-preset" data-price-min="300000000" type="button">از ۳۰۰ میلیون</button>
+            <button class="filter-preset" data-price-max="500000000" type="button">تا ۵۰۰ میلیون</button>
+            <button class="filter-preset" data-price-max="1000000000" type="button">تا ۱ میلیارد</button>
+            <button class="filter-preset" data-price-max="3000000000" type="button">تا ۳ میلیارد</button>
+            <button class="filter-preset" data-price-min="5000000000" type="button">از ۵ میلیارد</button>
+            <button class="filter-preset" data-price-max="10000000000" type="button">تا ۱۰ میلیارد</button>
+          </div>
+          <div class="filter-two">
+            <label class="filter-field"><span class="field-label">از قیمت</span><input class="filter-input" data-input="priceMin" inputmode="numeric" placeholder="حداقل" aria-label="حداقل قیمت" /></label>
+            <label class="filter-field"><span class="field-label">تا قیمت</span><input class="filter-input" data-input="priceMax" inputmode="numeric" placeholder="حداکثر" aria-label="حداکثر قیمت" /></label>
+          </div>
+        </section>
+
+        <section class="filter-group">
+          <div class="filter-group-head"><i></i><h3>کارکرد</h3></div>
+          <div class="filter-presets">
+            <button class="filter-preset" data-mileage="zero" type="button">صفر کیلومتر</button>
+            <button class="filter-preset" data-mileage="50000" type="button">تا ۵۰ هزار</button>
+            <button class="filter-preset" data-mileage="100000" type="button">تا ۱۰۰ هزار</button>
+            <button class="filter-preset" data-mileage="150000" type="button">تا ۱۵۰ هزار</button>
+          </div>
+          <div class="filter-two">
+            <label class="filter-field"><span class="field-label">از کارکرد</span><input class="filter-input" data-input="mileageFrom" inputmode="numeric" placeholder="حداقل" aria-label="حداقل کارکرد" /></label>
+            <label class="filter-field"><span class="field-label">تا کارکرد</span><input class="filter-input" data-input="mileageTo" inputmode="numeric" placeholder="حداکثر" aria-label="حداکثر کارکرد" /></label>
+          </div>
+        </section>
+
+        <section class="filter-group">
+          <div class="filter-group-head"><i></i><h3>رنگ بدنه</h3></div>
+          <div class="filter-swatches">
+            <button class="filter-swatch" data-filter="color" data-value="white" type="button" style="--swatch:#ffffff"><i></i>سفید</button>
+            <button class="filter-swatch" data-filter="color" data-value="black" type="button" style="--swatch:#111111"><i></i>مشکی</button>
+            <button class="filter-swatch" data-filter="color" data-value="silver" type="button" style="--swatch:#c0c0c0"><i></i>نقره‌ای</button>
+            <button class="filter-swatch" data-filter="color" data-value="gray" type="button" style="--swatch:#666666"><i></i>نوک مدادی</button>
+            <button class="filter-swatch" data-filter="color" data-value="blue" type="button" style="--swatch:#2563eb"><i></i>آبی</button>
+            <button class="filter-swatch" data-filter="color" data-value="brown" type="button" style="--swatch:#7c4a25"><i></i>قهوه‌ای</button>
+            <button class="filter-swatch" data-filter="color" data-value="red" type="button" style="--swatch:#dc2626"><i></i>قرمز</button>
+            <button class="filter-swatch" data-filter="color" data-value="green" type="button" style="--swatch:#15803d"><i></i>یشمی</button>
+            <button class="filter-swatch" data-filter="color" data-value="yellow" type="button" style="--swatch:#eab308"><i></i>زرد</button>
+          </div>
+        </section>
+
+        <section class="filter-group">
+          <div class="filter-group-head"><i></i><h3>نوع سوخت</h3></div>
+          <div class="filter-options">
+            <button class="filter-opt" data-filter="fuel" data-value="all" type="button">همه</button>
+            <button class="filter-opt" data-filter="fuel" data-value="gasoline" type="button">بنزینی</button>
+            <button class="filter-opt" data-filter="fuel" data-value="dual" type="button">دوگانه‌سوز</button>
+            <button class="filter-opt" data-filter="fuel" data-value="diesel" type="button">دیزلی</button>
+            <button class="filter-opt" data-filter="fuel" data-value="electric" type="button">برقی</button>
+            <button class="filter-opt" data-filter="fuel" data-value="hybrid" type="button">هیبریدی</button>
+            <button class="filter-opt" data-filter="fuel" data-value="plugin" type="button">پلاگین هیبرید</button>
+            <button class="filter-opt" data-filter="fuel" data-value="mild" type="button">هیبرید ملایم</button>
+          </div>
+        </section>
+
+        <section class="filter-group span-2">
+          <div class="filter-group-head"><i></i><h3>مشخصات خودرو</h3></div>
+          <div class="filter-two">
+            <label class="filter-field"><span class="field-label">وضعیت بدنه</span><span class="filter-select-wrap"><select class="filter-select" data-select="body" aria-label="وضعیت بدنه"><option value="all">همه وضعیت‌ها</option><option>بدون رنگ</option><option>یک لکه رنگ</option><option>چند لکه رنگ</option><option>دو لکه رنگ</option><option>دور رنگ</option><option>صافکاری بدون رنگ</option><option>گلگیر رنگ</option><option>گلگیر تعویض</option><option>کاپوت تعویض</option><option>کامل رنگ</option><option>درب تعویض</option><option>یک درب رنگ</option><option>کاپوت رنگ</option><option>دو درب رنگ</option><option>تصادفی</option><option>اتاق تعویض</option><option>سوخته</option><option>اوراقی</option></select><svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label>
+            <div class="filter-field"><span class="field-label">تعداد سیلندر</span><div class="filter-options">
+              <button class="filter-opt" data-filter="cylinders" data-value="all" type="button">همه</button>
+              <button class="filter-opt" data-filter="cylinders" data-value="4" type="button">۴ سیلندر</button>
+              <button class="filter-opt" data-filter="cylinders" data-value="6" type="button">۶ سیلندر</button>
+              <button class="filter-opt" data-filter="cylinders" data-value="8" type="button">۸ سیلندر</button>
+              <button class="filter-opt" data-filter="cylinders" data-value="10" type="button">۱۰ سیلندر</button>
+            </div></div>
+          </div>
+          <div class="filter-field">
+            <span class="field-label">دیفرانسیل</span>
+            <div class="filter-options">
+              <button class="filter-opt" data-filter="drivetrain" data-value="all" type="button">همه</button>
+              <button class="filter-opt" data-filter="drivetrain" data-value="front" type="button">دیفرانسیل جلو</button>
+              <button class="filter-opt" data-filter="drivetrain" data-value="rear" type="button">دیفرانسیل عقب</button>
+              <button class="filter-opt" data-filter="drivetrain" data-value="4wd" type="button">دو دیفرانسیل</button>
+              <button class="filter-opt" data-filter="drivetrain" data-value="awd" type="button">تمام چرخ متحرک</button>
+            </div>
+          </div>
+          <div class="filter-field">
+            <span class="field-label">موارد خاص</span>
+            <div class="filter-options">
+              <button class="filter-opt" data-filter="special" data-value="all" type="button">همه</button>
+              <button class="filter-opt" data-filter="special" data-value="classic" type="button">کلاسیک</button>
+              <button class="filter-opt" data-filter="special" data-value="offroad" type="button">آفرود</button>
+              <button class="filter-opt" data-filter="special" data-value="freezone" type="button">منطقه آزاد</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="filter-group">
+          <div class="filter-group-head"><i></i><h3>وارداتی</h3></div>
+          <label class="filter-field"><span class="field-label">وضعیت واردات</span><span class="filter-select-wrap"><select class="filter-select" data-select="origin" aria-label="وضعیت واردات"><option value="all">همه</option><option value="domestic">داخلی</option><option value="imported-north">وارداتی (شمال)</option><option value="imported-freezone">وارداتی (منطقه آزاد)</option><option value="imported-plan">وارداتی (طرح نوین)</option><option value="imported-tehran">وارداتی (تهران)</option></select><svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label>
+          <label class="filter-field"><span class="field-label">کشور مبدأ</span><span class="filter-select-wrap"><select class="filter-select" data-select="importCountry" aria-label="کشور مبدأ"><option value="all">همه</option><option value="Japan">ژاپن</option><option value="China">چین</option><option value="Germany">آلمان</option><option value="UK">انگلستان</option><option value="SouthKorea">کره جنوبی</option><option value="France">فرانسه</option><option value="Italy">ایتالیا</option></select><svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></span></label>
+        </section>
+
+        <section class="filter-group">
+          <div class="filter-group-head"><i></i><h3>مشخصات فنی</h3></div>
+          <div class="filter-two">
+            <label class="filter-field"><span class="field-label">حداقل حجم موتور (cc)</span><input class="filter-input" data-input="engineMin" inputmode="numeric" placeholder="مثلاً ۱۵۰۰" /></label>
+            <label class="filter-field"><span class="field-label">حداکثر حجم موتور (cc)</span><input class="filter-input" data-input="engineMax" inputmode="numeric" placeholder="مثلاً ۲۵۰۰" /></label>
+          </div>
+          <p class="filter-note">مشخصات فنی تخصصی هر دسته (مانند گیربکس، تعلیق و ترمز) بر اساس دسته‌بندی انتخاب‌شده از سرور خوانده می‌شود.</p>
+        </section>
+      </div>
+    </div>
+
+    <footer class="filter-foot">
+      <div class="filter-foot-info"><b id="filterResultCount">۲۴</b> آگهی مطابق فیلترها</div>
+      <div class="filter-foot-actions">
+        <button class="btn btn-glass" id="resetFilters" type="button">پاک کردن همه</button>
+        <button class="btn btn-primary" id="applyFilters" type="button">نمایش <span id="applyCount">۲۴</span> آگهی</button>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+  const toFa = (value) => String(value).replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
+  const toEn = (value) => String(value).replace(/[۰-۹]/g, (d) => String(FA_DIGITS.indexOf(d)));
+  const normalize = (value) => String(value)
+    .replace(/ي/g, "ی").replace(/ك/g, "ک")
+    .replace(/[ًٌٍَُِّْ]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+  const money = (n) => n == null ? "توافقی" : toFa(n.toLocaleString("en-US")).replace(/,/g, "٬");
+  const compact = (n) => {
+    if (n == null) return "توافقی";
+    if (n >= 1e9) return toFa((n / 1e9).toLocaleString("fa-IR", { maximumFractionDigits: 1 })) + " میلیارد";
+    if (n >= 1e6) return toFa((n / 1e6).toLocaleString("fa-IR", { maximumFractionDigits: 0 })) + " میلیون";
+    return toFa(n.toLocaleString("fa-IR"));
+  };
+
+  const carSpecs = (year, km, gear, condition) => [
+    ["سال", year], ["کارکرد", km], ["گیربکس", gear || condition || "—"],
+  ];
+  const machineSpecs = (year, hours, condition) => [
+    ["سال", year], ["کارکرد", hours], ["وضعیت", condition],
+  ];
+  const image = (name) => "search-img/" + name;
+
+  const DATA = [
+    { id:"l1", title:"لودر کوماتسو WA470، مدل ۲۰۱۸", img:image("loader.jpg"), price:14500000000, category:"machinery", type:"لودر چرخی", city:"کاشان", province:"اصفهان", time:"۶ روز پیش", days:6, views:982, seller:"نمایشگاه آریا", sellerType:"dealership", verified:true, photos:6, badges:["featured"], note:"قابل مذاکره", market:"۳٪ زیر بازار", marketUp:false, year:1397, specs:machineSpecs("۲۰۱۸","۱۲٬۴۰۰ ساعت","در حد نو") },
+    { id:"t1", title:"تراکتور مسی فرگوسن ۲۸۵، مدل ۱۳۹۹", img:image("tractor.jpg"), price:980000000, category:"machinery", type:"تراکتور", city:"پردیس", province:"تهران", time:"۷ روز پیش", days:7, views:431, seller:"کشاورز ماشین", sellerType:"dealership", verified:true, photos:5, badges:[], note:"", market:"", marketUp:false, year:1399, specs:machineSpecs("۱۳۹۹","۲٬۳۰۰ ساعت","دستی") },
+    { id:"e1", title:"بیل مکانیکی کاترپیلار 320D، مدل ۲۰۱۹", img:image("excavator.jpg"), price:9800000000, category:"machinery", type:"بیل مکانیکی", city:"تهران", province:"تهران", time:"۳ روز پیش", days:3, views:1204, seller:"ماشین‌آلات پارس", sellerType:"dealership", verified:true, photos:8, badges:["imported"], note:"قابل مذاکره", market:"۵٪ بالای بازار", marketUp:true, year:1398, specs:machineSpecs("۲۰۱۹","۸٬۶۰۰ ساعت","سالم") },
+    { id:"k1", title:"کامیون فوتون AUMAN 6x4، مدل ۲۰۲۱", img:image("truck.jpg"), price:4600000000, category:"machinery", type:"کامیون", city:"کرج", province:"البرز", time:"۱ روز پیش", days:1, views:766, seller:"باربری نوین", sellerType:"dealership", verified:true, photos:7, badges:["low"], note:"", market:"قیمت منصفانه", marketUp:false, year:1400, specs:machineSpecs("۲۰۲۱","۲۴۰٬۰۰۰ کم","دستی") },
+    { id:"s1", title:"پژو ۲۰۷ اتوماتیک پانوراما، مدل ۱۴۰۲", img:image("sedan.jpg"), price:1450000000, category:"car", type:"سدان", city:"تهران", province:"تهران", time:"۲ روز پیش", days:2, views:2103, seller:"تهران‌خودرو", sellerType:"dealership", verified:true, photos:9, badges:["featured"], note:"", market:"۲٪ زیر بازار", marketUp:false, year:1402, specs:carSpecs("۱۴۰۲","۳۲٬۰۰۰ کم","اتوماتیک") },
+    { id:"u1", title:"چری تیگو ۵ اکسلنت، مدل ۱۴۰۲", img:image("suv.jpg"), price:1850000000, category:"car", type:"شاسی‌بلند", city:"اصفهان", province:"اصفهان", time:"۴ روز پیش", days:4, views:655, seller:"سپاهان‌خودرو", sellerType:"dealership", verified:true, photos:6, badges:["imported"], note:"", market:"", marketUp:false, year:1402, specs:carSpecs("۱۴۰۲","۴۸٬۰۰۰ کم","اتوماتیک") },
+    { id:"l2", title:"لودر کوماتسو WA480، مدل ۲۰۲۰", img:image("loader-2.jpg"), price:17800000000, category:"machinery", type:"لودر چرخی", city:"شیراز", province:"فارس", time:"۹ روز پیش", days:9, views:588, seller:"فارس ماشین", sellerType:"dealership", verified:true, photos:6, badges:["imported"], note:"قابل مذاکره", market:"", marketUp:false, year:1399, specs:machineSpecs("۲۰۲۰","۷٬۸۰۰ ساعت","در حد نو") },
+    { id:"t2", title:"تراکتور مسی فرگوسن ۳۹۹، مدل ۱۳۹۸", img:image("tractor-2.jpg"), price:1240000000, category:"machinery", type:"تراکتور", city:"همدان", province:"همدان", time:"۱۱ روز پیش", days:11, views:312, seller:"همدان ماشین", sellerType:"dealership", verified:true, photos:4, badges:[], note:"", market:"۶٪ زیر بازار", marketUp:false, year:1398, specs:machineSpecs("۱۳۹۸","۴٬۱۰۰ ساعت","دستی") },
+    { id:"e2", title:"بیل مکانیکی کاترپیلار 320GC، مدل ۲۰۲۱", img:image("excavator-2.jpg"), price:18600000000, category:"machinery", type:"بیل مکانیکی", city:"تهران", province:"تهران", time:"۲ روز پیش", days:2, views:1540, seller:"دیزل پارس", sellerType:"dealership", verified:true, photos:10, badges:["featured","imported"], note:"", market:"۷٪ بالای بازار", marketUp:true, year:1400, specs:machineSpecs("۲۰۲۱","۴٬۶۰۰ ساعت","سالم") },
+    { id:"k2", title:"کامیون فوتون AUMAN 8x4، مدل ۲۰۲۲", img:image("truck-2.jpg"), price:6900000000, category:"machinery", type:"کامیون", city:"قم", province:"قم", time:"۵ روز پیش", days:5, views:488, seller:"ایران بار", sellerType:"dealership", verified:true, photos:6, badges:["low"], note:"", market:"", marketUp:false, year:1401, specs:machineSpecs("۲۰۲۲","۱۸۰٬۰۰۰ کم","دستی") },
+    { id:"s2", title:"پژو ۲۰۷ اتوماتیک، مدل ۱۴۰۱", img:image("sedan-2.jpg"), price:1280000000, category:"car", type:"سدان", city:"کرج", province:"البرز", time:"۶ روز پیش", days:6, views:940, seller:"البرز خودرو", sellerType:"dealership", verified:true, photos:5, badges:[], note:"", market:"۳٪ زیر بازار", marketUp:false, year:1401, specs:carSpecs("۱۴۰۱","۵۶٬۰۰۰ کم","اتوماتیک") },
+    { id:"u2", title:"چری تیگو ۷ پرو، مدل ۱۴۰۳", img:image("suv-2.jpg"), price:2980000000, category:"car", type:"شاسی‌بلند", city:"تهران", province:"تهران", time:"۱ روز پیش", days:1, views:1888, seller:"آرمان خودرو", sellerType:"dealership", verified:true, photos:9, badges:["featured"], note:"", market:"", marketUp:false, year:1403, specs:carSpecs("۱۴۰۳","۱۲٬۰۰۰ کم","اتوماتیک") },
+    { id:"l3", title:"لودر کوماتسو WA320، مدل ۲۰۱۷", img:image("loader.jpg"), price:9200000000, category:"machinery", type:"لودر چرخی", city:"یزد", province:"یزد", time:"۱۳ روز پیش", days:13, views:276, seller:"یزد راه", sellerType:"dealership", verified:true, photos:4, badges:[], note:"قابل مذاکره", market:"", marketUp:false, year:1396, specs:machineSpecs("۲۰۱۷","۱۶٬۰۰۰ ساعت","کارکرده") },
+    { id:"t3", title:"تراکتور مسی فرگوسن ۲۸۵، مدل ۱۴۰۰", img:image("tractor.jpg"), price:1100000000, category:"machinery", type:"تراکتور", city:"اراک", province:"مرکزی", time:"۸ روز پیش", days:8, views:359, seller:"اراک ماشین", sellerType:"dealership", verified:true, photos:5, badges:[], note:"", market:"۴٪ زیر بازار", marketUp:false, year:1400, specs:machineSpecs("۱۴۰۰","۱٬۸۰۰ ساعت","دستی") },
+    { id:"e3", title:"بیل مکانیکی کاترپیلار 220D، مدل ۲۰۱۸", img:image("excavator.jpg"), price:7600000000, category:"machinery", type:"بیل مکانیکی", city:"اهواز", province:"خوزستان", time:"۱۰ روز پیش", days:10, views:512, seller:"خوزستان یدک", sellerType:"dealership", verified:true, photos:6, badges:[], note:"قابل مذاکره", market:"", marketUp:false, year:1397, specs:machineSpecs("۲۰۱۸","۱۱٬۲۰۰ ساعت","سالم") },
+    { id:"k3", title:"کامیون فوتون AUMAN 6x2، مدل ۲۰۲۰", img:image("truck.jpg"), price:3900000000, category:"machinery", type:"کامیون", city:"مشهد", province:"خراسان رضوی", time:"۱۲ روز پیش", days:12, views:301, seller:"خراسان بار", sellerType:"dealership", verified:true, photos:5, badges:[], note:"", market:"۲٪ زیر بازار", marketUp:false, year:1399, specs:machineSpecs("۲۰۲۰","۳۱۰٬۰۰۰ کم","دستی") },
+    { id:"s3", title:"پژو ۲۰۷ پانوراما، مدل ۱۴۰۰", img:image("sedan.jpg"), price:1150000000, category:"car", type:"سدان", city:"شیراز", province:"فارس", time:"۴ روز پیش", days:4, views:702, seller:"شیراز خودرو", sellerType:"dealership", verified:true, photos:6, badges:[], note:"", market:"", marketUp:false, year:1400, specs:carSpecs("۱۴۰۰","۸۴٬۰۰۰ کم","اتوماتیک") },
+    { id:"u3", title:"چری تیگو ۵، مدل ۱۴۰۱", img:image("suv.jpg"), price:1560000000, category:"car", type:"شاسی‌بلند", city:"تبریز", province:"آذربایجان شرقی", time:"۱۴ روز پیش", days:14, views:298, seller:"آذر خودرو", sellerType:"dealership", verified:true, photos:5, badges:[], note:"", market:"۵٪ زیر بازار", marketUp:false, year:1401, specs:carSpecs("۱۴۰۱","۶۲٬۰۰۰ کم","اتوماتیک") },
+    { id:"p1", title:"پژو ۲۰۷ اتوماتیک، مدل ۱۳۹۹", img:image("sedan-2.jpg"), price:980000000, category:"car", type:"سدان", city:"تهران", province:"تهران", time:"۱ روز پیش", days:1, views:311, seller:"مریم رضایی", sellerType:"personal", verified:false, photos:4, badges:[], note:"", market:"", marketUp:false, year:1399, specs:carSpecs("۱۳۹۹","۹۶٬۰۰۰ کم","اتوماتیک") },
+    { id:"p2", title:"چری تیگو ۵، مدل ۱۴۰۰", img:image("suv-2.jpg"), price:1390000000, category:"car", type:"شاسی‌بلند", city:"اصفهان", province:"اصفهان", time:"۳ روز پیش", days:3, views:188, seller:"علی احمدی", sellerType:"personal", verified:false, photos:3, badges:[], note:"", market:"", marketUp:false, year:1400, specs:carSpecs("۱۴۰۰","۷۴٬۰۰۰ کم","اتوماتیک") },
+    { id:"p3", title:"تراکتور مسی فرگوسن ۲۸۵، مدل ۱۳۹۷", img:image("tractor-2.jpg"), price:760000000, category:"machinery", type:"تراکتور", city:"کرمان", province:"کرمان", time:"۵ روز پیش", days:5, views:144, seller:"حسین کریمی", sellerType:"personal", verified:false, photos:4, badges:[], note:"قابل مذاکره", market:"", marketUp:false, year:1397, specs:machineSpecs("۱۳۹۷","۵٬۲۰۰ ساعت","دستی") },
+    { id:"p4", title:"کامیون فوتون AUMAN 6x4، مدل ۲۰۱۹", img:image("truck-2.jpg"), price:3200000000, category:"machinery", type:"کامیون", city:"زنجان", province:"زنجان", time:"۹ روز پیش", days:9, views:97, seller:"رضا محمدی", sellerType:"personal", verified:false, photos:3, badges:[], note:"", market:"", marketUp:false, year:1398, specs:machineSpecs("۲۰۱۹","۴۲۰٬۰۰۰ کم","دستی") },
+    { id:"p5", title:"لودر کوماتسو WA470، مدل ۲۰۱۶", img:image("loader-2.jpg"), price:7800000000, category:"machinery", type:"لودر چرخی", city:"قزوین", province:"قزوین", time:"۱۶ روز پیش", days:16, views:121, seller:"مهدی رضایی", sellerType:"personal", verified:false, photos:5, badges:[], note:"قابل مذاکره", market:"", marketUp:false, year:1395, specs:machineSpecs("۲۰۱۶","۱۹٬۰۰۰ ساعت","کارکرده") },
+    { id:"p6", title:"پژو ۲۰۷ اتوماتیک، مدل ۱۳۹۸", img:image("sedan-2.jpg"), price:null, category:"car", type:"سدان", city:"رشت", province:"گیلان", time:"۶ روز پیش", days:6, views:83, seller:"سارا موسوی", sellerType:"personal", verified:false, photos:4, badges:[], note:"", market:"", marketUp:false, year:1398, specs:carSpecs("۱۳۹۸","۱۱۲٬۰۰۰ کم","اتوماتیک") },
+  ];
+
+  const parseCount = (value) => Number(toEn(String(value)).replace(/[^\d]/g, "")) || 0;
+  const detailFor = (title) => {
+    if (title.includes("لودر")) {
+      const modelMatch = title.match(/WA\d+/);
+      return { brand:"کوماتسو", model:modelMatch ? modelMatch[0] : "WA470", subcategory:"loader", gearbox:"automatic", fuel:"diesel", color:"yellow", drivetrain:"4wd", origin:"imported-north", importCountry:"Japan", body:"", cylinders:"", special:"", engine:0, power:0 };
+    }
+    if (title.includes("تراکتور")) {
+      return { brand:"مسی فرگوسن", model:title.includes("۳۹۹") ? "MF399" : "MF285", subcategory:"tractor", gearbox:"manual", fuel:"diesel", color:"red", drivetrain:"4wd", origin:"imported-north", importCountry:"UK", body:"", cylinders:"", special:"", engine:0, power:0 };
+    }
+    if (title.includes("بیل مکانیکی")) {
+      const modelMatch = title.match(/320D|320GC|220D/);
+      return { brand:"کاترپیلار", model:modelMatch ? modelMatch[0] : "320D", subcategory:"excavator", gearbox:"automatic", fuel:"diesel", color:"yellow", drivetrain:"4wd", origin:"imported-north", importCountry:"Japan", body:"", cylinders:"", special:"", engine:0, power:0 };
+    }
+    if (title.includes("کامیون")) {
+      return { brand:"فوتون", model:"AUMAN", subcategory:"truck", gearbox:"manual", fuel:"diesel", color:"white", drivetrain:"rear", origin:"imported-freezone", importCountry:"China", body:"", cylinders:"6", special:"", engine:0, power:0 };
+    }
+    if (title.includes("پژو")) {
+      return { brand:"پژو", model:"۲۰۷", subcategory:"sedan", gearbox:"automatic", fuel:"gasoline", color:"white", drivetrain:"front", origin:"domestic", importCountry:"", body:"بدون رنگ", cylinders:"4", special:"", engine:1600, power:105 };
+    }
+    if (title.includes("تیگو")) {
+      const isSeven = title.includes("۷");
+      return { brand:"چری", model:isSeven ? "تیگو ۷" : "تیگو ۵", subcategory:"suv", gearbox:"automatic", fuel:"gasoline", color:isSeven ? "black" : "white", drivetrain:isSeven ? "awd" : "front", origin:"imported-freezone", importCountry:"China", body:"بدون رنگ", cylinders:"4", special:isSeven ? "offroad" : "", engine:isSeven ? 2000 : 1500, power:isSeven ? 150 : 147 };
+    }
+    return { brand:"", model:"", subcategory:"", gearbox:"", fuel:"", color:"", drivetrain:"", origin:"domestic", importCountry:"", body:"", cylinders:"", special:"", engine:0, power:0 };
+  };
+  DATA.forEach((item) => {
+    Object.assign(item, detailFor(item.title));
+    item.mileage = parseCount(item.specs[1][1]);
+    item.featured = item.badges.includes("featured");
+    if (!item.origin) item.origin = item.badges.includes("imported") ? "imported-north" : "domestic";
+  });
+
+  const DATA_BY_ID = new Map(DATA.map((item) => [item.id, item]));
+  const EMPTY_FILTERS = {
+    category:"all", subcategory:"all", sellerType:"all",
+    brand:"all", model:"all", gearbox:"all",
+    province:"all", city:"all",
+    yearFrom:"", yearTo:"",
+    mileageZero:false, mileageFrom:"", mileageTo:"",
+    priceMin:"", priceMax:"",
+    hasPhoto:false, hasPrice:false, verifiedOnly:false, featuredOnly:false,
+    color:"", fuel:"all", body:"all", cylinders:"all", drivetrain:"all", special:"all",
+    origin:"all", importCountry:"all", engineMin:"", engineMax:"",
+  };
+  const state = {
+    filters: { ...EMPTY_FILTERS },
+    query: "",
+    sort: "newest",
+    loaded: 8,
+    loading: false,
+    filtered: [],
+    token: 0,
+  };
+  const favorites = new Set();
+  const compares = new Set();
+
+  /* ---------- theme ---------- */
+  const themeToggle = $("#themeToggle");
+  try {
+    const stored = localStorage.getItem("td-search-theme");
+    if (stored === "dark" || stored === "light") document.documentElement.dataset.theme = stored;
+  } catch (_) {}
+  const syncThemeLabel = () => {
+    themeToggle.setAttribute("aria-label", document.documentElement.dataset.theme === "dark" ? "تغییر به حالت روشن" : "تغییر به حالت تاریک");
+  };
+  syncThemeLabel();
+  themeToggle.addEventListener("click", () => {
+    document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("td-search-theme", document.documentElement.dataset.theme); } catch (_) {}
+    syncThemeLabel();
+  });
+
+  /* ---------- toast ---------- */
+  const toast = $("#toast");
+  let toastTimer;
+  const showToast = (message) => {
+    toast.textContent = message;
+    toast.classList.add("is-on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("is-on"), 2600);
+  };
+
+  /* ---------- ambient pointer light + scroll UI ---------- */
+  const ambient = $("#ambient");
+  const toTop = $("#toTop");
+  const dock = $("#searchDock");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = window.matchMedia("(pointer: fine)").matches;
+  let ax = window.innerWidth / 2, ay = window.innerHeight / 3;
+  let tx = ax, ty = ay;
+  if (!reduced && finePointer) {
+    window.addEventListener("mousemove", (event) => {
+      tx = event.clientX;
+      ty = event.clientY;
+    }, { passive: true });
+    const loop = () => {
+      ax += (tx - ax) * 0.12;
+      ay += (ty - ay) * 0.12;
+      ambient.style.transform = "translate3d(" + (ax - 340) + "px," + (ay - 340) + "px,0)";
+      requestAnimationFrame(loop);
+    };
+    loop();
+  } else {
+    ambient.style.display = "none";
+  }
+  const syncScroll = () => {
+    dock.classList.toggle("is-stuck", window.scrollY > 42);
+    toTop.classList.toggle("is-on", window.scrollY > 700);
+  };
+  syncScroll();
+  window.addEventListener("scroll", syncScroll, { passive: true });
+  toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" }));
+
+  /* ---------- filter helpers ---------- */
+  const range = (value) => {
+    const n = Number(toEn(value).replace(/[^\d]/g, ""));
+    return Number.isFinite(n) && n > 0 ? n : null;
+  };
+  const COLOR_LABELS = { white:"سفید", black:"مشکی", silver:"نقره‌ای", gray:"نوک مدادی", blue:"آبی", brown:"قهوه‌ای", red:"قرمز", green:"یشمی", yellow:"زرد" };
+  const FUEL_LABELS = { gasoline:"بنزینی", dual:"دوگانه‌سوز", diesel:"دیزلی", electric:"برقی", hybrid:"هیبریدی", plugin:"پلاگین هیبرید", mild:"هیبرید ملایم" };
+  const CYLINDER_LABELS = { "4":"۴ سیلندر", "6":"۶ سیلندر", "8":"۸ سیلندر", "10":"۱۰ سیلندر", "12":"۱۲ سیلندر" };
+  const DRIVETRAIN_LABELS = { front:"دیفرانسیل جلو", rear:"دیفرانسیل عقب", "4wd":"دو دیفرانسیل", awd:"تمام چرخ متحرک", single:"تک دیفرانسیل" };
+  const SPECIAL_LABELS = { classic:"کلاسیک", offroad:"آفرود", freezone:"منطقه آزاد" };
+  const ORIGIN_LABELS = { domestic:"داخلی", "imported-north":"وارداتی (شمال)", "imported-freezone":"وارداتی (منطقه آزاد)", "imported-plan":"وارداتی (طرح نوین)", "imported-tehran":"وارداتی (تهران)" };
+  const COUNTRY_LABELS = { Japan:"ژاپن", China:"چین", Germany:"آلمان", UK:"انگلستان", SouthKorea:"کره جنوبی", France:"فرانسه", Italy:"ایتالیا" };
+  const SUBCATEGORY_LABELS = { sedan:"سدان", suv:"شاسی‌بلند", loader:"لودر", tractor:"تراکتور", excavator:"بیل مکانیکی", truck:"کامیون" };
+  const SELLER_LABELS = { personal:"شخصی", dealership:"نمایشگاه" };
+  const GEARBOX_LABELS = { automatic:"اتوماتیک", manual:"دنده‌ای" };
+
+  const getQuery = () => normalize(state.query);
+  const matchesQuery = (item) => {
+    const q = getQuery();
+    if (!q) return true;
+    return normalize([item.title, item.city, item.province, item.type, item.seller, item.brand, item.model].join(" ")).includes(q);
+  };
+  const matchesFilters = (item, ignore = null) => {
+    const f = state.filters;
+    if (ignore !== "category" && f.category !== "all" && item.category !== f.category) return false;
+    if (ignore !== "subcategory" && f.subcategory !== "all" && item.subcategory !== f.subcategory) return false;
+    if (ignore !== "sellerType" && f.sellerType !== "all" && item.sellerType !== f.sellerType) return false;
+    if (ignore !== "brand" && f.brand !== "all" && item.brand !== f.brand) return false;
+    if (ignore !== "model" && f.model !== "all" && item.model !== f.model) return false;
+    if (ignore !== "gearbox" && f.gearbox !== "all" && item.gearbox !== f.gearbox) return false;
+    if (ignore !== "province" && f.province !== "all" && item.province !== f.province) return false;
+    if (ignore !== "city" && f.city !== "all" && item.city !== f.city) return false;
+    if (ignore !== "hasPhoto" && f.hasPhoto && !item.photos) return false;
+    if (ignore !== "hasPrice" && f.hasPrice && item.price == null) return false;
+    if (ignore !== "verifiedOnly" && f.verifiedOnly && !item.verified) return false;
+    if (ignore !== "featuredOnly" && f.featuredOnly && !item.featured) return false;
+    if (ignore !== "color" && f.color && item.color !== f.color) return false;
+    if (ignore !== "fuel" && f.fuel !== "all" && item.fuel !== f.fuel) return false;
+    if (ignore !== "body" && f.body !== "all" && item.body !== f.body) return false;
+    if (ignore !== "cylinders" && f.cylinders !== "all" && item.cylinders !== f.cylinders) return false;
+    if (ignore !== "drivetrain" && f.drivetrain !== "all" && item.drivetrain !== f.drivetrain) return false;
+    if (ignore !== "special" && f.special !== "all" && item.special !== f.special) return false;
+    if (ignore !== "origin" && f.origin !== "all" && item.origin !== f.origin) return false;
+    if (ignore !== "importCountry" && f.importCountry !== "all" && item.importCountry !== f.importCountry) return false;
+    if (ignore !== "mileageZero" && f.mileageZero && item.mileage > 500) return false;
+    if (ignore !== "mileageFrom") {
+      const min = range(f.mileageFrom);
+      if (min != null && item.mileage < min) return false;
+    }
+    if (ignore !== "mileageTo") {
+      const max = range(f.mileageTo);
+      if (max != null && item.mileage > max) return false;
+    }
+    if (ignore !== "priceMin") {
+      const min = range(f.priceMin);
+      if (min != null && (item.price == null || item.price < min)) return false;
+    }
+    if (ignore !== "priceMax") {
+      const max = range(f.priceMax);
+      if (max != null && (item.price == null || item.price > max)) return false;
+    }
+    if (ignore !== "engineMin") {
+      const min = range(f.engineMin);
+      if (min != null && item.engine < min) return false;
+    }
+    if (ignore !== "engineMax") {
+      const max = range(f.engineMax);
+      if (max != null && (item.engine === 0 || item.engine > max)) return false;
+    }
+    if (ignore !== "yearFrom" && f.yearFrom && item.year < Number(f.yearFrom)) return false;
+    if (ignore !== "yearTo" && f.yearTo && item.year > Number(f.yearTo)) return false;
+    return true;
+  };
+  const matches = (item, ignore = null) => matchesQuery(item) && matchesFilters(item, ignore);
+
+  const sorters = {
+    newest: (a, b) => a.days - b.days,
+    "price-asc": (a, b) => (a.price ?? Number.MAX_SAFE_INTEGER) - (b.price ?? Number.MAX_SAFE_INTEGER),
+    "price-desc": (a, b) => (b.price ?? -1) - (a.price ?? -1),
+    views: (a, b) => b.views - a.views,
+  };
+  const sortLabel = () => ({
+    newest: "مرتب‌شده بر اساس جدیدترین",
+    "price-asc": "از ارزان‌ترین به گران‌ترین",
+    "price-desc": "از گران‌ترین به ارزان‌ترین",
+    views: "پربازدیدترین آگهی‌ها",
+  })[state.sort];
+  const getFiltered = () => DATA.filter((item) => matches(item)).sort(sorters[state.sort]);
+
+  const chipItems = () => {
+    const f = state.filters;
+    const list = [];
+    if (f.category !== "all") list.push({ key:"category", label:f.category === "car" ? "خودرو" : "ماشین‌آلات" });
+    if (f.subcategory !== "all") list.push({ key:"subcategory", label:SUBCATEGORY_LABELS[f.subcategory] || f.subcategory });
+    if (f.sellerType !== "all") list.push({ key:"sellerType", label:SELLER_LABELS[f.sellerType] || f.sellerType });
+    if (f.brand !== "all") list.push({ key:"brand", label:f.brand });
+    if (f.model !== "all") list.push({ key:"model", label:f.model });
+    if (f.gearbox !== "all") list.push({ key:"gearbox", label:GEARBOX_LABELS[f.gearbox] || f.gearbox });
+    if (f.province !== "all") list.push({ key:"province", label:"استان: " + f.province });
+    if (f.city !== "all") list.push({ key:"city", label:"شهر: " + f.city });
+    if (f.yearFrom) list.push({ key:"yearFrom", label:"از سال " + toFa(f.yearFrom) });
+    if (f.yearTo) list.push({ key:"yearTo", label:"تا سال " + toFa(f.yearTo) });
+    if (f.mileageZero) list.push({ key:"mileageZero", label:"صفر کیلومتر" });
+    if (f.mileageFrom) list.push({ key:"mileageFrom", label:"کارکرد از " + compact(range(f.mileageFrom)) });
+    if (f.mileageTo) list.push({ key:"mileageTo", label:"کارکرد تا " + compact(range(f.mileageTo)) });
+    if (f.priceMin) list.push({ key:"priceMin", label:"از " + compact(range(f.priceMin)) });
+    if (f.priceMax) list.push({ key:"priceMax", label:"تا " + compact(range(f.priceMax)) });
+    if (f.hasPhoto) list.push({ key:"hasPhoto", label:"عکس‌دار" });
+    if (f.hasPrice) list.push({ key:"hasPrice", label:"قیمت‌دار" });
+    if (f.verifiedOnly) list.push({ key:"verifiedOnly", label:"تأییدشده" });
+    if (f.featuredOnly) list.push({ key:"featuredOnly", label:"ویژه" });
+    if (f.color) list.push({ key:"color", label:COLOR_LABELS[f.color] || f.color });
+    if (f.fuel !== "all") list.push({ key:"fuel", label:FUEL_LABELS[f.fuel] || f.fuel });
+    if (f.body !== "all") list.push({ key:"body", label:f.body });
+    if (f.cylinders !== "all") list.push({ key:"cylinders", label:CYLINDER_LABELS[f.cylinders] || f.cylinders });
+    if (f.drivetrain !== "all") list.push({ key:"drivetrain", label:DRIVETRAIN_LABELS[f.drivetrain] || f.drivetrain });
+    if (f.special !== "all") list.push({ key:"special", label:SPECIAL_LABELS[f.special] || f.special });
+    if (f.origin !== "all") list.push({ key:"origin", label:ORIGIN_LABELS[f.origin] || f.origin });
+    if (f.importCountry !== "all") list.push({ key:"importCountry", label:COUNTRY_LABELS[f.importCountry] || f.importCountry });
+    if (f.engineMin) list.push({ key:"engineMin", label:"حجم موتور از " + toFa(f.engineMin) });
+    if (f.engineMax) list.push({ key:"engineMax", label:"تا " + toFa(f.engineMax) });
+    return list;
+  };
+
+  const chips = $("#chips");
+  const filterModal = $("#filterModal");
+  const filterTrigger = $("#openFilters");
+  const filterFab = $("#filterFab");
+  const filterCount = () => chipItems().length;
+
+  const renderChips = () => {
+    const items = chipItems();
+    chips.innerHTML = items.map((item) =>
+      `<button class="chip" type="button" data-chip="${item.key}">${item.label}<span class="x" aria-hidden="true">×</span></button>`
+    ).join("");
+    const activeBar = $(".active-bar");
+    activeBar.hidden = items.length === 0;
+    activeBar.style.display = items.length === 0 ? "none" : "";
+    $("#clearAll").hidden = items.length === 0;
+    const fa = toFa(items.length);
+    $("#metricFilters").textContent = fa;
+    $("#filterModalCount").textContent = fa;
+    const triggerCount = $("#filterTriggerCount");
+    const fabCount = $("#filterFabCount");
+    triggerCount.textContent = fa;
+    fabCount.textContent = fa;
+    triggerCount.hidden = items.length === 0;
+    fabCount.hidden = items.length === 0;
+    filterTrigger.classList.toggle("is-active", items.length > 0);
+    filterFab.classList.toggle("is-active", items.length > 0);
+  };
+
+  const removeChip = (key) => {
+    if (Object.prototype.hasOwnProperty.call(EMPTY_FILTERS, key)) {
+      state.filters[key] = EMPTY_FILTERS[key];
+    }
+    if (key === "category") state.filters.subcategory = "all";
+    if (key === "province") state.filters.city = "all";
+    syncControls();
+    resetResults();
+  };
+  chips.addEventListener("click", (event) => {
+    const chip = event.target.closest("[data-chip]");
+    if (chip) removeChip(chip.dataset.chip);
+  });
+
+  const resetAllFilters = (message) => {
+    state.filters = { ...EMPTY_FILTERS };
+    syncControls();
+    resetResults();
+    if (message) showToast(message);
+  };
+  $("#clearAll").addEventListener("click", () => resetAllFilters("همه فیلترها پاک شدند."));
+  $("#resetFilters").addEventListener("click", () => resetAllFilters("همه فیلترها پاک شدند."));
+
+  const cityOptionsFor = (province) => {
+    const cities = DATA
+      .filter((item) => province === "all" || item.province === province)
+      .map((item) => item.city);
+    return Array.from(new Set(cities)).sort((a, b) => a.localeCompare(b, "fa"));
+  };
+  const renderCityOptions = () => {
+    const select = $("#filterCity");
+    const province = state.filters.province;
+    const cities = cityOptionsFor(province);
+    if (!cities.includes(state.filters.city)) state.filters.city = "all";
+    select.innerHTML = '<option value="all">همه شهرها</option>' + cities.map((city) => `<option value="${city}">${city}</option>`).join("");
+    select.value = state.filters.city;
+  };
+  const populateFilterSelect = (selector, values, placeholder) => {
+    const select = $(selector);
+    select.innerHTML = `<option value="all">${placeholder}</option>` + values.map((value) => `<option value="${value}">${value}</option>`).join("");
+  };
+  const renderModelOptions = () => {
+    const select = $('[data-select="model"]');
+    const brand = state.filters.brand;
+    const models = Array.from(new Set(
+      DATA.filter((item) => brand === "all" || item.brand === brand).map((item) => item.model).filter(Boolean)
+    )).sort((a, b) => a.localeCompare(b, "fa"));
+    if (!models.includes(state.filters.model)) state.filters.model = "all";
+    select.innerHTML = '<option value="all">همه مدل‌ها</option>' + models.map((model) => `<option value="${model}">${model}</option>`).join("");
+    select.value = state.filters.model;
+  };
+
+  const syncControls = () => {
+    const f = state.filters;
+    $("#scopeSelect").value = f.category;
+    $("#categoryHint").textContent = f.category === "all" ? "همه" : (f.category === "car" ? "خودرو" : "ماشین‌آلات");
+    $$("#filterModal [data-filter]").forEach((button) => {
+      const key = button.dataset.filter;
+      const value = button.dataset.value;
+      const active = key === "color" ? f.color === value : (value === "all" ? f[key] === "all" : f[key] === value);
+      button.classList.toggle("is-on", active);
+    });
+    $$("#filterModal [data-toggle]").forEach((button) => {
+      button.classList.toggle("is-on", Boolean(f[button.dataset.toggle]));
+      button.setAttribute("aria-pressed", String(Boolean(f[button.dataset.toggle])));
+    });
+    renderModelOptions();
+    $$("#filterModal [data-select]").forEach((select) => {
+      const key = select.dataset.select;
+      const value = f[key] ?? "all";
+      select.value = value === "" ? "" : value;
+    });
+    $$("#filterModal [data-input]").forEach((input) => {
+      input.value = f[input.dataset.input] ?? "";
+    });
+    $$("#filterModal [data-price-min]").forEach((button) => {
+      button.classList.toggle("is-on", f.priceMin === button.dataset.priceMin);
+    });
+    $$("#filterModal [data-price-max]").forEach((button) => {
+      button.classList.toggle("is-on", f.priceMax === button.dataset.priceMax);
+    });
+    $$("#filterModal [data-mileage]").forEach((button) => {
+      const value = button.dataset.mileage;
+      button.classList.toggle("is-on", value === "zero" ? f.mileageZero : (!f.mileageZero && f.mileageTo === value));
+    });
+    renderCityOptions();
+  };
+
+  const openFilterModal = () => {
+    filterModal.hidden = false;
+    document.body.classList.add("filter-open");
+    syncControls();
+    requestAnimationFrame(() => $(".filter-modal .btn-icon")?.focus());
+  };
+  const closeFilterModal = () => {
+    filterModal.hidden = true;
+    document.body.classList.remove("filter-open");
+    filterTrigger.focus();
+  };
+  filterTrigger.addEventListener("click", openFilterModal);
+  filterFab.addEventListener("click", openFilterModal);
+  $("#addFilter").addEventListener("click", openFilterModal);
+  filterModal.addEventListener("click", (event) => {
+    if (event.target.closest("[data-close-filter]")) {
+      closeFilterModal();
+      return;
+    }
+    const option = event.target.closest("[data-filter]");
+    if (option) {
+      const key = option.dataset.filter;
+      const value = option.dataset.value;
+      if (key === "color") {
+        state.filters.color = state.filters.color === value ? "" : value;
+      } else if (value === "all") {
+        state.filters[key] = EMPTY_FILTERS[key];
+      } else {
+        state.filters[key] = state.filters[key] === value ? EMPTY_FILTERS[key] : value;
+      }
+      if (key === "category") state.filters.subcategory = "all";
+      if (key === "category" && value === "car" && state.filters.subcategory === "all") state.filters.subcategory = "all";
+      syncControls();
+      resetResults();
+      return;
+    }
+    const toggle = event.target.closest("[data-toggle]");
+    if (toggle) {
+      const key = toggle.dataset.toggle;
+      state.filters[key] = !state.filters[key];
+      syncControls();
+      resetResults();
+      return;
+    }
+    const priceButton = event.target.closest("[data-price-min], [data-price-max]");
+    if (priceButton) {
+      if (priceButton.dataset.priceMin) state.filters.priceMin = priceButton.dataset.priceMin;
+      if (priceButton.dataset.priceMax) state.filters.priceMax = priceButton.dataset.priceMax;
+      syncControls();
+      resetResults();
+      return;
+    }
+    const mileageButton = event.target.closest("[data-mileage]");
+    if (mileageButton) {
+      if (mileageButton.dataset.mileage === "zero") {
+        state.filters.mileageZero = !state.filters.mileageZero;
+        state.filters.mileageFrom = "";
+        state.filters.mileageTo = "";
+      } else {
+        state.filters.mileageZero = false;
+        state.filters.mileageTo = mileageButton.dataset.mileage;
+      }
+      syncControls();
+      resetResults();
+    }
+  });
+  filterModal.addEventListener("change", (event) => {
+    const select = event.target.closest("[data-select]");
+    if (!select) return;
+    const key = select.dataset.select;
+    state.filters[key] = select.value;
+    if (key === "brand") {
+      state.filters.model = "all";
+      renderModelOptions();
+    }
+    if (key === "province") state.filters.city = "all";
+    syncControls();
+    resetResults();
+  });
+  let filterInputTimer;
+  filterModal.addEventListener("input", (event) => {
+    const input = event.target.closest("[data-input]");
+    if (!input) return;
+    clearTimeout(filterInputTimer);
+    const key = input.dataset.input;
+    const value = input.value;
+    filterInputTimer = setTimeout(() => {
+      state.filters[key] = value;
+      resetResults();
+    }, 280);
+  });
+  $("#applyFilters").addEventListener("click", () => {
+    closeFilterModal();
+    showToast("فیلترها اعمال شد.");
+  });
+
+  populateFilterSelect('[data-select="brand"]', Array.from(new Set(DATA.map((item) => item.brand).filter(Boolean))).sort((a, b) => a.localeCompare(b, "fa")), "همه برندها");
+  renderModelOptions();
+  populateFilterSelect("#filterProvince", Array.from(new Set(DATA.map((item) => item.province))).sort((a, b) => a.localeCompare(b, "fa")), "همه استان‌ها");
+  populateFilterSelect('[data-select="importCountry"]', Object.keys(COUNTRY_LABELS), "همه کشورها");
+  // Replace country values with their visible labels.
+  $$('#filterModal [data-select="importCountry"] option').forEach((option) => {
+    if (COUNTRY_LABELS[option.value]) option.textContent = COUNTRY_LABELS[option.value];
+  });
+  renderCityOptions();
+  syncControls();
+
+
+  /* ---------- rendering ---------- */
+  const cardsEl = $("#cards");
+  const featuredSlot = $("#featuredSlot");
+  const skeletonRow = $("#skeletonRow");
+  const loaderRow = $("#loaderRow");
+  const loadMoreButton = $("#loadMore");
+  const endState = $("#endState");
+  const sentinel = $("#sentinel");
+  const emptyState = $("#emptyState");
+  const infiniteArea = $("#infiniteArea");
+
+  const badgeMarkup = (item) => {
+    const list = [];
+    if (item.badges.includes("featured")) list.push('<span class="badge badge-featured">ویژه</span>');
+    if (item.badges.includes("imported")) list.push('<span class="badge badge-imported">وارداتی</span>');
+    if (item.badges.includes("low")) list.push('<span class="badge badge-low">کم‌کارکرد</span>');
+    return list.join("");
+  };
+  const verifiedMarkup = (item) => item.verified ? '<svg class="ic verified" aria-label="فروشنده تأییدشده"><use href="#i-verified"/></svg>' : "";
+  const sellerRow = (item) => `
+    <div class="seller-row">
+      <span class="seller-avatar">${item.seller.trim().charAt(0)}</span>
+      <span class="seller-name">${item.seller}</span>
+      ${verifiedMarkup(item)}
+      <span class="seller-kind">${item.sellerType === "dealership" ? "نمایشگاه" : "فروشنده شخصی"}</span>
+    </div>`;
+  const actionsMarkup = (item) => {
+    const fav = favorites.has(item.id);
+    const cmp = compares.has(item.id);
+    return `
+      <button class="round-btn ${fav ? "is-on" : ""}" type="button" data-fav="${item.id}" aria-label="افزودن به علاقه‌مندی" aria-pressed="${fav}"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></button>
+      <button class="round-btn cmp ${cmp ? "is-on" : ""}" type="button" data-compare="${item.id}" aria-label="افزودن به مقایسه" aria-pressed="${cmp}"><svg class="ic" aria-hidden="true"><use href="#i-compare"/></svg></button>
+      <button class="round-btn" type="button" data-share="${item.id}" aria-label="اشتراک‌گذاری"><svg class="ic" aria-hidden="true"><use href="#i-share"/></svg></button>`;
+  };
+  const priceMarkup = (item) => `
+    <div class="price"><b>${money(item.price)}</b><span>تومان</span>${item.note ? `<span class="price-note">${item.note}</span>` : ""}</div>`;
+  const specsMarkup = (item, cls = "specs") => `
+    <div class="${cls}">${item.specs.map(([label, value]) => `<div><span>${label}</span><b>${value}</b></div>`).join("")}</div>`;
+
+  const renderCard = (item, index = 0) => `
+    <article class="card" data-id="${item.id}" style="--delay:${Math.min(index, 5) * 45}ms">
+      <div class="card-media">
+        <img src="${item.img}" alt="${item.title}" loading="lazy" />
+        <div class="badge-stack">${badgeMarkup(item)}</div>
+        <div class="media-actions">${actionsMarkup(item)}</div>
+        <span class="photo-count"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>${toFa(item.photos)} عکس</span>
+        <span class="view-pill">مشاهده سریع <svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg></span>
+      </div>
+      <div class="card-body">
+        <div class="card-topline"><span class="card-type">${item.type}</span>${item.market ? `<span class="market-chip ${item.marketUp ? "up" : ""}">${item.market}</span>` : ""}</div>
+        <h3 class="card-title">${item.title}</h3>
+        <div class="card-meta"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>${item.city}<span class="sep"></span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>${item.time}</div>
+        ${specsMarkup(item)}
+        ${sellerRow(item)}
+        <div class="card-foot">
+          ${priceMarkup(item)}
+          <button class="card-cta" type="button" data-quick="${item.id}">مشاهده <svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
+        </div>
+      </div>
+    </article>`;
+
+  const renderFeatured = (item) => `
+    <article class="featured-card" data-id="${item.id}">
+      <div class="featured-media">
+        <img src="${item.img}" alt="${item.title}" />
+        <div class="featured-badge"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg> انتخاب سردبیر</div>
+        <div class="media-actions">${actionsMarkup(item)}</div>
+        <span class="featured-photo"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>${toFa(item.photos)} عکس</span>
+      </div>
+      <div class="featured-body">
+        <div class="featured-kicker"><i></i> پیشنهاد ویژه امروز</div>
+        <h2 class="featured-title">${item.title}</h2>
+        <div class="featured-meta"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>${item.city}<span class="sep"></span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>${item.time}<span class="sep"></span>${toFa(item.views)} بازدید</div>
+        ${specsMarkup(item, "featured-specs")}
+        ${sellerRow(item)}
+        <div class="featured-foot">
+          <div class="price price-lg"><b>${money(item.price)}</b><span>تومان</span>${item.note ? `<span class="price-note">${item.note}</span>` : ""}</div>
+          <div class="featured-actions">
+            <button class="btn btn-primary btn-sm btn-accent" type="button" data-quick="${item.id}">مشاهده آگهی <svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
+            <button class="btn btn-glass btn-sm btn-line" type="button" data-compare="${item.id}"><svg class="ic" aria-hidden="true"><use href="#i-compare"/></svg> مقایسه</button>
+          </div>
+        </div>
+      </div>
+    </article>`;
+
+  const updateLoadMeter = (total) => {
+    if (!total) { $("#loadMeter").hidden = true; return; }
+    $("#loadMeter").hidden = false;
+    const visible = Math.min(total, state.loaded + 1);
+    $("#loadText").textContent = toFa(visible) + " از " + toFa(total);
+    $("#loadBar").style.width = Math.min(100, Math.round((visible / total) * 100)) + "%";
+    $("#applyCount").textContent = toFa(total);
+    $("#filterResultCount").textContent = toFa(total);
+  };
+
+  const renderGrid = () => {
+    const rest = state.filtered.slice(1);
+    const visible = rest.slice(0, state.loaded);
+    cardsEl.innerHTML = visible.map((item, index) => renderCard(item, index)).join("");
+    updateLoadMeter(state.filtered.length);
+    const done = state.loaded >= rest.length;
+    endState.hidden = !done || state.filtered.length === 0;
+    if (done) {
+      endState.hidden = false;
+      endState.querySelector("#endText").textContent = "همه " + toFa(state.filtered.length) + " نتیجه این جستجو را دیدید. جستجو را ذخیره کنید تا آگهی‌های تازه را از دست ندهید.";
+      loadMoreButton.hidden = true;
+      loaderRow.hidden = true;
+      skeletonRow.hidden = true;
+      infiniteArea.hidden = false;
+    } else {
+      loadMoreButton.hidden = state.loading;
+      infiniteArea.hidden = false;
+    }
+  };
+
+  const renderAll = () => {
+    const total = state.filtered.length;
+    const faTotal = toFa(total);
+    $("#resultCount").textContent = faTotal;
+    $("#metricTotal").textContent = faTotal;
+    $("#metricSellers").textContent = toFa(new Set(state.filtered.filter((item) => item.verified).map((item) => item.seller)).size);
+    $("#resultHint").textContent = state.query ? "نتایج جستجو برای «" + state.query + "»" : sortLabel();
+    const priced = state.filtered.filter((item) => item.price != null);
+    const average = priced.length ? Math.round(priced.reduce((sum, item) => sum + item.price, 0) / priced.length) : null;
+    $("#avgPrice").textContent = average == null ? "—" : compact(average) + " تومان";
+    $("#filterResultCount").textContent = faTotal;
+    $("#applyCount").textContent = faTotal;
+    $("#endText").textContent = "همه " + faTotal + " نتیجه این جستجو را دیدید. جستجو را ذخیره کنید تا آگهی‌های تازه را از دست ندهید.";
+    emptyState.hidden = total !== 0;
+    featuredSlot.hidden = total === 0;
+    cardsEl.hidden = total === 0;
+    infiniteArea.hidden = total === 0;
+    if (total === 0) {
+      $("#emptyQuery").textContent = state.query || "فیلترهای انتخابی";
+      featuredSlot.innerHTML = "";
+      cardsEl.innerHTML = "";
+      $("#loadMeter").hidden = true;
+      return;
+    }
+    const [featured, ...rest] = state.filtered;
+    featuredSlot.innerHTML = renderFeatured(featured);
+    state.loaded = Math.min(state.loaded || 8, rest.length);
+    if (rest.length > 0 && state.loaded === 0) state.loaded = Math.min(8, rest.length);
+    renderGrid();
+    $$("[data-fav]").forEach((button) => button.classList.toggle("is-on", favorites.has(button.dataset.fav)));
+    $$("[data-compare]").forEach((button) => button.classList.toggle("is-on", compares.has(button.dataset.compare)));
+  };
+
+  const resetResults = () => {
+    state.token++;
+    state.loading = false;
+    state.loaded = 8;
+    skeletonRow.hidden = true;
+    loaderRow.hidden = true;
+    loadMoreButton.hidden = false;
+    endState.hidden = true;
+    state.filtered = getFiltered();
+    cardsEl.classList.add("no-anim");
+    renderChips();
+    renderAll();
+  };
+
+  /* ---------- infinite scroll ---------- */
+  const loadMore = () => {
+    if (state.loading) return;
+    const rest = state.filtered.slice(1);
+    if (state.loaded >= rest.length) { endState.hidden = false; loadMoreButton.hidden = true; return; }
+    const token = state.token;
+    state.loading = true;
+    skeletonRow.hidden = false;
+    loaderRow.hidden = false;
+    $("#loaderText").textContent = "در حال بارگذاری " + toFa(Math.min(8, rest.length - state.loaded)) + " آگهی بعدی…";
+    loadMoreButton.hidden = true;
+    window.setTimeout(() => {
+      if (token !== state.token) return;
+      const start = state.loaded;
+      state.loaded = Math.min(rest.length, state.loaded + 8);
+      const fresh = rest.slice(start, state.loaded);
+      cardsEl.insertAdjacentHTML("beforeend", fresh.map((item, index) => renderCard(item, index)).join(""));
+      state.loading = false;
+      skeletonRow.hidden = true;
+      loaderRow.hidden = true;
+      updateLoadMeter(state.filtered.length);
+      const done = state.loaded >= rest.length;
+      endState.hidden = !done;
+      loadMoreButton.hidden = done;
+      if (done) {
+        $("#endText").textContent = "همه " + toFa(state.filtered.length) + " نتیجه این جستجو را دیدید. جستجو را ذخیره کنید تا آگهی‌های تازه را از دست ندهید.";
+      }
+      // Keep loading while the sentinel is still close to the viewport.
+      requestAnimationFrame(() => {
+        if (!done && sentinel.getBoundingClientRect().top < window.innerHeight + 420) loadMore();
+      });
+    }, 700);
+  };
+  const observer = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
+    if (entries.some((entry) => entry.isIntersecting)) loadMore();
+  }, { rootMargin: "420px 0px" }) : null;
+  if (observer) observer.observe(sentinel);
+  loadMoreButton.addEventListener("click", loadMore);
+
+  /* ---------- search / sort / view ---------- */
+  const searchInput = $("#searchInput");
+  const searchForm = $("#searchForm");
+  const clearSearch = $("#clearSearch");
+  let searchTimer;
+  searchInput.addEventListener("input", () => {
+    clearSearch.hidden = !searchInput.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      state.query = searchInput.value.trim();
+      resetResults();
+    }, 280);
+  });
+  searchForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    clearTimeout(searchTimer);
+    state.query = searchInput.value.trim();
+    resetResults();
+  });
+  clearSearch.addEventListener("click", () => {
+    searchInput.value = "";
+    clearSearch.hidden = true;
+    state.query = "";
+    resetResults();
+    searchInput.focus();
+  });
+  $$(".hint").forEach((hint) => {
+    hint.addEventListener("click", () => {
+      searchInput.value = hint.textContent.trim();
+      clearSearch.hidden = false;
+      state.query = searchInput.value;
+      resetResults();
+      searchInput.focus();
+    });
+  });
+  $("#scopeSelect").addEventListener("change", (event) => {
+    state.filters.category = event.target.value;
+    syncControls();
+    resetResults();
+  });
+  $$('.sort-tab').forEach((button) => {
+    button.addEventListener("click", () => {
+      state.sort = button.dataset.sort;
+      $$('.sort-tab').forEach((item) => {
+        const active = item === button;
+        item.classList.toggle("is-on", active);
+        item.setAttribute("aria-pressed", String(active));
+      });
+      resetResults();
+    });
+  });
+  $$(".view-btn").forEach((button) => {
+    button.addEventListener("click", () => {
+      $$(".view-btn").forEach((item) => {
+        const active = item === button;
+        item.classList.toggle("is-on", active);
+        item.setAttribute("aria-pressed", String(active));
+      });
+      cardsEl.classList.toggle("is-list", button.dataset.view === "list");
+    });
+  });
+
+  /* ---------- active card actions ---------- */
+  const syncActions = (id) => {
+    $$('[data-fav="' + id + '"]').forEach((button) => {
+      const active = favorites.has(id);
+      button.classList.toggle("is-on", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    $$('[data-compare="' + id + '"]').forEach((button) => {
+      const active = compares.has(id);
+      button.classList.toggle("is-on", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    const qvSave = $("#qvSave");
+    if (qvSave && qvSave.dataset.fav === id) {
+      qvSave.textContent = favorites.has(id) ? "ذخیره شد" : "ذخیره";
+    }
+  };
+  const toggleFavorite = (id) => {
+    if (favorites.has(id)) { favorites.delete(id); showToast("از علاقه‌مندی‌ها حذف شد."); }
+    else { favorites.add(id); showToast("به علاقه‌مندی‌ها اضافه شد."); }
+    syncActions(id);
+  };
+  const toggleCompare = (id) => {
+    if (compares.has(id)) { compares.delete(id); showToast("از مقایسه حذف شد."); }
+    else if (compares.size >= 4) { showToast("حداکثر ۴ مورد را می‌توانید مقایسه کنید."); return; }
+    else { compares.add(id); showToast("به مقایسه اضافه شد."); }
+    syncActions(id);
+  };
+  document.addEventListener("click", (event) => {
+    const fav = event.target.closest("[data-fav]");
+    if (fav) { event.preventDefault(); event.stopPropagation(); toggleFavorite(fav.dataset.fav); return; }
+    const cmp = event.target.closest("[data-compare]");
+    if (cmp) { event.preventDefault(); event.stopPropagation(); toggleCompare(cmp.dataset.compare); return; }
+    const share = event.target.closest("[data-share]");
+    if (share) {
+      event.preventDefault(); event.stopPropagation();
+      const link = location.href.split("#")[0] + "#" + share.dataset.share;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(() => {});
+      showToast("لینک آگهی کپی شد.");
+      return;
+    }
+    const quick = event.target.closest("[data-quick]");
+    if (quick) { event.preventDefault(); openQuickView(quick.dataset.quick); return; }
+    const card = event.target.closest(".card, .featured-card");
+    if (card && !event.target.closest("button")) openQuickView(card.dataset.id);
+  });
+
+  /* ---------- save search ---------- */
+  const saveSearch = () => {
+    const button = $("#saveSearch");
+    const active = !button.classList.contains("is-on");
+    button.classList.toggle("is-on", active);
+    button.setAttribute("aria-pressed", String(active));
+    button.querySelector(".save-text").textContent = active ? "ذخیره شد" : "ذخیره جستجو";
+    showToast(active ? "جستجو ذخیره شد؛ آگهی‌های جدید را اطلاع می‌دهیم." : "ذخیره جستجو لغو شد.");
+  };
+  $("#saveSearch").addEventListener("click", saveSearch);
+  $("#endSave").addEventListener("click", saveSearch);
+  $("#emptySave").addEventListener("click", saveSearch);
+  $("#emptyReset").addEventListener("click", () => {
+    searchInput.value = "";
+    clearSearch.hidden = true;
+    state.query = "";
+    resetResults();
+    searchInput.focus();
+  });
+
+  /* ---------- quick view ---------- */
+  const qv = $("#quickView");
+  let lastFocused = null;
+  const openQuickView = (id) => {
+    const item = DATA_BY_ID.get(id);
+    if (!item) return;
+    lastFocused = document.activeElement;
+    $("#qvImage").src = item.img;
+    $("#qvImage").alt = item.title;
+    $("#qvTitle").textContent = item.title;
+    $("#qvMeta").innerHTML = `<svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>${item.city}<span class="sep"></span><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg>${item.time}<span class="sep"></span>${toFa(item.views)} بازدید`;
+    $("#qvSpecs").innerHTML = item.specs.map(([label, value]) => `<div><span>${label}</span><b>${value}</b></div>`).join("");
+    $("#qvSeller").innerHTML = `<span class="seller-avatar">${item.seller.trim().charAt(0)}</span><div><strong>${item.seller}</strong><small>${item.sellerType === "dealership" ? "نمایشگاه" : "فروشنده شخصی"} · ${item.verified ? "تأییدشده" : "در انتظار تأیید"}</small></div>${verifiedMarkup(item)}`;
+    $("#qvPrice").innerHTML = `<b>${money(item.price)}</b><span>تومان</span>${item.note ? `<span class="price-note">${item.note}</span>` : ""}`;
+    $("#qvBadges").innerHTML = item.badges.map((badge) => {
+      if (badge === "featured") return '<span class="badge badge-featured">ویژه</span>';
+      if (badge === "imported") return '<span class="badge badge-imported">وارداتی</span>';
+      return '<span class="badge badge-low">کم‌کارکرد</span>';
+    }).join("");
+    $('#qvOpen').dataset.id = id;
+    $('#qvSave').dataset.fav = id;
+    $('#qvSave').textContent = favorites.has(id) ? "ذخیره شد" : "ذخیره";
+    qv.hidden = false;
+    requestAnimationFrame(() => qv.classList.add("is-open"));
+    document.body.classList.add("qv-open");
+    setTimeout(() => $(".qv-close").focus(), 80);
+  };
+  const closeQuickView = () => {
+    qv.classList.remove("is-open");
+    document.body.classList.remove("qv-open");
+    setTimeout(() => { qv.hidden = true; }, 220);
+    if (lastFocused && lastFocused.focus) lastFocused.focus();
+  };
+  document.addEventListener("click", (event) => {
+    if (event.target.closest('[data-close="qv"]')) closeQuickView();
+  });
+  $("#qvOpen").addEventListener("click", () => showToast("در نسخه واقعی، صفحه کامل آگهی باز می‌شود."));
+
+  $$("#emptyState .empty-suggest button").forEach((button) => {
+    button.addEventListener("click", () => {
+      searchInput.value = button.textContent.trim();
+      clearSearch.hidden = false;
+      state.query = searchInput.value;
+      resetResults();
+    });
+  });
+
+  /* ---------- keyboard ---------- */
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      if (!qv.hidden) closeQuickView();
+      if (!filterModal.hidden) closeFilterModal();
+    }
+    const target = event.target;
+    const typing = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable);
+    if (event.key === "/" && !typing) {
+      event.preventDefault();
+      searchInput.focus();
+    }
+  });
+  $("#qvSave").setAttribute("aria-label", "ذخیره آگهی");
+
+  /* ---------- boot ---------- */
+  renderChips();
+  syncControls();
+  state.filtered = getFiltered();
+  renderAll();
+})();
+</script>
+</body>
+</html>

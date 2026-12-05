@@ -22,8 +22,7 @@ function SvgIcon({ children, className }: { children: React.ReactNode; className
 
 const NAV_LINKS = [
   { href: '/', label: '\u0635\u0641\u062d\u0647 \u0627\u0635\u0644\u06cc', icon: <path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /> },
-  { href: '/news', label: '\u0627\u062e\u0628\u0627\u0631', icon: <path d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" /> },
-  { href: '/encyclopedia', label: '\u062f\u0627\u0646\u0634\u0646\u0627\u0645\u0647', icon: <path d="M4 19.5A2.5 2.5 0 016.5 17H20" /> },
+  { href: '/articles', label: '\u0627\u062e\u0628\u0627\u0631 \u0648 \u062f\u0627\u0646\u0634', icon: <path d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" /> },
   { href: '/search', label: '\u062c\u0633\u062a\u062c\u0648', icon: <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /> },
   { isDashboard: true, label: '\u062f\u0627\u0634\u0628\u0648\u0631\u062f' },
   { href: '/ai', label: '\u062f\u0633\u062a\u06cc\u0627\u0631', icon: <path d="M12 2l1.9 5.6 5.6 1.9-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9L12 2zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z" /> },
@@ -165,13 +164,14 @@ export function Dock() {
               }
               if (!link.href) return null;
               const active = isActive(link.href!);
+              const wideLabel = link.href === '/articles';
               return (
                 <Link key={link.href} href={link.href!} className="dock-item-wrap" aria-label={link.label}>
                   <span className={cn('dock-icon', active && 'dock-icon--active')}>
                     {active && <m.span layoutId="dock-active" className="absolute inset-0 rounded-[14px] bg-primary/10" aria-hidden="true" />}
                     <SvgIcon className="h-5 w-5">{link.icon}</SvgIcon>
                   </span>
-                  <span className={cn('dock-label', active && 'dock-label--active')}>{link.label}</span>
+                  <span className={cn('dock-label', active && 'dock-label--active', wideLabel && 'dock-label--wide')}>{link.label}</span>
                 </Link>
               );
             })}

@@ -56,6 +56,51 @@ const nextConfig: NextConfig = bundleAnalyzer({
         destination: '/catalog/accessory/parts',
         permanent: true,
       },
+      {
+        source: '/encyclopedia/category/:id',
+        destination: '/articles?section=knowledge&categoryId=:id',
+        permanent: true,
+      },
+      {
+        source: '/news',
+        destination: '/articles?section=news',
+        permanent: true,
+      },
+      {
+        source: '/encyclopedia',
+        destination: '/articles?section=knowledge',
+        permanent: true,
+      },
+      {
+        source: '/news/:slug',
+        destination: '/articles/:slug',
+        permanent: true,
+      },
+      {
+        source: '/encyclopedia/:slug',
+        destination: '/articles/:slug',
+        permanent: true,
+      },
+      {
+        source: '/price-estimator',
+        destination: '/market-pulse?mode=sell',
+        permanent: true,
+      },
+      {
+        source: '/car-matchmaker',
+        destination: '/market-pulse?mode=buy',
+        permanent: true,
+      },
+      {
+        source: '/imported/customs-calc',
+        destination: '/market-pulse?mode=import',
+        permanent: true,
+      },
+      {
+        source: '/imported/charts',
+        destination: '/market-pulse?mode=analyze',
+        permanent: true,
+      },
     ];
   },
 });

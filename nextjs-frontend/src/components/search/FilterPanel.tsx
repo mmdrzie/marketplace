@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useMemo } from 'react';
 import { AttributeFilters } from './AttributeFilters';
 import { GlassSelect } from '@/components/common/GlassSelect';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
@@ -8,11 +8,11 @@ import { getBrandsByCategory, getModelsByBrand } from '@/lib/taxonomy';
 import type { Category } from '@/types';
 
 const CURRENT_YEAR = new Date().getFullYear() - 621;
-const YEARS = Array.from({ length: 26 }, (_, i) => String(CURRENT_YEAR - i));
+export const YEARS = Array.from({ length: 26 }, (_, i) => String(CURRENT_YEAR - i));
 
 const CUSTOM_OPTION = '__custom__';
 
-const PRICE_PRESETS = [
+export const PRICE_PRESETS = [
   { value: '300000000', label: '۳۰۰ میلیون' },
   { value: '500000000', label: '۵۰۰ میلیون' },
   { value: '700000000', label: '۷۰۰ میلیون' },
@@ -64,7 +64,7 @@ const COMMERCIAL_BODY_CONDITIONS = [
   'بدون سابقه تعمیر',
 ];
 
-const SUBCAT_LABEL: Record<string, string> = {
+export const SUBCAT_LABEL: Record<string, string> = {
   vehicles: 'نوع بدنه',
   'construction-machinery': 'نوع ماشین‌آلات',
   'agricultural-machinery': 'نوع ماشین‌آلات',
@@ -119,9 +119,11 @@ interface FilterPanelProps {
   onFilterChange: (filters: Filters) => void;
   categories: Category[];
   provinces: Array<{ id: number; name: string; cities: Array<{ id: number; name: string }> }>;
+  /** The modal already has a title; hide the inline heading/reset in that case. */
+  showHeader?: boolean;
 }
 
-function findCategory(slug: string, cats: Category[]): Category | null {
+export function findCategory(slug: string, cats: Category[]): Category | null {
   for (const cat of cats) {
     if (cat.slug === slug) return cat;
     if (cat.children) {
@@ -132,17 +134,14 @@ function findCategory(slug: string, cats: Category[]): Category | null {
   return null;
 }
 
-export function FilterPanel({ filters, onFilterChange, categories, provinces }: FilterPanelProps) {
-  const filtersRef = useRef(filters);
-  filtersRef.current = filters;
-
+export function FilterPanel({ filters, onFilterChange, categories, provinces, showHeader = true }: FilterPanelProps) {
   const emit = useCallback((next: Partial<Filters>) => {
-    onFilterChange({ ...filtersRef.current, ...next });
-  }, [onFilterChange]);
+    onFilterChange({ ...filters, ...next });
+  }, [filters, onFilterChange]);
 
   const handleAttrChange = useCallback((name: string, value: string) => {
-    emit({ attributeFilters: { ...filtersRef.current.attributeFilters, [name]: value } });
-  }, [emit]);
+    emit({ attributeFilters: { ...filters.attributeFilters, [name]: value } });
+  }, [emit, filters.attributeFilters]);
 
   const resetFilters = useCallback(() => {
     onFilterChange({
@@ -196,18 +195,20 @@ export function FilterPanel({ filters, onFilterChange, categories, provinces }: 
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between mb-2">
-        <div className="flex items-center gap-2">
-          <div className="w-1 h-5 bg-primary rounded-full"></div>
-          <h3 className="font-bold text-foreground text-sm">فیلترهای پیشرفته</h3>
+      {showHeader && (
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-2">
+            <div className="w-1 h-5 bg-primary rounded-full"></div>
+            <h3 className="font-bold text-foreground text-sm">فیلترهای پیشرفته</h3>
+          </div>
+          {hasActiveFilters && (
+            <button type="button" onClick={resetFilters} className="btn btn-ghost btn-sm text-destructive">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M23 4v6h-6M1 20v-6h6" /><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" /></svg>
+              پاک کردن
+            </button>
+          )}
         </div>
-        {hasActiveFilters && (
-          <button type="button" onClick={resetFilters} className="btn btn-ghost btn-sm text-destructive">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M23 4v6h-6M1 20v-6h6" /><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" /></svg>
-            پاک کردن
-          </button>
-        )}
-      </div>
+      )}
 
       <div>
         <label className="block text-xs font-bold text-muted-foreground mb-2">دسته‌بندی</label>
@@ -421,7 +422,7 @@ export function FilterPanel({ filters, onFilterChange, categories, provinces }: 
       </div>
 
       <div>
-        <label className="block text-xs font-bold text-muted-foreground mb-2">محدوده قیمت</label>
+        <label className="block text-xs font-bold text-muted-foreground mb-2">محدوده قیمت (تومان)</label>
         <div className="grid grid-cols-2 gap-2">
           <div>
             <GlassSelect
@@ -435,7 +436,7 @@ export function FilterPanel({ filters, onFilterChange, categories, provinces }: 
                 value={filters.price_min}
                 onChange={(e) => emit({ price_min: e.target.value })}
                 className="glass-input rounded-xl px-3 py-2 text-xs text-foreground mt-2"
-                placeholder="مقدار دلخواه"
+                placeholder="مقدار دلخواه (تومان)"
                 type="number"
               />
             )}
@@ -452,7 +453,7 @@ export function FilterPanel({ filters, onFilterChange, categories, provinces }: 
                 value={filters.price_max}
                 onChange={(e) => emit({ price_max: e.target.value })}
                 className="glass-input rounded-xl px-3 py-2 text-xs text-foreground mt-2"
-                placeholder="مقدار دلخواه"
+                placeholder="مقدار دلخواه (تومان)"
                 type="number"
               />
             )}

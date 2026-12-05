@@ -141,7 +141,6 @@ export default function AllListingsPage() {
       {/* افزودن overflow-x-hidden برای جلوگیری از اسکرول افقی در موبایل */}
       <div className="relative min-h-screen text-foreground overflow-x-hidden">
         {/* بک‌گراند داینامیک معماری */}
-                <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[150px] z-0 pointer-events-none" />
         <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-primary/5 rounded-full blur-[130px] z-0 pointer-events-none" />
         
         {/* افزودن pt-24 برای فاصله از هدر ثابت سایت */}

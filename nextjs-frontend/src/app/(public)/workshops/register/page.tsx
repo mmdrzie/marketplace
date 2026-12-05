@@ -25,7 +25,6 @@ function LoginGate() {
       <div className="max-w-4xl mx-auto mb-24 md:mb-32">
         <div className="glass rounded-3xl border border-border-subtle overflow-hidden">
           <div className="relative px-6 md:px-8 py-6 md:py-7 bg-gradient-to-br from-primary/15 via-accent/10 to-surface-2 overflow-hidden">
-            <div className="absolute inset-0 bg-grid-pattern opacity-[0.05]" />
             <div className="absolute -top-16 -left-16 w-48 h-48 bg-primary/[0.08] rounded-full blur-3xl" />
             <div className="relative flex flex-col sm:flex-row sm:items-center gap-4">
               <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground shrink-0 shadow-lg shadow-primary/20">

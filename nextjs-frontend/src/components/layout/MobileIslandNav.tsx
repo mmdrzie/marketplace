@@ -25,7 +25,7 @@ const MENU_SECTIONS = [
   {
     title: 'دسترسی سریع',
     items: [
-      { href: '/encyclopedia', label: 'دانشنامه', icon: 'book' },
+      { href: '/articles', label: 'اخبار و دانش', icon: 'book' },
       { href: '/workshops', label: 'تعمیرکاران', icon: 'wrench' },
       { href: '/insurance', label: 'بیمه', icon: 'shield' },
     ],

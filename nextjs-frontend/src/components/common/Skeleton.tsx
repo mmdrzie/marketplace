@@ -22,9 +22,13 @@ export function SkeletonAvatar({ className }: SkeletonProps) {
   return <div aria-hidden="true" className={cn('w-10 h-10 rounded-full bg-surface-2 motion-safe:animate-pulse shrink-0', className)} />;
 }
 
-export function SkeletonListings({ count = 4 }: { count?: number }) {
+export function SkeletonListings({ count = 4, className }: { count?: number; className?: string }) {
   return (
-    <div role="status" aria-label="در حال بارگذاری" className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+    <div
+      role="status"
+      aria-label="در حال بارگذاری"
+      className={cn('grid gap-4 md:gap-6', className || 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4')}
+    >
       {Array.from({ length: count }).map((_, i) => (
         <SkeletonCard key={i} />
       ))}

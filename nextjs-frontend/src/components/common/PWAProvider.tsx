@@ -23,12 +23,20 @@ export function PWAProvider({ children }: { children?: ReactNode }) {
 
   useEffect(() => {
     if ('serviceWorker' in navigator) {
-      // در حالت توسعه: حذف SW قبلی + عدم ثبت مجدد تا لوپ refresh قطع شود
-      const isDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      // در حالت توسعه (حتی روی IP شبکه) هیچ SWای نباید فعال بماند؛
+      // کش قدیمی باعث می‌شد تغییرات CSS/JS به کاربر نرسد.
+      const isDev = process.env.NODE_ENV !== 'production';
       if (isDev) {
-        navigator.serviceWorker.getRegistrations().then((regs) => {
-          for (const reg of regs) reg.unregister();
-        });
+        void navigator.serviceWorker
+          .getRegistrations()
+          .then(async (regs) => {
+            await Promise.all(regs.map((reg) => reg.unregister()));
+            if ('caches' in window) {
+              const keys = await caches.keys();
+              await Promise.all(keys.map((key) => caches.delete(key)));
+            }
+          })
+          .catch(() => {});
       } else {
         navigator.serviceWorker.register('/sw.js').catch((err) => console.warn('[PWA] SW registration failed:', err));
       }

@@ -6,14 +6,9 @@ import { ArrowLeft } from 'lucide-react';
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative min-h-screen flex flex-col bg-background text-foreground overflow-hidden">
-      {/* پس‌زمینه محیطی: هاله‌های نرم + گرید نقطه‌ای + نویز */}
+      {/* پس‌زمینه محیطی: هاله‌های نرم + نویز */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        <div className="absolute -top-32 -right-32 w-[540px] h-[540px] rounded-full blur-[150px] bg-amber/10 motion-safe:animate-pulse-slow" />
         <div className="absolute -bottom-40 -left-32 w-[560px] h-[560px] rounded-full blur-[160px] bg-primary/10 motion-safe:animate-pulse-slow [animation-delay:2s]" />
-        <div
-          className="absolute inset-0 opacity-40"
-          style={{ backgroundImage: 'radial-gradient(circle, var(--color-border) 1px, transparent 1px)', backgroundSize: '28px 28px' }}
-        />
         <div className="absolute inset-0 bg-noise" />
       </div>
 

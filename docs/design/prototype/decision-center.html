@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>اتاق تصمیم — از بازار تا خرید، فروش و واردات</title>
+<style>
+  @font-face{font-family:"Vazir";font-style:normal;font-weight:100 900;font-display:swap;
+    src:url("fonts/ar.woff2") format("woff2");
+    unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
+  @font-face{font-family:"Vazir";font-style:normal;font-weight:100 900;font-display:swap;
+    src:url("fonts/latin.woff2") format("woff2");
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+  @font-face{font-family:"Vazir";font-style:normal;font-weight:100 900;font-display:swap;
+    src:url("fonts/latin-ext.woff2") format("woff2");
+    unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+2020,U+A720-A7FF;}
+
+  :root{
+    --bg:#f5e3c5;
+    --surface:#f0dbb8;
+    --surface-2:#e8ccaa;
+    --surface-3:#dcb890;
+    --glass:rgba(255,255,255,.55);
+    --glass-strong:rgba(255,255,255,.72);
+    --glass-border:rgba(61,48,36,.14);
+    --ink:#3d3024;
+    --ink-2:#5a4634;
+    --muted:#7a6048;
+    --muted-2:#947a5f;
+    --line:rgba(61,48,36,.18);
+    --line-soft:rgba(61,48,36,.10);
+    --primary:#6b3f22;
+    --primary-fg:#ffffff;
+    --amber:#b45309;
+    --amber-2:#f0b35f;
+    --success:#15803d;
+    --warning:#b45309;
+    --destructive:#dc2626;
+    --shadow-glass:0 4px 24px rgba(61,48,36,.10), inset 0 1px 0 rgba(255,255,255,.9);
+    --shadow-card:0 18px 50px -36px rgba(61,48,36,.55);
+    --dot:rgba(61,48,36,.10);
+    --radius:24px;
+  }
+  html[data-theme="dark"]{
+    --bg:#08080A;
+    --surface:rgba(20,20,23,.85);
+    --surface-2:rgba(30,30,35,.75);
+    --surface-3:rgba(40,40,45,.65);
+    --glass:rgba(20,20,23,.80);
+    --glass-strong:rgba(26,26,30,.92);
+    --glass-border:rgba(255,255,255,.06);
+    --ink:#e6e6e6;
+    --ink-2:#cfcfcf;
+    --muted:#a1a1a1;
+    --muted-2:#858585;
+    --line:rgba(255,255,255,.08);
+    --line-soft:rgba(255,255,255,.04);
+    --primary:#c8956e;
+    --primary-fg:#08080A;
+    --amber:#fcd34d;
+    --amber-2:#f5b971;
+    --success:#10b981;
+    --warning:#f59e0b;
+    --destructive:#f43f5e;
+    --shadow-glass:0 8px 32px rgba(0,0,0,.60), inset 0 1px 0 rgba(255,255,255,.03);
+    --shadow-card:0 18px 60px -40px rgba(0,0,0,.9);
+    --dot:rgba(255,255,255,.06);
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);font-family:"Vazir",system-ui,sans-serif;
+    font-size:14px;line-height:1.8;-webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(circle,var(--dot) 1px,transparent 1px);background-size:28px 28px;
+    transition:background-color .25s ease,color .25s ease;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(760px 420px at 82% 6%, color-mix(in srgb,var(--primary) 9%,transparent), transparent 68%),
+      radial-gradient(620px 420px at 8% 28%, color-mix(in srgb,var(--amber) 7%,transparent), transparent 70%),
+      linear-gradient(to bottom,color-mix(in srgb,var(--bg) 20%,transparent),transparent 34%,transparent 78%,color-mix(in srgb,var(--bg) 42%,transparent));
+  }
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit}
+  ::selection{background:color-mix(in srgb,var(--primary) 24%,transparent);color:var(--ink)}
+  :focus-visible{outline:2px solid var(--primary);outline-offset:3px;border-radius:6px}
+  .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+  .muted{color:var(--muted)}
+  .page{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:0 28px}
+
+  /* ---------- shared ---------- */
+  .glass{background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);box-shadow:var(--shadow-glass)}
+  .glass-strong{background:var(--glass-strong);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid var(--glass-border);box-shadow:var(--shadow-glass)}
+  .card{border-radius:var(--radius);background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);box-shadow:var(--shadow-glass)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:12px;padding:10px 18px;font-size:13px;font-weight:600;cursor:pointer;transition:all .18s ease;white-space:nowrap}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--primary);color:var(--primary-fg);box-shadow:0 10px 24px -14px color-mix(in srgb,var(--primary) 80%,transparent)}
+  .btn-primary:hover{filter:brightness(1.07)}
+  .btn-glass{background:var(--glass);border-color:var(--glass-border);color:var(--ink);backdrop-filter:blur(20px)}
+  .btn-glass:hover{border-color:var(--primary);color:var(--primary)}
+  .btn-sm{padding:7px 12px;font-size:11px;border-radius:10px}
+  .icon-btn{width:38px;height:38px;border:1px solid var(--glass-border);border-radius:11px;background:var(--glass);display:grid;place-items:center;cursor:pointer;color:var(--ink);transition:all .16s}
+  .icon-btn:hover{border-color:var(--primary);color:var(--primary)}
+  .icon-btn svg{width:17px;height:17px}
+  .pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--glass-border);background:var(--glass);padding:5px 12px;border-radius:999px;font-size:11px;color:var(--muted);backdrop-filter:blur(12px)}
+  .pulse{width:6px;height:6px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 12%,transparent);animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+  .badge{display:inline-flex;align-items:center;gap:5px;border-radius:7px;padding:3px 7px;font-size:10px;font-weight:700;line-height:1.6;white-space:nowrap}
+  .badge.good{background:color-mix(in srgb,var(--success) 11%,transparent);color:var(--success)}
+  .badge.warn{background:color-mix(in srgb,var(--warning) 12%,transparent);color:var(--warning)}
+  .badge.bad{background:color-mix(in srgb,var(--destructive) 11%,transparent);color:var(--destructive)}
+  .badge.neutral{background:color-mix(in srgb,var(--muted) 12%,transparent);color:var(--muted)}
+  .up{color:var(--success)} .down{color:var(--destructive)}
+  .dotline{display:flex;align-items:baseline;gap:7px;font-size:11px;color:var(--muted)}
+  .dotline b{color:var(--ink);font-weight:700}
+  .dotline .dots{flex:1;border-bottom:1px dotted var(--line);transform:translateY(-4px);min-width:12px}
+
+  /* ---------- sitebar ---------- */
+  .sitebar{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 0;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;line-height:1.2}
+  .brand-mark{width:36px;height:36px;border-radius:10px;background:var(--primary);color:var(--primary-fg);display:grid;place-items:center;font-size:12px;font-weight:800;letter-spacing:.04em}
+  .brand small{display:block;color:var(--muted);font-weight:400;font-size:11px;line-height:1.4;margin-top:2px}
+  .nav{display:flex;align-items:center;gap:2px}
+  .nav a{padding:8px 11px;border-radius:9px;font-size:13px;font-weight:500;color:var(--muted);transition:all .15s}
+  .nav a:hover,.nav a[aria-current="page"]{color:var(--ink);background:var(--glass)}
+  .top-actions{display:flex;align-items:center;gap:7px}
+  .proto{border-style:dashed;color:var(--muted-2)}
+  .mobile-only{display:none}
+
+  /* ---------- hero ---------- */
+  .crumbs{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);padding:22px 0 0}
+  .crumbs span{color:var(--line)}
+  .hero{display:grid;grid-template-columns:1.45fr .8fr;gap:34px;align-items:end;padding:22px 0 24px}
+  .hero h1{font-size:clamp(36px,4.4vw,58px);line-height:1.14;font-weight:800;margin:12px 0 0;letter-spacing:-.01em}
+  .hero h1 em{font-style:normal;color:var(--primary)}
+  .hero .lede{margin:11px 0 0;max-width:660px;color:var(--muted);font-size:14px;line-height:1.95}
+  .hero .lede b{color:var(--ink-2);font-weight:600}
+  .hero-trust{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:11px;color:var(--muted)}
+  .hero-trust span{display:inline-flex;align-items:center;gap:5px}
+  .hero-trust svg{width:13px;height:13px;color:var(--primary)}
+  .hero-meta{display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding-bottom:4px}
+  .live{display:inline-flex;align-items:center;gap:7px;font-size:11px;color:var(--success);font-weight:600}
+  .updated{font-size:10.5px;color:var(--muted)}
+  .updated b{color:var(--ink-2);font-weight:600}
+  .hero-actions{display:flex;gap:6px}
+
+  /* ---------- modes ---------- */
+  .mode-label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 10px}
+  .mode-label h2{margin:0;font-size:13px;font-weight:700}
+  .mode-label p{margin:0;font-size:10.5px;color:var(--muted)}
+  .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+  .mode{appearance:none;text-align:right;border:1px solid var(--glass-border);background:var(--glass);backdrop-filter:blur(18px);border-radius:18px;padding:14px 15px;display:flex;align-items:flex-start;gap:11px;cursor:pointer;transition:all .18s;color:var(--ink)}
+  .mode:hover{border-color:color-mix(in srgb,var(--primary) 45%,transparent);transform:translateY(-1px)}
+  .mode.active{border-color:color-mix(in srgb,var(--primary) 60%,transparent);background:color-mix(in srgb,var(--primary) 9%,var(--glass));box-shadow:0 14px 30px -24px var(--primary)}
+  .mode-icon{width:36px;height:36px;border-radius:10px;background:color-mix(in srgb,var(--primary) 11%,transparent);color:var(--primary);display:grid;place-items:center;flex:none}
+  .mode-icon svg{width:18px;height:18px}
+  .mode b{display:block;font-size:12.5px;font-weight:700}
+  .mode span{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.6}
+  .mode .mode-stat{display:inline-flex;align-items:center;gap:4px;font-size:9px;color:var(--muted-2);margin-top:5px;padding-top:5px;border-top:1px solid var(--line-soft);line-height:1.4}
+  .mode.active b{color:var(--primary)}
+  .analyze-link{display:flex;align-items:center;justify-content:flex-end;gap:5px;font-size:10.5px;color:var(--muted);margin:-2px 0 12px}
+  .analyze-link button{border:0;background:none;color:var(--primary);font-weight:600;cursor:pointer;font-size:10.5px}
+
+  /* ---------- sticky context ---------- */
+  .sticky-top{position:sticky;top:0;z-index:40;padding:8px 0 0;background:linear-gradient(to bottom,var(--bg) 0 62%,transparent);}
+  .context{display:flex;align-items:center;gap:0;border-radius:15px;padding:8px 10px;margin-bottom:7px}
+  .ctx{display:flex;flex-direction:column;gap:2px;padding:2px 14px;border-left:1px solid var(--line-soft);min-width:0}
+  .ctx:first-child{padding-right:4px;border-left:0}
+  .ctx:last-child{border-left:0}
+  .ctx label{font-size:9.5px;color:var(--muted);white-space:nowrap}
+  .ctx b{font-size:12px;font-weight:700;white-space:nowrap}
+  .ctx .mini-range{width:96px;accent-color:var(--primary);height:3px;cursor:pointer}
+  .ctx.car{flex:1;min-width:160px}
+  .ctx.car .car-line{display:flex;align-items:center;gap:7px}
+  .ctx.car .thumb{width:28px;height:22px;border-radius:5px;object-fit:cover;filter:saturate(.7)}
+  .ctx-actions{display:flex;align-items:center;gap:6px;margin-right:auto;padding-right:6px}
+  .ctx-actions .btn{padding:7px 11px;font-size:10.5px}
+  .ctx-rate{display:none}
+  body[data-mode="import"] .ctx-rate{display:flex}
+  .section-nav{display:flex;align-items:center;gap:2px;padding:5px;border-radius:12px;background:var(--glass);border:1px solid var(--glass-border);backdrop-filter:blur(18px);overflow-x:auto;scrollbar-width:none}
+  .section-nav::-webkit-scrollbar{display:none}
+  .section-nav button{appearance:none;border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:500;padding:6px 10px;border-radius:8px;white-space:nowrap;cursor:pointer;transition:all .15s}
+  .section-nav button:hover{color:var(--ink);background:var(--surface-2)}
+  .section-nav button.active{background:var(--primary);color:var(--primary-fg);font-weight:600}
+  .section-nav .sep{width:1px;height:16px;background:var(--line);margin:0 3px;flex:none}
+
+  /* ---------- workspace ---------- */
+  .workspace{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(300px,.78fr);gap:20px;align-items:start;margin-top:18px}
+  .main-col{min-width:0;display:flex;flex-direction:column;gap:20px}
+  .rail{position:sticky;top:118px;min-width:0;display:flex;flex-direction:column;gap:14px}
+  .block{scroll-margin-top:130px}
+  .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding:0 2px 12px;border-bottom:1px solid var(--line);margin-bottom:12px}
+  .sec-kicker{display:inline-flex;align-items:center;gap:8px;font-size:10px;font-weight:700;color:var(--primary);letter-spacing:.02em}
+  .sec-kicker::before{content:"";width:22px;height:1px;background:var(--primary);opacity:.65}
+  .section-head h2{margin:4px 0 0;font-size:21px;font-weight:800;letter-spacing:-.01em;line-height:1.4}
+  .section-head p{margin:2px 0 0;font-size:11.5px;color:var(--muted)}
+  .head-side{display:flex;align-items:center;gap:8px;flex:none}
+  .seg{display:flex;align-items:center;gap:2px;background:var(--surface-2);border:1px solid var(--line-soft);border-radius:9px;padding:3px}
+  .seg button{border:0;background:transparent;color:var(--muted);font-size:10px;font-weight:600;padding:5px 8px;border-radius:6px;cursor:pointer;white-space:nowrap}
+  .seg button[aria-selected="true"]{background:var(--glass-strong);color:var(--ink);box-shadow:0 1px 2px rgba(61,48,36,.08)}
+  .source{font-size:10px;color:var(--muted-2);margin-top:8px;display:flex;align-items:center;gap:5px}
+  .source svg{width:11px;height:11px}
+
+  /* ---------- selected car ---------- */
+  .selected-card{display:grid;grid-template-columns:128px minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px;border-radius:18px;margin-bottom:12px}
+  .selected-card img{width:128px;height:92px;object-fit:cover;border-radius:12px;border:1px solid var(--line);filter:saturate(.82)}
+  .sel-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .sel-top h3{margin:0;font-size:15px;font-weight:800}
+  .sel-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:10.5px;color:var(--muted);margin-top:4px}
+  .sel-meta i{width:3px;height:3px;border-radius:50%;background:var(--line);flex:none}
+  .sel-price{display:flex;align-items:baseline;gap:5px;margin-top:8px}
+  .sel-price b{font-size:21px;font-weight:800}
+  .sel-price span{font-size:10px;color:var(--muted)}
+  .sel-score{display:flex;flex-direction:column;align-items:center;gap:2px;padding:0 8px}
+  .sel-score .ring{position:relative;width:64px;height:64px}
+  .sel-score .ring svg{width:64px;height:64px;transform:rotate(-90deg)}
+  .sel-score .ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:800}
+  .sel-score small{font-size:9.5px;color:var(--muted)}
+  .sel-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+  .chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line-soft);background:var(--surface-2);border-radius:6px;padding:2px 6px;font-size:9.5px;color:var(--muted)}
+  .chip.primary{border-color:color-mix(in srgb,var(--primary) 25%,transparent);background:color-mix(in srgb,var(--primary) 9%,transparent);color:var(--primary)}
+  .candidate-chips{display:flex;gap:7px;flex-wrap:wrap}
+  .cand-chip{appearance:none;border:1px solid var(--glass-border);background:var(--glass);border-radius:10px;padding:6px 9px;display:flex;align-items:center;gap:7px;cursor:pointer;font-size:10.5px;color:var(--muted);transition:all .15s}
+  .cand-chip:hover{border-color:var(--primary);color:var(--ink)}
+  .cand-chip.active{border-color:color-mix(in srgb,var(--primary) 55%,transparent);background:color-mix(in srgb,var(--primary) 9%,var(--glass));color:var(--primary);font-weight:600}
+  .cand-chip b{font-size:11px}
+  .cand-chip .mini-score{font-size:9.5px;font-weight:700;color:var(--primary)}
+
+  /* ---------- need ---------- */
+  .need-card{padding:14px 16px;border-radius:18px;margin-bottom:14px}
+  .need-head{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
+  .need-head b{font-size:12px}
+  .need-head span{font-size:10px;color:var(--muted)}
+  .need-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+  .need-panel{display:none;border-top:1px solid var(--line-soft);margin-top:12px;padding-top:12px}
+  .need-panel.open{display:block}
+  .need-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:11px}
+  .field label{display:block;font-size:9.5px;color:var(--muted);margin-bottom:5px}
+  .range{width:100%;accent-color:var(--primary);height:3px;cursor:pointer}
+  .chips{display:flex;gap:4px;flex-wrap:wrap}
+  .chips button{border:1px solid var(--line-soft);background:var(--surface-2);border-radius:999px;padding:4px 8px;font-size:9.5px;color:var(--muted);cursor:pointer;transition:all .15s}
+  .chips button.on{border-color:color-mix(in srgb,var(--primary) 45%,transparent);background:color-mix(in srgb,var(--primary) 9%,transparent);color:var(--primary);font-weight:600}
+  .need-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:11px}
+
+  /* ---------- kpi ---------- */
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+  .kpi{padding:13px 14px;border-radius:15px;min-width:0}
+  .kpi label{display:block;font-size:10.5px;color:var(--muted);display:flex;align-items:center;gap:5px}
+  .kpi label i{width:4px;height:4px;border-radius:50%;background:var(--primary);opacity:.6}
+  .kpi-row{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .kpi-row b{font-size:20px;font-weight:800;line-height:1.1}
+  .kpi-row span{font-size:10px;color:var(--muted)}
+  .kpi-foot{margin-top:5px;font-size:10px;color:var(--muted-2)}
+  .kpi-spark{height:22px;margin-top:6px}
+  .kpi-spark svg{display:block;width:100%;height:22px}
+
+  /* ---------- chart cards ---------- */
+  .chart-card{padding:15px 16px 12px;border-radius:18px;min-width:0}
+  .chart-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:4px}
+  .chart-title{margin:0;font-size:12px;font-weight:700;display:flex;align-items:center;gap:7px}
+  .chart-title::before{content:"";width:3px;height:13px;border-radius:2px;background:var(--primary)}
+  .chart-sub{margin:3px 0 0;font-size:10.5px;color:var(--muted)}
+  .chart-body{position:relative;margin-top:8px}
+  .chart-body svg{display:block;width:100%;height:auto;overflow:visible}
+  .chart-tip{position:absolute;left:0;top:0;transform:translate(-50%,-112%);background:var(--ink);color:var(--bg);border-radius:7px;padding:6px 8px;font-size:10.5px;line-height:1.7;pointer-events:none;opacity:0;transition:opacity .12s;white-space:nowrap;z-index:4;direction:rtl}
+  .chart-tip.show{opacity:1}
+  .chart-tip b{display:block;font-size:11px}
+  .chart-tip span{opacity:.7}
+  .chart-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;padding-top:8px;border-top:1px solid var(--line-soft);font-size:10px;color:var(--muted)}
+  .legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .legend span{display:inline-flex;align-items:center;gap:4px}
+  .legend i{width:12px;height:2px;border-radius:2px;background:var(--primary)}
+  .legend i.dash{background:repeating-linear-gradient(to left,var(--muted-2) 0 3px,transparent 3px 6px);height:1px}
+  .grid2{display:grid;grid-template-columns:1.45fr 1fr;gap:12px}
+  .grid2e{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
+  /* ---------- heatmap ---------- */
+  .heatmap{display:grid;grid-template-columns:74px repeat(6,1fr);gap:3px;font-size:9px}
+  .hm-label{display:flex;align-items:center;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:4px}
+  .hm-head{text-align:center;color:var(--muted-2);font-size:8.5px;padding-bottom:2px}
+  .hm-cell{height:25px;border-radius:5px;display:grid;place-items:center;font-size:8.5px;font-weight:600;color:var(--ink);cursor:default;transition:transform .15s}
+  .hm-cell:hover{transform:scale(1.04)}
+  .hm-legend{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:8.5px;color:var(--muted)}
+  .hm-legend .scale{display:flex;gap:2px}
+  .hm-legend .scale i{width:13px;height:6px;border-radius:2px;display:block}
+
+  /* ---------- histogram ---------- */
+  .hist{position:relative;height:150px;display:flex;align-items:flex-end;gap:5px;padding:8px 2px 0;border-bottom:1px solid var(--line-soft)}
+  .hist-bar{flex:1;background:color-mix(in srgb,var(--primary) 22%,transparent);border-radius:4px 4px 0 0;position:relative;min-height:3px;transition:background .15s}
+  .hist-bar:hover{background:color-mix(in srgb,var(--primary) 50%,transparent)}
+  .hist-bar.peak{background:var(--primary)}
+  .hist-bar span{position:absolute;top:-15px;right:50%;transform:translateX(50%);font-size:8px;color:var(--muted);white-space:nowrap}
+  .hist-labels{display:flex;gap:5px;padding:4px 2px 0}
+  .hist-labels span{flex:1;text-align:center;font-size:8px;color:var(--muted-2)}
+  .hist-median{position:absolute;top:0;bottom:0;border-right:1px dashed var(--amber);z-index:2;pointer-events:none}
+  .hist-median::after{content:"میانه";position:absolute;top:-2px;right:-16px;font-size:7.5px;color:var(--amber);white-space:nowrap}
+
+  /* ---------- bars ---------- */
+  .bars{display:flex;flex-direction:column;gap:8px}
+  .bar-row{display:grid;grid-template-columns:78px 1fr 62px;align-items:center;gap:7px;font-size:9.5px}
+  .bar-row .lbl{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-track{height:7px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:999px;background:var(--primary);transition:width .5s cubic-bezier(.22,1,.36,1)}
+  .bar-row .val{text-align:left;color:var(--ink-2);font-weight:600;font-size:9.5px;white-space:nowrap}
+
+  /* ---------- candidate cards ---------- */
+  .cand-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+  .cand-card{appearance:none;text-align:right;border:1px solid var(--glass-border);background:var(--glass);border-radius:15px;padding:11px;cursor:pointer;transition:all .17s;color:var(--ink);min-width:0}
+  .cand-card:hover{border-color:color-mix(in srgb,var(--primary) 40%,transparent)}
+  .cand-card.active{border-color:color-mix(in srgb,var(--primary) 55%,transparent);background:color-mix(in srgb,var(--primary) 8%,var(--glass));box-shadow:0 10px 24px -22px var(--primary)}
+  .cand-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .cand-name{font-size:12px;font-weight:700;line-height:1.5}
+  .cand-price{font-size:10.5px;color:var(--muted);margin-top:2px}
+  .cand-score{font-size:11px;font-weight:800;color:var(--primary)}
+  .cand-reason{font-size:10px;color:var(--muted);margin-top:6px;line-height:1.7}
+  .cand-badges{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+
+  /* ---------- radar / score ---------- */
+  .radar-wrap{display:flex;align-items:center;justify-content:center;min-height:220px}
+  .score-stack{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+  .score-row{display:flex;flex-direction:column;gap:3px}
+  .score-row .top{display:flex;align-items:center;justify-content:space-between;font-size:9px;color:var(--muted)}
+  .score-row .top b{color:var(--ink-2);font-size:9.5px}
+  .stack{display:flex;height:8px;border-radius:999px;overflow:hidden;background:var(--surface-2)}
+  .stack i{display:block;height:100%}
+  .score-legend{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px;font-size:8.5px;color:var(--muted)}
+  .score-legend span{display:inline-flex;align-items:center;gap:3px}
+  .score-legend i{width:6px;height:6px;border-radius:2px}
+
+  /* ---------- valuation ---------- */
+  .val-card{padding:15px 16px;border-radius:18px;margin-bottom:12px}
+  .val-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .val-main{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+  .val-main b{font-size:30px;font-weight:800;line-height:1}
+  .val-main span{font-size:11px;color:var(--muted)}
+  .val-sub{font-size:10.5px;color:var(--muted);margin-top:4px}
+  .val-track{position:relative;height:10px;background:var(--surface-2);border-radius:999px;margin:18px 0 8px}
+  .val-range{position:absolute;top:0;bottom:0;left:14%;right:14%;border-radius:999px;background:linear-gradient(to left,color-mix(in srgb,var(--success) 35%,transparent),color-mix(in srgb,var(--primary) 60%,transparent),color-mix(in srgb,var(--warning) 35%,transparent))}
+  .val-marker{position:absolute;top:50%;transform:translate(50%,-50%);width:3px;height:18px;border-radius:3px;z-index:2}
+  .val-marker.fair{background:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 12%,transparent)}
+  .val-marker.ask{background:var(--destructive)}
+  .val-labels{display:flex;align-items:center;justify-content:space-between;font-size:10px;color:var(--muted)}
+  .val-labels b{display:block;font-size:11px;color:var(--ink-2)}
+  .val-labels .center{text-align:center}
+  .val-labels .left{text-align:left}
+
+  /* ---------- scatter ---------- */
+  .scatter-wrap{position:relative}
+  .scatter-wrap svg{display:block;width:100%;height:auto;overflow:visible}
+  .scatter-tip{position:absolute;background:var(--ink);color:var(--bg);border-radius:6px;padding:5px 7px;font-size:9px;pointer-events:none;opacity:0;transition:opacity .12s;white-space:nowrap;z-index:4}
+
+  /* ---------- waterfall ---------- */
+  .wf{display:flex;flex-direction:column;gap:7px}
+  .wf-row{display:grid;grid-template-columns:92px 1fr 54px;align-items:center;gap:7px;font-size:9px}
+  .wf-row .lbl{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wf-track{position:relative;height:16px;background:var(--surface-2);border-radius:3px;overflow:hidden}
+  .wf-bar{position:absolute;top:0;bottom:0;border-radius:3px;transition:all .5s cubic-bezier(.22,1,.36,1)}
+  .wf-bar.pos{background:color-mix(in srgb,var(--success) 45%,transparent)}
+  .wf-bar.neg{background:color-mix(in srgb,var(--destructive) 35%,transparent)}
+  .wf-bar.base{background:color-mix(in srgb,var(--primary) 70%,transparent)}
+  .wf-bar.total{background:var(--primary)}
+  .wf-row .val{text-align:left;font-weight:700;color:var(--ink-2);font-size:9px;white-space:nowrap}
+  .wf-row.total .lbl{color:var(--ink);font-weight:700}
+  .wf-row.total .val{color:var(--primary);font-size:10px}
+
+  /* ---------- factor impact ---------- */
+  .factors{display:flex;flex-direction:column;gap:8px}
+  .factor-row{display:grid;grid-template-columns:78px 1fr 44px;align-items:center;gap:7px;font-size:9px}
+  .factor-row .lbl{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .factor-track{position:relative;height:16px;background:var(--surface-2);border-radius:3px;overflow:hidden}
+  .factor-track::before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1px dashed var(--line);z-index:1}
+  .factor-bar{position:absolute;top:3px;height:10px;border-radius:2px;z-index:0}
+  .factor-bar.pos{left:50%;background:color-mix(in srgb,var(--success) 48%,transparent)}
+  .factor-bar.neg{right:50%;background:color-mix(in srgb,var(--destructive) 36%,transparent)}
+  .factor-row .val{text-align:left;font-weight:700;color:var(--ink-2);font-size:9px;white-space:nowrap}
+  .factor-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line-soft);font-size:9px;color:var(--muted)}
+  .factor-foot b{color:var(--primary);font-size:10px}
+
+  /* ---------- depreciation / multi-line ---------- */
+  .line-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:9px;color:var(--muted);margin-top:5px}
+  .line-legend span{display:inline-flex;align-items:center;gap:4px}
+  .line-legend i{width:11px;height:2px;border-radius:2px}
+
+  /* ---------- table ---------- */
+  .mini-table{width:100%;border-collapse:collapse;font-size:10.5px}
+  .mini-table th{text-align:right;font-weight:500;color:var(--muted);padding:5px 4px;border-bottom:1px solid var(--line-soft);font-size:9.5px}
+  .mini-table td{padding:5px 4px;border-bottom:1px solid var(--line-soft);color:var(--ink-2)}
+  .mini-table tr:last-child td{border-bottom:0}
+  .mini-table .num{font-variant-numeric:tabular-nums}
+  .mini-table .good{color:var(--success)}
+  .mini-table .bad{color:var(--destructive)}
+  .mini-table .name{font-weight:600;color:var(--ink)}
+
+  /* ---------- tco ---------- */
+  .tco-bars{display:flex;align-items:flex-end;gap:10px;height:190px;padding-top:12px;border-bottom:1px solid var(--line-soft)}
+  .tco-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;min-width:0}
+  .tco-col .total{font-size:9.5px;color:var(--muted);white-space:nowrap}
+  .tco-stack{width:100%;max-width:38px;border-radius:6px 6px 0 0;display:flex;flex-direction:column-reverse;overflow:hidden;background:var(--surface-2);min-height:2px}
+  .tco-stack i{display:block;width:100%}
+  .tco-labels{display:flex;gap:10px;padding-top:5px}
+  .tco-labels span{flex:1;text-align:center;font-size:9.5px;color:var(--muted)}
+  .tco-legend{display:flex;gap:8px;flex-wrap:wrap;font-size:9.5px;color:var(--muted);margin-top:8px}
+  .tco-legend span{display:inline-flex;align-items:center;gap:3px}
+  .tco-legend i{width:7px;height:7px;border-radius:2px}
+
+  /* ---------- donut ---------- */
+  .donut-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+  .donut{position:relative;width:132px;height:132px}
+  .donut svg{width:132px;height:132px;transform:rotate(-90deg)}
+  .donut-center{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+  .donut-center b{font-size:16px;font-weight:800;line-height:1}
+  .donut-center span{font-size:9px;color:var(--muted);display:block;margin-top:2px}
+  .donut-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 8px;font-size:9.5px;color:var(--muted)}
+  .donut-legend span{display:inline-flex;align-items:center;gap:3px}
+  .donut-legend i{width:6px;height:6px;border-radius:2px}
+
+  /* ---------- tornado ---------- */
+  .tornado{display:flex;flex-direction:column;gap:7px}
+  .tor-row{display:grid;grid-template-columns:76px 1fr 1fr 42px;align-items:center;gap:5px;font-size:10px}
+  .tor-row .lbl{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tor-side{display:flex;align-items:center;gap:2px;height:12px}
+  .tor-side.left{justify-content:flex-end}
+  .tor-side .bar{height:9px;border-radius:3px;min-width:2px}
+  .tor-side.left .bar{background:color-mix(in srgb,var(--destructive) 38%,transparent)}
+  .tor-side.right .bar{background:color-mix(in srgb,var(--success) 38%,transparent)}
+  .tor-row .val{text-align:left;color:var(--ink-2);font-weight:600;font-size:8.5px}
+
+  /* ---------- import form ---------- */
+  .import-form{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:13px 14px;border-radius:18px;margin-bottom:12px}
+  .imp-field label{display:block;font-size:9.5px;color:var(--muted);margin-bottom:3px}
+  .imp-field input,.imp-field select{width:100%;border:1px solid var(--line-soft);background:var(--surface-2);border-radius:8px;padding:6px 7px;font-size:11px;color:var(--ink);outline:none;font-family:inherit}
+  .imp-field input:focus,.imp-field select:focus{border-color:var(--primary)}
+  .imp-total{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--primary) 8%,transparent);border:1px solid color-mix(in srgb,var(--primary) 16%,transparent);margin-bottom:10px}
+  .imp-total span{font-size:9.5px;color:var(--muted)}
+  .imp-total b{font-size:16px;font-weight:800}
+  .imp-total small{font-size:9px;color:var(--muted);font-weight:400;margin-right:3px}
+  .compare-bars{display:flex;flex-direction:column;gap:10px}
+  .compare-bar .top{display:flex;align-items:center;justify-content:space-between;font-size:9px;color:var(--muted);margin-bottom:3px}
+  .compare-bar .top b{color:var(--ink-2);font-size:10px}
+  .compare-bar .track{height:14px;border-radius:4px;background:var(--surface-2);overflow:hidden}
+  .compare-bar .fill{height:100%;border-radius:4px}
+
+  /* ---------- decision ---------- */
+  .decision-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;margin-bottom:12px}
+  .decision-card{padding:16px;border-radius:18px}
+  .rec-badge{display:inline-flex;align-items:center;gap:5px;border-radius:8px;padding:4px 8px;font-size:10px;font-weight:700}
+  .rec-badge.buy{background:color-mix(in srgb,var(--success) 11%,transparent);color:var(--success)}
+  .rec-badge.wait{background:color-mix(in srgb,var(--warning) 12%,transparent);color:var(--warning)}
+  .rec-badge.avoid{background:color-mix(in srgb,var(--destructive) 11%,transparent);color:var(--destructive)}
+  .decision-card h3{margin:8px 0 0;font-size:22px;font-weight:800;line-height:1.35}
+  .decision-card p{margin:5px 0 0;font-size:11.5px;color:var(--muted);line-height:1.9}
+  .rec-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line-soft)}
+  .rec-metrics b{display:block;font-size:14px;font-weight:800}
+  .rec-metrics span{font-size:8.5px;color:var(--muted)}
+  .reasons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .reason-list{padding:11px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line-soft)}
+  .reason-list h4{margin:0 0 5px;font-size:10px;font-weight:700}
+  .reason-list ul{margin:0;padding:0 14px 0 0;font-size:10.5px;color:var(--muted);line-height:1.9}
+  .reason-list.risk ul{color:var(--muted)}
+  .matrix{width:100%;border-collapse:collapse;font-size:10px}
+  .matrix th{padding:5px 4px;text-align:center;font-size:8.5px;color:var(--muted);font-weight:500;border-bottom:1px solid var(--line-soft)}
+  .matrix th:first-child{text-align:right}
+  .matrix td{padding:5px 4px;border-bottom:1px solid var(--line-soft);text-align:center}
+  .matrix td:first-child{text-align:right;color:var(--muted);font-size:9px;white-space:nowrap}
+  .matrix .cell{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:21px;border-radius:5px;font-size:9px;font-weight:700}
+  .matrix .cell.best{outline:1.5px solid var(--primary)}
+  .matrix .cell.good{background:color-mix(in srgb,var(--success) 12%,transparent);color:var(--success)}
+  .matrix .cell.mid{background:color-mix(in srgb,var(--warning) 12%,transparent);color:var(--warning)}
+  .matrix .cell.low{background:color-mix(in srgb,var(--destructive) 10%,transparent);color:var(--destructive)}
+  .matrix .sel{color:var(--primary);font-weight:700}
+  .final-cta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .final-cta .btn{flex:1;min-width:120px}
+
+  /* ---------- rail ---------- */
+  .rail-card{padding:15px;border-radius:18px}
+  .rail-card h3{margin:0;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .rail-card h3 span{font-size:8.5px;color:var(--muted);font-weight:400}
+  .rail-car{display:flex;align-items:center;gap:9px;margin-top:10px;padding-bottom:10px;border-bottom:1px solid var(--line-soft)}
+  .rail-car img{width:48px;height:36px;border-radius:7px;object-fit:cover;filter:saturate(.78)}
+  .rail-car b{display:block;font-size:11px;font-weight:700}
+  .rail-car span{display:block;font-size:8.5px;color:var(--muted);margin-top:1px}
+  .rail-score{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;padding:9px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line-soft)}
+  .rail-score .ring{position:relative;width:46px;height:46px;flex:none}
+  .rail-score .ring svg{width:46px;height:46px;transform:rotate(-90deg)}
+  .rail-score .ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:800}
+  .rail-score .txt b{display:block;font-size:10.5px}
+  .rail-score .txt span{display:block;font-size:8.5px;color:var(--muted);margin-top:1px}
+  .rail-rows{display:flex;flex-direction:column;gap:6px}
+  .rail-row{display:flex;align-items:baseline;gap:5px;font-size:10px;color:var(--muted)}
+  .rail-row .dots{flex:1;border-bottom:1px dotted var(--line);transform:translateY(-3px)}
+  .rail-row b{font-size:9.5px;color:var(--ink-2);font-weight:700;white-space:nowrap}
+  .rail-rec{margin-top:10px;padding:9px 10px;border-radius:10px;background:color-mix(in srgb,var(--warning) 8%,transparent);border:1px solid color-mix(in srgb,var(--warning) 16%,transparent);display:flex;align-items:center;gap:7px}
+  .rail-rec b{font-size:9.5px;color:var(--warning)}
+  .rail-rec span{font-size:8.5px;color:var(--muted);display:block;margin-top:1px}
+  .rail-cta{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+  .rail-cta .btn{width:100%;padding:8px;font-size:10px}
+  .rail-note{font-size:9px;color:var(--muted-2);margin-top:7px;line-height:1.7}
+  .rail-mini{height:34px;margin-top:6px}
+  .rail-mini svg{display:block;width:100%;height:34px}
+
+  /* ---------- footer ---------- */
+  .foot{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding:16px 0 26px;margin-top:26px;font-size:9.5px;color:var(--muted)}
+  .foot b{color:var(--ink-2);font-weight:600}
+  .foot a{color:var(--primary);font-weight:600}
+
+  .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+  @media(max-width:1150px){
+    .workspace{grid-template-columns:1fr}
+    .rail{position:static;order:-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .rail-card{height:auto}
+    .grid2{grid-template-columns:1.35fr 1fr}
+    .import-form{grid-template-columns:repeat(3,1fr)}
+  }
+  @media(max-width:900px){
+    .hero{grid-template-columns:1fr;gap:16px}
+    .hero-meta{align-items:flex-start}
+    .modes{grid-template-columns:1fr 1fr}
+    .mode:last-child{grid-column:1/-1}
+    .kpi-grid{grid-template-columns:1fr 1fr}
+    .grid2,.grid2e,.decision-grid{grid-template-columns:1fr}
+    .cand-grid{grid-template-columns:1fr}
+    .rail{grid-template-columns:1fr}
+    .ctx.car{display:none}
+    .context{flex-wrap:wrap}
+    .ctx{padding:2px 9px}
+    .ctx .mini-range{width:70px}
+    .section-head{flex-direction:column;align-items:flex-start}
+    .head-side{width:100%;justify-content:space-between}
+  }
+  @media(max-width:640px){
+    .page{padding:0 16px}
+    .sitebar{padding:12px 0}
+    .nav,.top-actions .btn,.proto{display:none}
+    .mobile-only{display:grid}
+    .hero h1{font-size:clamp(32px,9vw,44px)}
+    .hero .lede{font-size:12.5px}
+    .modes{grid-template-columns:1fr}
+    .mode:last-child{grid-column:auto}
+    .context{padding:6px;gap:0}
+    .ctx{flex:1;min-width:0;padding:2px 6px}
+    .ctx b{font-size:10px}
+    .ctx .mini-range{display:none}
+    .ctx-actions{width:100%;padding:4px 0 0;margin:0;justify-content:flex-end;border-top:1px solid var(--line-soft)}
+    .section-nav{position:relative;top:auto}
+    .selected-card{grid-template-columns:86px 1fr;gap:10px}
+    .selected-card img{width:86px;height:70px}
+    .sel-score{grid-column:2;flex-direction:row;justify-content:flex-start;padding:0}
+    .sel-score .ring{width:44px;height:44px}
+    .sel-score .ring svg{width:44px;height:44px}
+    .need-grid{grid-template-columns:1fr}
+    .kpi-grid{gap:7px}
+    .kpi{padding:10px}
+    .kpi-row b{font-size:16px}
+    .tco-bars{gap:5px}
+    .tco-stack{max-width:24px}
+    .import-form{grid-template-columns:1fr 1fr}
+    .wf-row{grid-template-columns:76px 1fr 46px;font-size:8.5px}
+    .tor-row{grid-template-columns:58px 1fr 1fr 34px;font-size:8.5px}
+    .rec-metrics{grid-template-columns:1fr 1fr}
+    .reasons{grid-template-columns:1fr}
+    .foot{flex-direction:column;align-items:flex-start;gap:4px}
+    .matrix{font-size:8px}
+    .matrix td:first-child{font-size:8px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+  }
+</style>
+</head>
+<body data-mode="buy">
+<div class="page">
+
+  <!-- site bar -->
+  <header class="sitebar">
+    <a class="brand" href="#" aria-label="تیم دیسیژن">
+      <span class="brand-mark">TD</span>
+      <span>تیم دیسیژن<small>بازارگاه خودرو و ماشین‌آلات</small></span>
+    </a>
+    <nav class="nav" aria-label="ناوبری اصلی">
+      <a href="#">خانه</a>
+      <a href="#">بازار</a>
+      <a href="#" aria-current="page">اتاق تصمیم</a>
+      <a href="#">واردات</a>
+      <a href="#">دانشنامه</a>
+    </nav>
+    <div class="top-actions">
+      <span class="pill proto">پروتوتایپ طراحی</span>
+      <button class="icon-btn mobile-only" type="button" aria-label="منو">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="تغییر تم">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path id="themeIcon" d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"/></svg>
+      </button>
+      <a class="btn btn-primary" href="#">+ ثبت آگهی</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="crumbs" aria-label="مسیر صفحه">
+      <a href="#">خانه</a><span>/</span><a href="#">بازار</a><span>/</span><b style="font-weight:500;color:var(--ink-2)">اتاق تصمیم</b>
+    </div>
+
+    <!-- hero -->
+    <section class="hero">
+      <div>
+        <span class="pill"><i class="pulse"></i> DECISION ROOM · نسخه ۲</span>
+        <h1>از بازار تا <em>تصمیم</em></h1>
+        <p class="lede">بازار، ارزش خودرو، تطبیق نیاز و هزینه واردات — <b>یک صفحه، یک گزارش، یک تصمیم</b>. همه‌ی محاسبات شفاف و قابل ردیابی‌اند؛ از آگهی‌های واقعی تا نرخ‌نامه‌ی گمرکی.</p>
+        <div class="hero-trust">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> منبع داده‌ی قابل ردیابی</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 6-6"/></svg> تحلیل مبتنی بر نمونه</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg> قیمت درخواستی، نه معامله</span>
+        </div>
+      </div>
+      <div class="hero-meta">
+        <div class="live"><i class="pulse" style="background:var(--success);box-shadow:0 0 0 4px color-mix(in srgb,var(--success) 12%,transparent)"></i> داده به‌روز است</div>
+        <div class="updated">آخرین به‌روزرسانی: <b>امروز، ۱۴:۳۲</b></div>
+        <div class="updated">نمونه‌ی فعلی: <b>۶ آگهی فعال</b> · <b>۳۲ مدل</b></div>
+        <div class="hero-actions">
+          <button class="icon-btn" type="button" aria-label="دانلود گزارش">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          </button>
+          <button class="icon-btn" type="button" aria-label="اشتراک‌گذاری">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+          </button>
+          <button class="icon-btn" type="button" aria-label="چاپ">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- modes -->
+    <div class="mode-label">
+      <div><h2>قراره چه تصمیمی بگیری؟</h2><p>مسیر گزارش بر اساس هدف تو بازچینی می‌شود.</p></div>
+      <span class="pill">۴ ابزار · یک جریان</span>
+    </div>
+    <div class="modes" role="tablist" aria-label="نوع تصمیم">
+      <button class="mode active" type="button" data-mode="buy" role="tab" aria-selected="true">
+        <span class="mode-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 002 12v4c0 .6.4 1 1 1h2m10 0v-5m-10 5v-5m-4 0h18M7 17a2 2 0 11-4 0 2 2 0 014 0zm14 0a2 2 0 11-4 0 2 2 0 014 0z"/></svg></span>
+        <span><b>می‌خرم</b><span>از نیاز تا بهترین گزینه</span><span class="mode-stat">۱٬۲۴۸ آگهی فعال · ۶ نمونه</span></span>
+      </button>
+      <button class="mode" type="button" data-mode="sell" role="tab" aria-selected="false">
+        <span class="mode-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4L11 3.8V2H2v9h1.8l9.6 9.6a2 2 0 002.8 0l4.4-4.4a2 2 0 000-2.8z"/><circle cx="6.5" cy="6.5" r="1.5"/></svg></span>
+        <span><b>می‌فروشم</b><span>قیمت منصفانه و زمان فروش</span><span class="mode-stat">میانگین ۴٫۲۰ میلیارد</span></span>
+      </button>
+      <button class="mode" type="button" data-mode="import" role="tab" aria-selected="false">
+        <span class="mode-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l9-4 9 4-9 4-9-4z"/><path d="M3 12l9-4 9 4M3 7l9-4 9 4"/></svg></span>
+        <span><b>وارد می‌کنم</b><span>هزینه تا پلاک و مقایسه با داخلی</span><span class="mode-stat">نرخ ارز ۶۸٬۰۰۰ · نسخه ۳</span></span>
+      </button>
+    </div>
+    <div class="analyze-link"><button type="button" data-scroll="market">فقط می‌خوام بازار را تحلیل کنم ←</button></div>
+
+    <!-- sticky context -->
+    <div class="sticky-top">
+      <div class="context glass" id="context">
+        <div class="ctx">
+          <label>بودجه</label>
+          <b id="budgetLabel">۵ میلیارد تومان</b>
+          <input class="mini-range" id="budgetRange" type="range" min="200" max="8000" step="50" value="5000" aria-label="بودجه (میلیون تومان)" />
+        </div>
+        <div class="ctx">
+          <label>استان</label>
+          <b>تهران</b>
+        </div>
+        <div class="ctx ctx-rate">
+          <label>نرخ ارز</label>
+          <b><span id="ctxRate">۶۸٬۰۰۰</span> تومان</b>
+        </div>
+        <div class="ctx car">
+          <label>خودروی انتخابی</label>
+          <div class="car-line">
+            <img class="thumb" id="ctxThumb" src="search-img/sedan.jpg" alt="" />
+            <b id="ctxCar">پژو ۲۰۷ پانوراما</b>
+          </div>
+        </div>
+        <div class="ctx-actions">
+          <button class="btn btn-glass btn-sm" type="button" id="editNeed">ویرایش نیاز</button>
+          <button class="btn btn-primary btn-sm" type="button" data-scroll="decision">تصمیم</button>
+        </div>
+      </div>
+      <nav class="section-nav" id="sectionNav" aria-label="بخش‌های گزارش">
+        <button type="button" data-scroll="overview" class="active">خلاصه</button>
+        <button type="button" data-scroll="market">بازار</button>
+        <button type="button" data-scroll="match">تطبیق</button>
+        <button type="button" data-scroll="valuation">ارزش‌گذاری</button>
+        <button type="button" data-scroll="tco">هزینه مالکیت</button>
+        <button type="button" data-scroll="import">واردات</button>
+        <span class="sep"></span>
+        <button type="button" data-scroll="decision">تصمیم</button>
+      </nav>
+    </div>
+
+    <div class="workspace">
+      <div class="main-col">
+
+        <!-- overview -->
+        <section class="block" id="overview">
+          <div class="section-head">
+            <div>
+              <span class="sec-kicker">۰۰ · خلاصه</span>
+              <h2>خودروی انتخابی و نیاز تو</h2>
+              <p>مبتنی بر بودجه، سبک استفاده و اولویت‌هایت — قابل تغییر در همین صفحه.</p>
+            </div>
+            <div class="head-side">
+              <span class="badge good">تطبیق ۸۱٪</span>
+            </div>
+          </div>
+
+          <div class="selected-card card">
+            <img id="selImage" src="search-img/sedan.jpg" alt="پژو ۲۰۷" />
+            <div>
+              <div class="sel-top">
+                <h3 id="selName">پژو ۲۰۷ اتوماتیک پانوراما</h3>
+                <span class="badge warn" id="selGap">+۵٪ بالاتر از ارزش</span>
+              </div>
+              <div class="sel-meta" id="selMeta">
+                <span>مدل ۱۴۰۲</span><i></i><span>۲۸٬۵۰۰ کیلومتر</span><i></i><span>تهران</span><i></i><span>اتوماتیک</span>
+              </div>
+              <div class="sel-price"><b class="num" id="selPrice">۴٫۸۵</b><span id="selUnit">میلیارد تومان</span></div>
+              <div class="sel-tags" id="selTags">
+                <span class="chip primary">سدان</span><span class="chip">بنزین</span><span class="chip">خانواده</span><span class="chip">سرویس کامل</span>
+              </div>
+            </div>
+            <div class="sel-score">
+              <div class="ring">
+                <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="var(--surface-2)" stroke-width="5"/><circle id="selRing" cx="32" cy="32" r="27" fill="none" stroke="var(--primary)" stroke-width="5" stroke-linecap="round" stroke-dasharray="169.6" stroke-dashoffset="32.2"/></svg>
+                <span class="num" id="selScore">۸۱</span>
+              </div>
+              <small>امتیاز تطبیق</small>
+            </div>
+          </div>
+
+          <div class="candidate-chips" style="margin-bottom:12px" id="candidateChips"></div>
+
+          <div class="need-card card">
+            <div class="need-head" id="needHead">
+              <div><b>نیاز تو</b> <span id="needSummary">· بودجه ۵ میلیارد · خانواده · سدان یا شاسی‌بلند · اتوماتیک</span></div>
+              <span style="font-size:10px;color:var(--primary);font-weight:600">ویرایش ↓</span>
+            </div>
+            <div class="need-chips" id="needChips">
+              <span class="chip primary">بودجه ۵ میلیارد</span><span class="chip">خانواده</span><span class="chip">اتوماتیک</span><span class="chip">ارزش خرید</span><span class="chip">تهران</span>
+            </div>
+            <div class="need-panel" id="needPanel">
+              <div class="need-grid">
+                <div class="field">
+                  <label>بودجه (میلیون تومان)</label>
+                  <input class="range" id="needBudget" type="range" min="200" max="8000" step="50" value="5000" />
+                </div>
+                <div class="field">
+                  <label>نوع استفاده</label>
+                  <div class="chips" data-group="usage"><button class="on">خانواده</button><button>شهری</button><button>جاده</button><button>کار</button></div>
+                </div>
+                <div class="field">
+                  <label>اولویت اصلی</label>
+                  <div class="chips" data-group="priority"><button class="on">ارزش خرید</button><button>هزینه نگهداری</button><button>ایمنی</button><button>فضا</button></div>
+                </div>
+                <div class="field">
+                  <label>بدنه</label>
+                  <div class="chips" data-group="body"><button class="on">سدان</button><button class="on">شاسی‌بلند</button><button>هاچبک</button></div>
+                </div>
+                <div class="field">
+                  <label>سوخت</label>
+                  <div class="chips" data-group="fuel"><button class="on">بنزین</button><button>هیبرید</button><button>برقی</button></div>
+                </div>
+                <div class="field">
+                  <label>گیربکس</label>
+                  <div class="chips" data-group="gear"><button class="on">اتوماتیک</button><button>دستی</button></div>
+                </div>
+              </div>
+              <div class="need-actions">
+                <button class="btn btn-glass btn-sm" type="button" id="needCancel">بستن</button>
+                <button class="btn btn-primary btn-sm" type="button" id="needApply">به‌روزرسانی پیشنهادها</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- market -->
+        <section class="block" id="market">
+          <div class="section-head">
+            <div>
+              <span class="sec-kicker">۰۱ · بازار</span>
+              <h2>نبض بازار <span style="font-weight:400;color:var(--muted);font-size:14px" id="marketCat">· خودرو / سدان</span></h2>
+              <p>میانگین قیمت درخواستی آگهی‌های منتشرشده — نه قیمت معامله.</p>
+            </div>
+            <div class="head-side">
+              <div class="seg" role="tablist" aria-label="بازه بازار">
+                <button type="button" data-range="3">۳ ماه</button>
+                <button type="button" data-range="6">۶ ماه</button>
+                <button type="button" data-range="12" aria-selected="true">۱ سال</button>
+                <button type="button" data-range="24">۲ سال</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi card">
+              <label><i></i> میانگین قیمت</label>
+              <div class="kpi-row"><b class="num" id="kAvg">۴٫۲۰</b><span>میلیارد تومان</span></div>
+              <div class="kpi-foot" id="kAvgFoot">۱۲ ماه · ۱٬۲۴۸ آگهی</div>
+              <div class="kpi-spark" id="kAvgSpark"></div>
+            </div>
+            <div class="kpi card">
+              <label><i></i> میانه قیمت</label>
+              <div class="kpi-row"><b class="num" id="kMedian">۳٫۹۵</b><span>میلیارد</span></div>
+              <div class="kpi-foot">نیمی از آگهی‌ها زیر این عدد</div>
+            </div>
+            <div class="kpi card">
+              <label><i></i> تغییر ۳۰ روز</label>
+              <div class="kpi-row"><b class="num up" id="kChange">+۵٫۹٪</b></div>
+              <div class="kpi-foot">نسبت به ماه قبل</div>
+            </div>
+            <div class="kpi card">
+              <label><i></i> آگهی فعال</label>
+              <div class="kpi-row"><b class="num" id="kCount">۱٬۲۴۸</b><span>آگهی</span></div>
+              <div class="kpi-foot" id="kNew">۸۴ تازه در ۷ روز</div>
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div class="chart-card card">
+              <div class="chart-head">
+                <div>
+                  <h3 class="chart-title">روند قیمت <span id="trendCat" style="color:var(--muted);font-weight:500">· سدان</span></h3>
+                  <p class="chart-sub">میانگین قیمت درخواستی · کوهورت ماه انتشار</p>
+                </div>
+                <span class="badge good" id="trendBadge">+۲۲٫۴٪</span>
+              </div>
+              <div class="chart-body" id="trendWrap">
+                <svg id="trendChart" role="img" aria-label="روند قیمت بازار"></svg>
+                <div class="chart-tip" id="trendTip" dir="rtl"></div>
+              </div>
+              <div class="chart-foot">
+                <div class="legend"><span><i></i> دوره جاری</span><span id="trendPrevLegend"><i class="dash"></i> دوره قبل</span></div>
+                <span>تومان · میانگین درخواستی</span>
+              </div>
+              <div class="source"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg> منبع: آگهی‌های منتشرشده · حداقل نمونه ۵ آگهی در هر ماه</div>
+            </div>
+
+            <div class="chart-card card">
+              <div class="chart-head">
+                <div><h3 class="chart-title">حرارت بازار</h3><p class="chart-sub">تغییر ماهانه قیمت دسته‌ها</p></div>
+              </div>
+              <div class="heatmap" id="heatmap"></div>
+              <div class="hm-legend"><span>کاهش</span><span class="scale"><i style="background:color-mix(in srgb,var(--destructive) 55%,transparent)"></i><i style="background:color-mix(in srgb,var(--destructive) 22%,transparent)"></i><i style="background:var(--surface-2)"></i><i style="background:color-mix(in srgb,var(--success) 22%,transparent)"></i><i style="background:color-mix(in srgb,var(--success) 55%,transparent)"></i></span><span>افزایش</span></div>
+              <div class="source">مقادیر: درصد تغییر میانگین قیمت درخواستی نسبت به ماه قبل</div>
+            </div>
+          </div>
+
+          <div class="grid2e" style="margin-top:12px">
+            <div class="chart-card card">
+              <div class="chart-head">
+                <div><h3 class="chart-title">توزیع قیمت</h3><p class="chart-sub">سهم آگهی‌ها در هر بازه · میلیارد تومان</p></div>
+                <span class="badge neutral" id="distBadge">تمرکز: ۳–۴</span>
+              </div>
+              <div id="histogram"></div>
+            </div>
+            <div class="chart-card card">
+              <div class="chart-head">
+                <div><h3 class="chart-title">عرضه در استان‌ها</h3><p class="chart-sub">سهم آگهی‌های فعال</p></div>
+              </div>
+              <div class="bars" id="provinceBars"></div>
+              <div class="source">۵ استان با بیشترین عرضه · نمونه‌ی فعلی</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- match -->
+        <section class="block" id="match">
+          <div class="section-head">
+            <div>
+              <span class="sec-kicker">۰۲ · تطبیق</span>
+              <h2>کدام گزینه به نیاز تو نزدیک‌تر است؟</h2>
+              <p>امتیاز ترکیبی از بودجه، ارزش بازار، هزینه نگهداری، اطمینان و عرضه.</p>
+            </div>
+            <div class="head-side"><span class="badge neutral">۳ گزینه</span></div>
+          </div>
+          <div class="cand-grid" id="candidateGrid"></div>
+          <div class="grid2e">
+            <div class="chart-card card">
+              <div class="chart-head">
+                <div><h3 class="chart-title">مقایسه معیارها</h3><p class="chart-sub">امتیاز ۰ تا ۱۰۰ · سه گزینه</p></div>
+              </div>
+              <div class="radar-wrap" id="radarWrap"></div>
+              <div class="line-legend" id="radarLegend"></div>
+            </div>
+            <div class="chart-card card">
+              <div class="chart-head">
+                <div><h3 class="chart-title">ترکیب امتیاز <span id="scoreCar" style="color:var(--muted);font-weight:500">· پژو ۲۰۷</span></h3><p class="chart-sub">سهم هر معیار در امتیاز نهایی</p></div>
+              </div>
+              <div class="score-stack" id="scoreStack"></div>
+              <div class="score-legend" id="scoreLegend"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- valuation -->
+        <section class="block" id="valuation">
+          <div class="section-head">
+            <div>
+              <span class="sec-kicker">۰۳ · ارزش‌گذاری</span>
+              <h2>این خودرو چقدر می‌ارزد؟</h2>
+              <p>بر پایه‌ی آگهی‌های قابل مقایسه، سال، کارکرد، وضعیت و سرویس.</p>
+            </div>
+            <div class="head-side"><span class="badge good" id="valConfidence">اطمینان متوسط · ۶ نمونه</span></div>
+          </div>
+
+          <div class="val-card card">
+            <div class="val-top">
+              <div>
+                <div class="val-main"><b class="num" id="valFair">۴٫۶۲</b><span>میلیارد تومان</span> <span class="badge warn" id="valGap">+۵٪ بالاتر از ارزش</span></div>
+                <div class="val-sub" id="valSub">ارزش منصفانه بر اساس ۶ آگهی مشابه · دامنه ۴٫۳ تا ۵٫۰</div>
+              </div>
+              <div style="text-align:left"><span class="badge neutral">قیمت درخواستی: <b class="num" id="valAsk">۴٫۸۵</b></span></div>
+            </div>
+            <div class="val-track">
+              <div class="val-range"></div>
+              <div class="val-marker fair" style="left:50%"></div>
+              <div class="val-marker ask" style="left:63%" title="قیمت درخواستی"></div>
+            </div>
+            <div class="val-labels">
+              <div><span>کمینه</span><b class="num" id="valLow">۴٫۳۰</b></div>
+              <div class="center"><span>ارزش منصفانه</span><b class="num" id="valMid">۴٫۶۲</b></div>
+              <div class="left"><span>بیشینه</span><b class="num" id="valHigh">۵٫۰۰</b></div>
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div class="chart-card card">
+              <div class="chart-head">
+                <div><h3 class="chart-title">نقشه‌ی آگهی‌های مشابه</h3><p class="chart-sub">قیمت × کارکرد · هر نقطه یک آگهی</p></div>
+                <span class="badge neutral">ستاره: خودروی تو</span>
+              </div>
+              <div class="scatter-wrap" id="scatterWrap">
+                <svg id="scatterChart" role="img" aria-label="نقشه قیمت و کارکرد آگهی‌های مشابه"></svg>
+                <div class="scatter-tip" id="scatterTip"></div>
+              </div>
+              <div class="source">خط‌چین: روند تقریبی قیمت بر اساس کارکرد</div>
+            </div>
+            <div class="chart-card card">
+              <div class="chart-head">
+                <div><h3 class="chart-title">تعدیل ارزش</h3><p class="chart-sub">از میانه بازار تا ارزش این خودرو</p></div>
+              </div>
+              <div class="factors" id="valWaterfall"></div>
+              <div class="factor-foot"><span>میانه‌ی آگهی‌های مشابه <b class="num" id="valBase">۴٫۳۶</b></span><span>ارزش منصفانه <b class="num" id="valWaterfallTotal">۴٫۶۲</b></span></div>
+            </div>
+          </div>
+
+          <div class="grid2e" style="margin-top:12px">
+            <div class="chart-card card">
+              <div class="chart-head">
+                <div><h3 class="chart-title">استهلاک ۵ ساله</h3><p class="chart-sub">این خودرو در برابر میانگین بازار</p></div>
+              </div>
+              <div class="chart-body" id="depWrap"><svg id="depChart" role="img" aria-label="نمودار استهلاک پنج ساله"></svg></div>
+              <div class="line-legend"><span><i style="background:var(--primary)"></i> این خودرو</span><span><i style="background:var(--amber)"></i> میانگین بازار</span></div>
+            </div>
+            <div class="chart-card card">
+              <div class="chart-head">
+                <div><h3 class="chart-title">آگهی‌های قابل مقایسه</h3><p class="chart-sub">نزدیک‌ترین نمونه‌ها به خودروی تو</p></div>
+              </div>
+              <table class="mini-table" id="compTable">
+                <thead><tr><th>آگهی</th><th>سال</th><th>کارکرد</th><th>قیمت</th><th>اختلاف</th></tr></thead>
+                <tbody></tbody>
+              </table>
+              <div class="source">اختلاف نسبت به ارزش منصفانه · قیمت‌ها به میلیارد تومان</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- tco -->
+        <section class="block" id="tco">
+          <div class="section-head">
+            <div>
+              <span class="sec-kicker">۰۴ · هزینه مالکیت</span>
+              <h2>هزینه‌ی واقعی ۵ سال</h2>
+              <p>استهلاک، سوخت، بیمه، نگهداری و عوارض — با فرض ۲۰٬۰۰۰ کیلومتر در سال.</p>
+            </div>
+            <div class="head-side"><span class="badge neutral">مدل ۵ ساله</span></div>
+          </div>
+
+          <div class="grid2">
+            <div class="chart-card card">
+              <div class="chart-head">
+                <div><h3 class="chart-title">ترکیب هزینه در ۵ سال</h3><p class="chart-sub">میلیون تومان · مجموع سالانه</p></div>
+              </div>
+              <div class="tco-bars" id="tcoBars"></div>
+              <div class="tco-labels" id="tcoLabels"></div>
+              <div class="tco-legend" id="tcoLegend"></div>
+            </div>
+            <div class="chart-card card">
+              <div class="chart-head">
+                <div><h3 class="chart-title">سهم هزینه‌ها</h3><p class="chart-sub">مجموع ۵ سال</p></div>
+              </div>
+              <div class="donut-wrap">
+                <div class="donut" id="tcoDonut"></div>
+                <div class="donut-legend" id="tcoDonutLegend"></div>
+              </div>
+              <div class="grid3" style="margin-top:10px">
+                <div style="text-align:center"><b class="num" style="font-size:14px" id="tcoMonthly">۴۶٫۱</b><span style="display:block;font-size:9px;color:var(--muted)">میلیون / ماه</span></div>
+                <div style="text-align:center"><b class="num" style="font-size:14px" id="tcoPerKm">۲۷٬۵۰۰</b><span style="display:block;font-size:8px;color:var(--muted)">تومان / کیلومتر</span></div>
+                <div style="text-align:center"><b class="num" style="font-size:14px" id="tcoResidual">۵۵٪</b><span style="display:block;font-size:8px;color:var(--muted)">ارزش باقیمانده</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-card card" style="margin-top:12px">
+            <div class="chart-head">
+              <div><h3 class="chart-title">حساسیت هزینه</h3><p class="chart-sub">تأثیر تغییر هر فرض بر هزینه‌ی ۵ ساله</p></div>
+              <span class="badge neutral">میلیون تومان</span>
+            </div>
+            <div class="tornado" id="tornado"></div>
+            <div class="source">هر ردیف: تغییر ±۲۰٪ در فرض مقابل · سایر فرض‌ها ثابت</div>
+          </div>
+        </section>
+
+        <!-- import -->
+        <section class="block" id="import">
+          <div class="section-head">
+            <div>
+              <span class="sec-kicker">۰۵ · واردات</span>
+              <h2>واردات یا خرید داخلی؟</h2>
+              <p>هزینه‌ی تمام‌شده تا پلاک، با نرخ‌نامه‌ی نسخه‌دار و قابل بازبینی.</p>
+            </div>
+            <div class="head-side"><span class="badge warn" id="rateBadge">نرخ‌نامه نسخه ۳ · آبان ۱۴۰۵</span></div>
+          </div>
+
+          <div class="import-form card">
+            <div class="imp-field"><label>کشور مبدأ</label><select id="impCountry"><option>آلمان</option><option>فرانسه</option><option>ژاپن</option><option>کره جنوبی</option><option>چین</option></select></div>
+            <div class="imp-field"><label>قیمت پایه (دلار)</label><input id="impUsd" type="number" value="40000" min="1000" step="500" /></div>
+            <div class="imp-field"><label>نرخ ارز (تومان)</label><input id="impRate" type="number" value="68000" min="10000" step="500" /></div>
+            <div class="imp-field"><label>حجم موتور</label><select id="impCc"><option value="1500">۱۰۰۰–۱۵۰۰</option><option value="2000" selected>۱۵۰۰–۲۰۰۰</option><option value="2500">۲۰۰۰–۲۵۰۰</option><option value="3000">۲۵۰۰–۳۰۰۰</option><option value="4000">بیشتر از ۳۰۰۰</option></select></div>
+            <div class="imp-field"><label>سوخت</label><select id="impFuel"><option>بنزین</option><option>هیبرید</option><option>برقی</option><option>دیزل</option></select></div>
+            <div class="imp-field"><label>وضعیت / نوع</label><select id="impType"><option value="new">نو · طرح نوین</option><option value="used">کارکرده</option><option value="north">واردات شمال</option><option value="free">منطقه آزاد</option></select></div>
+          </div>
+
+          <div class="imp-total"><span>هزینه‌ی تمام‌شده تا پلاک</span><b class="num"><span id="impTotal">۴٫۸۶</span><small>میلیارد تومان</small></b></div>
+
+          <div class="grid2">
+            <div class="chart-card card">
+              <div class="chart-head">
+                <div><h3 class="chart-title">آبشار هزینه واردات</h3><p class="chart-sub">از CIF تا پلاک · میلیارد تومان</p></div>
+              </div>
+              <div class="wf" id="impWaterfall"></div>
+              <div class="chart-foot"><span>نرخ مؤثر: <b class="num" id="effRate">۷۹٪</b></span><span>نرخ‌نامه ۳ · قابل بازبینی</span></div>
+            </div>
+            <div class="chart-card card">
+              <div class="chart-head">
+                <div><h3 class="chart-title">واردات در برابر داخلی</h3><p class="chart-sub">هزینه‌ی تمام‌شده در برابر قیمت بازار</p></div>
+              </div>
+              <div class="compare-bars" id="importCompare"></div>
+              <div class="source" id="importVerdict">واردات تقریباً هم‌قیمت داخلی است؛ ریسک قطعات و زمان تحویل را جدا حساب کن.</div>
+            </div>
+          </div>
+
+          <div class="chart-card card" style="margin-top:12px">
+            <div class="chart-head">
+              <div><h3 class="chart-title">حساسیت به نرخ ارز</h3><p class="chart-sub">هزینه‌ی تمام‌شده در نرخ‌های ۵۶ تا ۸۰ هزار تومان</p></div>
+              <span class="badge neutral" id="rateNow">نرخ فعلی: ۶۸٬۰۰۰</span>
+            </div>
+            <div class="chart-body" id="sensWrap"><svg id="sensChart" role="img" aria-label="حساسیت هزینه واردات به نرخ ارز"></svg></div>
+            <div class="source">سناریو: حجم ۲۰۰۰ سی‌سی، بنزین، نو · بدون تغییر سایر فرض‌ها</div>
+          </div>
+        </section>
+
+        <!-- decision -->
+        <section class="block" id="decision">
+          <div class="section-head">
+            <div>
+              <span class="sec-kicker">۰۶ · تصمیم</span>
+              <h2>تصمیم‌نامه</h2>
+              <p>جمع‌بندی بازار، ارزش، هزینه و واردات برای یک انتخاب آگاهانه.</p>
+            </div>
+            <div class="head-side"><span class="badge good">آماده‌ی تصمیم</span></div>
+          </div>
+
+          <div class="decision-grid">
+            <div class="decision-card card">
+              <span class="rec-badge wait" id="recBadge">چانه بزن</span>
+              <h3 id="recTitle">قیمت درخواستی ۵٪ بالاتر از ارزش منصفانه است</h3>
+              <p id="recText">بازار در ۳۰ روز گذشته ۵٫۹٪ رشد کرده و این آگهی از میانه‌ی دسته بالاتر است. اگر فوری نیستی، با استناد به گزارش ارزش‌گذاری وارد مذاکره شو.</p>
+              <div class="rec-metrics">
+                <div><b class="num" id="recScore">۸۱</b><span>امتیاز تطبیق</span></div>
+                <div><b class="num" id="recGap">+۵٪</b><span>اختلاف با ارزش</span></div>
+                <div><b class="num" id="recTco">۴۶٫۱</b><span>میلیون / ماه</span></div>
+              </div>
+              <div class="reasons">
+                <div class="reason-list"><h4>چرا این گزینه؟</h4><ul id="recReasons"></ul></div>
+                <div class="reason-list risk"><h4>ریسک‌ها</h4><ul id="recRisks"></ul></div>
+              </div>
+              <div class="final-cta">
+                <a class="btn btn-primary" href="#">مشاهده آگهی</a>
+                <button class="btn btn-glass" type="button">هشدار قیمت</button>
+                <button class="btn btn-glass" type="button">دانلود گزارش</button>
+              </div>
+            </div>
+            <div class="decision-card card">
+              <div class="chart-head" style="margin-bottom:2px">
+                <div><h3 class="chart-title">ماتریس تصمیم</h3><p class="chart-sub">مقایسه‌ی سه گزینه · امتیاز ۰–۱۰۰</p></div>
+              </div>
+              <table class="matrix" id="decisionMatrix">
+                <thead><tr><th>معیار</th><th>پژو ۲۰۷</th><th>تیگو ۵</th><th>شاهین</th></tr></thead>
+                <tbody></tbody>
+              </table>
+              <div class="source">وزن‌ها: بودجه ۳۰٪ · ارزش ۲۰٪ · هزینه ۱۵٪ · اطمینان ۱۵٪ · عرضه ۱۰٪ · اولویت ۱۰٪</div>
+            </div>
+          </div>
+
+          <div class="chart-card card">
+            <div class="chart-head">
+              <div><h3 class="chart-title">گزینه‌های جایگزین</h3><p class="chart-sub">اگر بودجه یا اولویتت تغییر کند</p></div>
+              <a class="btn btn-glass btn-sm" href="#">مشاهده همه</a>
+            </div>
+            <div class="cand-grid" id="altGrid" style="margin-bottom:0"></div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- rail -->
+      <aside class="rail" aria-label="خلاصه تصمیم">
+        <div class="rail-card glass-strong">
+          <h3>خلاصه تصمیم <span>به‌روزرسانی زنده</span></h3>
+          <div class="rail-car">
+            <img id="railThumb" src="search-img/sedan.jpg" alt="" />
+            <div><b id="railName">پژو ۲۰۷ پانوراما</b><span id="railMeta">۱۴۰۲ · ۲۸٬۵۰۰ کیلومتر</span></div>
+          </div>
+          <div class="rail-score">
+            <div class="ring">
+              <svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19" fill="none" stroke="var(--surface-2)" stroke-width="4"/><circle id="railRing" cx="23" cy="23" r="19" fill="none" stroke="var(--primary)" stroke-width="4" stroke-linecap="round" stroke-dasharray="119.4" stroke-dashoffset="22.7"/></svg>
+              <span class="num" id="railScore">۸۱</span>
+            </div>
+            <div class="txt"><b>تطبیق با نیاز تو</b><span id="railScoreNote">بالاترین گزینه در بودجه</span></div>
+          </div>
+          <div class="rail-rows">
+            <div class="rail-row"><span>قیمت درخواستی</span><span class="dots"></span><b class="num" id="railPrice">۴٫۸۵ میلیارد</b></div>
+            <div class="rail-row"><span>ارزش منصفانه</span><span class="dots"></span><b class="num" id="railFair">۴٫۶۲ میلیارد</b></div>
+            <div class="rail-row"><span>اختلاف با ارزش</span><span class="dots"></span><b class="num" id="railGap">+۵٪</b></div>
+            <div class="rail-row"><span>هزینه ماهانه</span><span class="dots"></span><b class="num" id="railTco">۴۶٫۱ میلیون</b></div>
+            <div class="rail-row"><span>واردات تا پلاک</span><span class="dots"></span><b class="num" id="railImport">۴٫۸۶ میلیارد</b></div>
+          </div>
+          <div class="rail-rec" id="railRec"><span style="font-size:14px">◷</span><div><b id="railRecTitle">چانه بزن</b><span id="railRecText">قیمت ۵٪ بالاتر از ارزش است</span></div></div>
+          <div class="rail-mini" id="railSpark"></div>
+          <div class="rail-cta">
+            <a class="btn btn-primary" href="#">مشاهده آگهی</a>
+            <button class="btn btn-glass" type="button">افزودن به هشدار قیمت</button>
+          </div>
+          <div class="rail-note">این گزارش مشاوره‌ی معاملاتی نیست؛ قیمت درخواستی و نمونه‌ی محدود را در نظر بگیر.</div>
+        </div>
+
+        <div class="rail-card glass" style="padding:12px 13px">
+          <h3>منابع این گزارش <span>نسخه ۲</span></h3>
+          <div class="rail-rows" style="margin-top:8px">
+            <div class="rail-row"><span>آگهی‌های فعال</span><span class="dots"></span><b>۶ نمونه</b></div>
+            <div class="rail-row"><span>نرخ‌نامه گمرکی</span><span class="dots"></span><b>نسخه ۳</b></div>
+            <div class="rail-row"><span>مدل استهلاک</span><span class="dots"></span><b>۵ ساله</b></div>
+            <div class="rail-row"><span>آخرین به‌روزرسانی</span><span class="dots"></span><b>۱۴:۳۲</b></div>
+          </div>
+          <div class="rail-note">در پیاده‌سازی نهایی، هر عدد به منبع و نمونه‌ی خودش لینک می‌شود.</div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="foot">
+      <span>© ۱۴۰۵ <b>تیم دیسیژن</b> · اتاق تصمیم</span>
+      <span>قیمت‌ها به تومان · داده‌ی این پروتوتایپ نمونه است · <a href="#">متدولوژی</a></span>
+    </footer>
+  </main>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ============================================================
+     data
+     ============================================================ */
+  var B = 1000000000;
+  var CARS = {
+    '207': {
+      id:'207', name:'پژو ۲۰۷ پانوراما', full:'پژو ۲۰۷ اتوماتیک پانوراما، مدل ۱۴۰۲',
+      year:1402, mileage:28500, price:4.85, fair:4.62, low:4.30, high:5.00, match:81,
+      body:'سدان', fuel:'بنزین', gear:'اتوماتیک', city:'تهران', image:'search-img/sedan.jpg',
+      scores:[92,64,82,80,70,90], priorities:90,
+      reasons:['بودجه و سبک استفاده‌ی خانوادگی را پوشش می‌دهد','نمونه‌ی فعال و امکان بازدید در تهران','سرویس دوره‌ای کامل و کارکرد پایین'],
+      risks:['قیمت درخواستی بالاتر از ارزش منصفانه','نمونه‌ی محدود برای مقایسه‌ی دقیق','هزینه‌ی نگهداری بالاتر از گزینه‌های اقتصادی'],
+      monthly:46.1, residual:55, importTotal:4.86, importUsd:40000, category:'sedan',
+      tco:[[450,16,100,50,10],[400,18,105,55,12],[350,20,110,60,13],[300,22,115,65,14],[250,24,120,70,15]],
+      rec:'wait', recTitle:'قیمت درخواستی ۵٪ بالاتر از ارزش منصفانه است',
+      recText:'بازار در ۳۰ روز گذشته ۵٫۹٪ رشد کرده و این آگهی از ارزش برآوردی بالاتر است. اگر فوری نیستی، با استناد به گزارش ارزش‌گذاری وارد مذاکره شو.',
+      recBadge:'چانه بزن', railRec:'قیمت ۵٪ بالاتر از ارزش است', scoreNote:'بالاترین گزینه در بودجه'
+    },
+    'tiggo': {
+      id:'tiggo', name:'چری تیگو ۵ اکسلنت', full:'چری تیگو ۵ اکسلنت، مدل ۱۴۰۲',
+      year:1402, mileage:32000, price:1.85, fair:1.92, low:1.72, high:2.08, match:76,
+      body:'شاسی‌بلند', fuel:'بنزین', gear:'اتوماتیک', city:'اصفهان', image:'search-img/suv.jpg',
+      scores:[90,75,68,60,78,70], priorities:70,
+      reasons:['قیمت پایین‌تر از ارزش برآوردی','فضای کابین و ارتفاع مناسب خانواده','عرضه‌ی نسبی بهتر در استان‌ها'],
+      risks:['نمونه‌ی کمتر برای ارزش‌گذاری دقیق','هزینه‌ی قطعات وارداتی','نرخ استهلاک بالاتر از سدان'],
+      monthly:23.3, residual:50, importTotal:3.09, importUsd:25000, category:'suv',
+      tco:[[220,12,45,35,6],[190,13,47,38,7],[165,14,49,41,8],[140,15,51,44,9],[120,16,53,47,10]],
+      rec:'buy', recTitle:'قیمت پایین‌تر از ارزش منصفانه؛ گزینه‌ی متعادل‌تر',
+      recText:'این گزینه با اختلاف حدود ۴٪ زیر ارزش برآوردی قرار دارد و تطبیق مناسبی با نیاز خانوادگی دارد. برای اطمینان، وضعیت بدنه و سابقه‌ی سرویس را بررسی کن.',
+      recBadge:'بخر', railRec:'۴٪ زیر ارزش منصفانه', scoreNote:'گزینه‌ی متعادل‌تر'
+    },
+    'shahin': {
+      id:'shahin', name:'شاهین G', full:'شاهین G، مدل ۱۴۰۳',
+      year:1403, mileage:12000, price:1.15, fair:1.20, low:1.08, high:1.31, match:72,
+      body:'سدان', fuel:'بنزین', gear:'اتوماتیک', city:'تهران', image:'search-img/sedan.jpg',
+      scores:[85,62,80,58,72,65], priorities:65,
+      reasons:['کم‌مصرف‌تر و کم‌هزینه‌تر در نگهداری','مدل جدیدتر و کارکرد پایین','گزینه‌ی مناسب برای استفاده‌ی شهری'],
+      risks:['نمونه‌ی بازار محدودتر','اطمینان داده‌ی پایین‌تر (برآورد مدل)','فضای کابین کمتر از شاسی‌بلند'],
+      monthly:19.2, residual:52, importTotal:1.92, importUsd:15000, category:'sedan',
+      tco:[[180,10,38,28,5],[155,11,39,31,6],[135,12,40,34,7],[115,13,42,37,8],[100,14,44,40,9]],
+      rec:'consider', recTitle:'گزینه‌ی اقتصادی؛ با احتیاط بررسی کن',
+      recText:'ارزش‌گذاری این مدل به دلیل نمونه‌ی کم، اطمینان پایین‌تری دارد. اگر کارکرد پایین و سرویس کامل تأیید شود، گزینه‌ی کم‌هزینه‌ای است.',
+      recBadge:'بررسی کن', railRec:'نمونه‌ی کم · اطمینان پایین', scoreNote:'گزینه‌ی اقتصادی'
+    }
+  };
+  var MARKET = {
+    sedan: {
+      label:'خودرو / سدان',
+      series:[3.02,3.05,3.03,3.08,3.11,3.09,3.14,3.18,3.16,3.22,3.26,3.24,3.31,3.38,3.35,3.42,3.40,3.48,3.55,3.51,3.61,3.72,3.95,4.20],
+      prev:[2.88,2.91,2.89,2.94,2.96,2.95,2.99,3.02,3.00,3.05,3.08,3.06,3.11,3.15,3.13,3.18,3.16,3.21,3.25,3.22,3.28,3.31,3.38,3.55],
+      avg:4.20, median:3.95, change:5.9, count:1248, fresh:84, spread:[4,9,17,26,23,13,6,2]
+    },
+    suv: {
+      label:'خودرو / شاسی‌بلند',
+      series:[1.42,1.45,1.43,1.47,1.50,1.48,1.52,1.55,1.53,1.58,1.60,1.57,1.63,1.66,1.64,1.70,1.68,1.73,1.76,1.72,1.82,1.88,1.96,2.05],
+      prev:[1.32,1.34,1.33,1.35,1.37,1.36,1.38,1.40,1.39,1.42,1.44,1.43,1.46,1.48,1.47,1.50,1.49,1.53,1.55,1.53,1.57,1.59,1.63,1.70],
+      avg:2.05, median:1.92, change:7.2, count:612, fresh:41, spread:[5,11,19,24,20,12,6,3]
+    }
+  };
+  var HEAT = [
+    {name:'خودرو', vals:[2.1,3.4,4.8,5.9,6.8,7.4]},
+    {name:'کامیون', vals:[1.2,0.8,2.1,2.7,1.9,2.4]},
+    {name:'راه‌سازی', vals:[-1.1,-0.6,0.9,1.4,0.7,-0.4]},
+    {name:'کشاورزی', vals:[3.8,4.2,5.1,4.7,5.6,6.1]},
+    {name:'موتورسیکلت', vals:[4.2,3.1,2.8,3.6,4.1,3.9]}
+  ];
+  var HEAT_MONTHS = ['تیر','مرداد','شهریور','مهر','آبان','آذر'];
+  var PROVINCES = [
+    {name:'تهران', share:34.5, count:430},
+    {name:'اصفهان', share:18.2, count:227},
+    {name:'فارس', share:12.4, count:155},
+    {name:'خراسان رضوی', share:10.8, count:135},
+    {name:'البرز', share:8.1, count:101}
+  ];
+  var COMPARABLES = {
+    '207': [
+      {name:'پژو ۲۰۷ پانوراما ۱۴۰۲', year:1402, mileage:22000, price:4.95},
+      {name:'پژو ۲۰۷ اتوماتیک ۱۴۰۱', year:1401, mileage:41000, price:4.32},
+      {name:'پژو ۲۰۷ پانوراما ۱۴۰۲', year:1402, mileage:35000, price:4.60},
+      {name:'پژو ۲۰۷ اتوماتیک ۱۴۰۳', year:1403, mileage:12000, price:5.22},
+      {name:'پژو ۲۰۷ پانوراما ۱۴۰۱', year:1401, mileage:52000, price:4.05}
+    ],
+    'tiggo': [
+      {name:'تیگو ۵ اکسلنت ۱۴۰۲', year:1402, mileage:32000, price:1.85},
+      {name:'تیگو ۵ اکسلنت ۱۴۰۱', year:1401, mileage:48000, price:1.72},
+      {name:'تیگو ۵ اکسلنت ۱۴۰۲', year:1402, mileage:21000, price:2.02},
+      {name:'تیگو ۵ اکسلنت ۱۴۰۳', year:1403, mileage:9000, price:2.15},
+      {name:'تیگو ۵ اکسلنت ۱۴۰۱', year:1401, mileage:61000, price:1.58}
+    ],
+    'shahin': [
+      {name:'شاهین G ۱۴۰۳', year:1403, mileage:12000, price:1.15},
+      {name:'شاهین G ۱۴۰۲', year:1402, mileage:24000, price:1.03},
+      {name:'شاهین G ۱۴۰۳', year:1403, mileage:5000, price:1.28},
+      {name:'شاهین G ۱۴۰۲', year:1402, mileage:39000, price:0.95},
+      {name:'شاهین G ۱۴۰۱', year:1401, mileage:51000, price:0.88}
+    ]
+  };
+  var state = { mode:'buy', car:'207', range:12, need:{budget:5000, usage:'خانواده', priority:'ارزش خرید', body:['سدان','شاسی‌بلند'], fuel:'بنزین', gear:'اتوماتیک'} };
+  var money = function(v){ return Number(v).toLocaleString('fa-IR',{maximumFractionDigits:2}); };
+  var n0 = function(v){ return Number(v).toLocaleString('fa-IR',{maximumFractionDigits:0}); };
+  var fd = function(v,d){ d=d||0; return Number(v).toLocaleString('fa-IR',{minimumFractionDigits:d,maximumFractionDigits:d}); };
+  var fy = function(v){ return Number(v).toLocaleString('fa-IR',{useGrouping:false}); };
+  var pct = function(v){ var a=Math.abs(v); return (v>0?'+':'−')+a.toLocaleString('fa-IR',{maximumFractionDigits:1})+'٪'; };
+  var MONTH_LABELS = ['دی','بهمن','اسفند','فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند','فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر'];
+  var car = function(){ return CARS[state.car]; };
+  var market = function(){ return MARKET[car().category]; };
+  var cls = function(v){ return v>=0?'good':'bad'; };
+
+  /* ============================================================
+     helpers
+     ============================================================ */
+  function icon(name){
+    var p = {
+      car:'M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 002 12v4c0 .6.4 1 1 1h2m10 0v-5m-10 5v-5m-4 0h18M7 17a2 2 0 11-4 0 2 2 0 014 0zm14 0a2 2 0 11-4 0 2 2 0 014 0z',
+      check:'M20 6L9 17l-5-5',
+      arrow:'M19 12H5M12 19l-7-7 7-7',
+      info:'M12 8v5M12 16h.01',
+      clock:'M12 8v5l3 2',
+      pin:'M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z'
+    };
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(name==='info'||name==='clock'?'<circle cx="12" cy="12" r="9"/>':'')+'<path d="'+(p[name]||p.arrow)+'"/></svg>';
+  }
+  function spark(vals,w,h,color){
+    var min=Math.min.apply(null,vals), max=Math.max.apply(null,vals), range=(max-min)||1;
+    var pts=vals.map(function(v,i){ return [i/(vals.length-1)*w,h-2-((v-min)/range)*(h-4)]; });
+    var d=pts.map(function(p,i){ return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1); }).join(' ');
+    return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true"><path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/></svg>';
+  }
+  function ring(pct,size,stroke,color,id){
+    var r=(size-stroke)/2, c=2*Math.PI*r, off=c*(1-Math.max(0,Math.min(100,pct))/100);
+    return '<svg viewBox="0 0 '+size+' '+size+'" aria-hidden="true"><circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="var(--surface-2)" stroke-width="'+stroke+'"/><circle '+(id?'id="'+id+'" ':'')+'cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="'+stroke+'" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg>';
+  }
+
+  /* ============================================================
+     trend chart
+     ============================================================ */
+  var trendData = { W:0, H:0, pts:[], pad:null, HGT:0 };
+  function renderTrend(){
+    var m=market(), wrap=document.getElementById('trendWrap');
+    if(!wrap) return;
+    var n=Math.min(state.range, m.series.length);
+    var cur=m.series.slice(-n), prev=m.prev.slice(-n);
+    var W=Math.max(360,Math.floor(wrap.clientWidth));
+    var mobile=window.innerWidth<640;
+    var H=mobile?220:280;
+    var pad={top:16,right:12,bottom:26,left:52};
+    var all=cur.concat(prev), min=Math.min.apply(null,all), max=Math.max.apply(null,all);
+    var pv=(max-min)*.12||max*.04; min-=pv; max+=pv;
+    var pw=W-pad.left-pad.right, ph=H-pad.top-pad.bottom;
+    var x=function(i){ return pad.left+(i/(cur.length-1))*pw; };
+    var y=function(v){ return pad.top+(1-(v-min)/(max-min))*ph; };
+    function smooth(points){
+      if(points.length<2) return '';
+      var d='M '+points[0].x.toFixed(1)+' '+points[0].y.toFixed(1);
+      for(var i=0;i<points.length-1;i++){
+        var p0=points[i===0?0:i-1],p1=points[i],p2=points[i+1],p3=points[i+2]||p2;
+        var c1x=p1.x+(p2.x-p0.x)/6,c1y=p1.y+(p2.y-p0.y)/6,c2x=p2.x-(p3.x-p1.x)/6,c2y=p2.y-(p3.y-p1.y)/6;
+        d+=' C '+c1x.toFixed(1)+' '+c1y.toFixed(1)+' '+c2x.toFixed(1)+' '+c2y.toFixed(1)+' '+p2.x.toFixed(1)+' '+p2.y.toFixed(1);
+      }
+      return d;
+    }
+    var pts=cur.map(function(v,i){ return {x:x(i),y:y(v),v:v,i:i}; });
+    var prevPts=prev.map(function(v,i){ return {x:x(i),y:y(v)}; });
+    var line=smooth(pts);
+    var area=line+' L '+pts[pts.length-1].x.toFixed(1)+' '+(pad.top+ph)+' L '+pts[0].x.toFixed(1)+' '+(pad.top+ph)+' Z';
+    var s='<defs><linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--primary)" stop-opacity=".20"/><stop offset="100%" stop-color="var(--primary)" stop-opacity="0"/></linearGradient></defs>';
+    for(var g=0;g<4;g++){
+      var gy=pad.top+ph*(g/3);
+      s+='<line x1="'+pad.left+'" y1="'+gy.toFixed(1)+'" x2="'+(W-pad.right)+'" y2="'+gy.toFixed(1)+'" stroke="var(--line-soft)" stroke-width="1" stroke-dasharray="2 5"/>';
+      var gv=max-(max-min)*(g/3);
+      s+='<text x="'+(pad.left-8)+'" y="'+(gy+3).toFixed(1)+'" fill="var(--muted-2)" font-size="'+(mobile?8:9)+'" text-anchor="end">'+fd(gv,1)+'</text>';
+    }
+    if(prevPts.length>1) s+='<path d="'+smooth(prevPts)+'" fill="none" stroke="var(--muted-2)" stroke-width="1.1" stroke-dasharray="4 5" opacity=".38"/>';
+    s+='<path d="'+area+'" fill="url(#trendFill)"/>';
+    s+='<path d="'+line+'" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
+    var labels=MONTH_LABELS.slice(-n);
+    var ticks=mobile?3:6;
+    for(var t=0;t<ticks;t++){
+      var idx=Math.round(t/(ticks-1)*(cur.length-1));
+      s+='<circle cx="'+pts[idx].x.toFixed(1)+'" cy="'+pts[idx].y.toFixed(1)+'" r="2.6" fill="var(--primary)" stroke="var(--bg)" stroke-width="1.5"/>';
+      s+='<text x="'+pts[idx].x.toFixed(1)+'" y="'+(H-6)+'" fill="var(--muted-2)" font-size="'+(mobile?8:9)+'" text-anchor="'+(t===0?'start':t===ticks-1?'end':'middle')+'">'+labels[idx]+'</text>';
+    }
+    var last=pts[pts.length-1];
+    s+='<circle cx="'+last.x.toFixed(1)+'" cy="'+last.y.toFixed(1)+'" r="4.2" fill="var(--primary)" stroke="var(--bg)" stroke-width="2"/>';
+    s+='<g id="trendCross" style="opacity:0"><line id="trendCrossLine" x1="0" y1="'+pad.top+'" x2="0" y2="'+(pad.top+ph)+'" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3 3" opacity=".4"/><circle id="trendCrossDot" cx="0" cy="0" r="4" fill="var(--primary)" stroke="var(--bg)" stroke-width="2"/></g>';
+    var svg=document.getElementById('trendChart');
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);
+    svg.innerHTML=s;
+    trendData={W:W,H:H,pts:pts,pad:pad,HGT:pad.top+ph,labels:labels};
+    document.getElementById('trendPrevLegend').style.display=prevPts.length>1?'inline-flex':'none';
+    bindTrendHover();
+  }
+  function bindTrendHover(){
+    var svg=document.getElementById('trendChart'), tip=document.getElementById('trendTip');
+    if(!svg) return;
+    svg.onpointermove=function(e){
+      var r=svg.getBoundingClientRect(), px=(e.clientX-r.left)/r.width*trendData.W;
+      var best=trendData.pts[0], bd=1e9;
+      trendData.pts.forEach(function(p){ var d=Math.abs(p.x-px); if(d<bd){bd=d;best=p;} });
+      var cross=document.getElementById('trendCross');
+      if(cross){
+        cross.style.opacity='1';
+        document.getElementById('trendCrossLine').setAttribute('x1',best.x);
+        document.getElementById('trendCrossLine').setAttribute('x2',best.x);
+        document.getElementById('trendCrossDot').setAttribute('cx',best.x);
+        document.getElementById('trendCrossDot').setAttribute('cy',best.y);
+      }
+      tip.innerHTML='<span>'+(trendData.labels[best.i]||'')+'</span><b class="num">'+fd(best.v,2)+' میلیارد تومان</b>';
+      tip.style.left=(best.x/trendData.W*r.width)+'px';
+      tip.style.top=(best.y/trendData.H*r.height)+'px';
+      tip.classList.add('show');
+    };
+    svg.onpointerleave=function(){ tip.classList.remove('show'); var c=document.getElementById('trendCross'); if(c)c.style.opacity='0'; };
+  }
+
+  /* ============================================================
+     heatmap
+     ============================================================ */
+  function renderHeatmap(){
+    var el=document.getElementById('heatmap');
+    if(!el) return;
+    var html='<div class="hm-head"></div>'+HEAT_MONTHS.map(function(m){return '<div class="hm-head">'+m+'</div>';}).join('');
+    HEAT.forEach(function(row){
+      html+='<div class="hm-label">'+row.name+'</div>'+row.vals.map(function(v){
+        var bg = v>=0 ? 'color-mix(in srgb,var(--success) '+(10+Math.min(45,Math.abs(v)*6))+'%,transparent)' : 'color-mix(in srgb,var(--destructive) '+(10+Math.min(40,Math.abs(v)*6))+'%,transparent)';
+        return '<div class="hm-cell" style="background:'+bg+'" title="'+row.name+' · '+pct(v)+'">'+pct(v)+'</div>';
+      }).join('');
+    });
+    el.innerHTML=html;
+  }
+
+  /* ============================================================
+     histogram + provinces
+     ============================================================ */
+  function renderHistogram(){
+    var el=document.getElementById('histogram');
+    if(!el) return;
+    var m=market(), vals=m.spread, max=Math.max.apply(null,vals), total=vals.reduce(function(a,b){return a+b;},0);
+    var labels=['۲–۳','۳–۴','۴–۵','۵–۶','۶–۷','۷–۸','۸–۹','۹+'];
+    var peak=vals.indexOf(max);
+    document.getElementById('distBadge').textContent='تمرکز: '+labels[peak];
+    el.innerHTML='<div class="hist">'+vals.map(function(v,i){
+      return '<div class="hist-bar '+(i===peak?'peak':'')+'" style="height:'+(v/max*88)+'%" title="'+labels[i]+' میلیارد: '+n0(v)+'٪ آگهی‌ها"><span>'+fd(v,0)+'٪</span></div>';
+    }).join('')+'<div class="hist-median" style="right:22%"></div></div><div class="hist-labels">'+labels.map(function(l){return '<span>'+l+'</span>';}).join('')+'</div>';
+  }
+  function renderProvinces(){
+    var el=document.getElementById('provinceBars');
+    if(!el) return;
+    var max=Math.max.apply(null,PROVINCES.map(function(p){return p.share;}));
+    el.innerHTML=PROVINCES.map(function(p){
+      return '<div class="bar-row"><span class="lbl">'+p.name+'</span><span class="bar-track"><span class="bar-fill" style="width:'+(p.share/max*100)+'%"></span></span><span class="val num">'+fd(p.share,1)+'٪</span></div>';
+    }).join('');
+  }
+
+  /* ============================================================
+     candidates
+     ============================================================ */
+  function weighted(scores){
+    var w=[.30,.20,.15,.15,.10,.10];
+    return Math.round(scores.reduce(function(a,v,i){return a+v*w[i];},0));
+  }
+  function renderCandidates(){
+    var el=document.getElementById('candidateGrid');
+    if(el){
+      el.innerHTML=['207','tiggo','shahin'].map(function(id){
+        var c=CARS[id], off = Math.round((c.price-c.fair)/c.fair*100);
+        return '<button class="cand-card '+(state.car===id?'active':'')+'" type="button" data-car="'+id+'">'
+          +'<div class="cand-top"><span><span class="cand-name">'+c.name+'</span><span class="cand-price">'+fy(c.year)+' · '+n0(c.mileage)+' کیلومتر</span></span><span class="cand-score num">'+n0(weighted(c.scores))+'٪</span></div>'
+          +'<div class="cand-price">'+fd(c.price,2)+' میلیارد تومان · '+c.body+'</div>'
+          +'<div class="cand-reason">'+(c.reasons[0])+'</div>'
+          +'<div class="cand-badges"><span class="badge '+(off<=0?'good':'bad')+'">'+pct(off)+' نسبت به ارزش</span><span class="badge neutral">'+c.city+'</span></div>'
+          +'</button>';
+      }).join('');
+    }
+    var chips=document.getElementById('candidateChips');
+    if(chips){
+      chips.innerHTML=['207','tiggo','shahin'].map(function(id){
+        var c=CARS[id];
+        return '<button class="cand-chip '+(state.car===id?'active':'')+'" type="button" data-car="'+id+'"><b>'+c.name+'</b><span class="mini-score num">'+n0(weighted(c.scores))+'٪</span></button>';
+      }).join('');
+    }
+    var alt=document.getElementById('altGrid');
+    if(alt){
+      alt.innerHTML=['tiggo','shahin'].map(function(id){
+        var c=CARS[id];
+        return '<button class="cand-card" type="button" data-car="'+id+'"><div class="cand-top"><span><span class="cand-name">'+c.name+'</span><span class="cand-price">'+fd(c.price,2)+' میلیارد</span></span><span class="cand-score num">'+n0(weighted(c.scores))+'٪</span></div><div class="cand-reason">'+c.reasons[0]+'</div><div class="cand-badges"><span class="badge good">جایگزین</span><span class="badge neutral">'+c.body+'</span></div></button>';
+      }).join('');
+    }
+  }
+  function renderRadar(){
+    var wrap=document.getElementById('radarWrap');
+    if(!wrap) return;
+    var cats=['بودجه','ارزش','هزینه','اطمینان','عرضه'], size=250, cx=size/2, cy=size/2, maxR=78, levels=5;
+    var colors=['var(--primary)','var(--amber)','var(--success)'];
+    var ids=['207','tiggo','shahin'];
+    var start=-Math.PI/2, step=2*Math.PI/cats.length;
+    function pt(r,a){ return {x:cx+r*Math.sin(a), y:cy-r*Math.cos(a)}; }
+    var s='';
+    for(var l=1;l<=levels;l++){
+      var r=maxR*l/levels;
+      var ps=cats.map(function(_,i){var p=pt(r,start+step*i);return p.x.toFixed(1)+','+p.y.toFixed(1);}).join(' ');
+      s+='<polygon points="'+ps+'" fill="none" stroke="var(--line-soft)" stroke-width=".8"/>';
+    }
+    cats.forEach(function(_,i){var p=pt(maxR,start+step*i);s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+p.x.toFixed(1)+'" y2="'+p.y.toFixed(1)+'" stroke="var(--line-soft)" stroke-width=".8"/>';});
+    ids.forEach(function(id,ci){
+      var c=CARS[id], vals=[c.scores[0],c.scores[1],c.scores[2],c.scores[3],c.scores[4]];
+      var ps=vals.map(function(v,i){var p=pt(maxR*(v/100),start+step*i);return p.x.toFixed(1)+','+p.y.toFixed(1);}).join(' ');
+      s+='<polygon points="'+ps+'" fill="'+colors[ci]+'" fill-opacity=".08" stroke="'+colors[ci]+'" stroke-width="1.6" stroke-linejoin="round"/>';
+    });
+    cats.forEach(function(c,i){var p=pt(maxR+17,start+step*i);s+='<text x="'+p.x.toFixed(1)+'" y="'+p.y.toFixed(1)+'" text-anchor="middle" fill="var(--muted)" font-size="8.5" font-weight="500">'+c+'</text>';});
+    wrap.innerHTML='<svg viewBox="0 0 '+size+' '+(size+4)+'" style="max-width:250px;width:100%;height:auto" role="img" aria-label="مقایسه معیارها">'+s+'</svg>';
+    document.getElementById('radarLegend').innerHTML=ids.map(function(id,i){return '<span><i style="background:'+colors[i]+'"></i>'+CARS[id].name+'</span>';}).join('');
+  }
+  function renderScoreStack(){
+    var c=car(), el=document.getElementById('scoreStack');
+    if(!el) return;
+    var labels=['بودجه','ارزش بازار','هزینه نگهداری','اطمینان','عرضه','اولویت'], colors=['var(--primary)','var(--amber)','var(--success)','var(--warning)','var(--muted)','var(--destructive)'], weights=[.30,.20,.15,.15,.10,.10];
+    document.getElementById('scoreCar').textContent='· '+c.name;
+    el.innerHTML=labels.map(function(l,i){
+      return '<div class="score-row"><div class="top"><span>'+l+'</span><b class="num">'+n0(c.scores[i])+' / ۱۰۰</b></div><div class="stack"><i style="width:'+c.scores[i]+'%;background:'+colors[i]+'"></i></div></div>';
+    }).join('');
+    document.getElementById('scoreLegend').innerHTML=labels.map(function(l,i){return '<span><i style="background:'+colors[i]+'"></i>'+l+'</span>';}).join('');
+  }
+
+  /* ============================================================
+     valuation / scatter / waterfall / depreciation
+     ============================================================ */
+  function renderValuation(){
+    var c=car(), off=(c.price-c.fair)/c.fair*100;
+    document.getElementById('valFair').textContent=fd(c.fair,2);
+    document.getElementById('valAsk').textContent=fd(c.price,2);
+    document.getElementById('valMid').textContent=fd(c.fair,2);
+    document.getElementById('valLow').textContent=fd(c.low,2);
+    document.getElementById('valHigh').textContent=fd(c.high,2);
+    var gap=document.getElementById('valGap');
+    gap.className='badge '+(off>2?'bad':off<-2?'good':'neutral');
+    gap.textContent=pct(off)+' '+(off>0?'بالاتر از ارزش':'زیر ارزش');
+    document.getElementById('valSub').textContent='ارزش منصفانه بر اساس '+n0(COMPARABLES[c.id].length)+' آگهی مشابه · دامنه '+fd(c.low,2)+' تا '+fd(c.high,2);
+    document.getElementById('valConfidence').textContent=(COMPARABLES[c.id].length>=5?'اطمینان متوسط':'اطمینان کم')+' · '+n0(COMPARABLES[c.id].length)+' نمونه';
+    var track=document.querySelector('.val-track'); if(track){
+      var askPos=Math.max(8,Math.min(92,((c.price-c.low)/(c.high-c.low))*84+8));
+      track.querySelector('.val-marker.ask').style.left=askPos+'%';
+    }
+    renderScatter();
+    renderValWaterfall();
+    renderComparables();
+    renderDepreciation();
+  }
+  function renderScatter(){
+    var c=car(), pts=COMPARABLES[c.id], wrap=document.getElementById('scatterWrap');
+    if(!wrap) return;
+    var W=Math.max(320,Math.floor(wrap.clientWidth)), H=240, pad={top:14,right:14,bottom:28,left:52};
+    var xs=pts.map(function(p){return p.mileage;}).concat([c.mileage]);
+    var ys=pts.map(function(p){return p.price;}).concat([c.price]);
+    var xmin=Math.min.apply(null,xs)*.9, xmax=Math.max.apply(null,xs)*1.08;
+    var ymin=Math.min.apply(null,ys)*.9, ymax=Math.max.apply(null,ys)*1.06;
+    var pw=W-pad.left-pad.right, ph=H-pad.top-pad.bottom;
+    var x=function(v){return pad.left+(v-xmin)/(xmax-xmin)*pw;};
+    var y=function(v){return pad.top+(1-(v-ymin)/(ymax-ymin))*ph;};
+    var s='';
+    for(var g=0;g<4;g++){
+      var gy=pad.top+ph*(g/3);
+      s+='<line x1="'+pad.left+'" y1="'+gy.toFixed(1)+'" x2="'+(W-pad.right)+'" y2="'+gy.toFixed(1)+'" stroke="var(--line-soft)" stroke-width="1" stroke-dasharray="2 5"/>';
+      s+='<text x="'+(pad.left-7)+'" y="'+(gy+3).toFixed(1)+'" fill="var(--muted-2)" font-size="8" text-anchor="end">'+fd(ymax-(ymax-ymin)*g/3,1)+'</text>';
+    }
+    // regression
+    var n=pts.length, sx=0,sy=0,sxx=0,sxy=0;
+    pts.forEach(function(p){sx+=p.mileage;sy+=p.price;sxx+=p.mileage*p.mileage;sxy+=p.mileage*p.price;});
+    var slope=(n*sxy-sx*sy)/(n*sxx-sx*sx||1), intercept=(sy-slope*sx)/n;
+    var x1=xmin,x2=xmax;
+    s+='<line x1="'+x(x1)+'" y1="'+y(intercept+slope*x1)+'" x2="'+x(x2)+'" y2="'+y(intercept+slope*x2)+'" stroke="var(--muted-2)" stroke-width="1.2" stroke-dasharray="5 5" opacity=".5"/>';
+    pts.forEach(function(p,i){
+      s+='<circle cx="'+x(p.mileage).toFixed(1)+'" cy="'+y(p.price).toFixed(1)+'" r="4.2" fill="color-mix(in srgb,var(--primary) 30%,transparent)" stroke="var(--primary)" stroke-width="1.2" data-i="'+i+'"/>';
+    });
+    var cx=x(c.mileage), cy=y(c.price);
+    s+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="7" fill="var(--amber)" stroke="var(--bg)" stroke-width="2"/>';
+    s+='<path d="M '+cx+' '+(cy-12)+' l 3 6 h -6 z" fill="var(--amber)"/>';
+    [0,.5,1].forEach(function(f){
+      var v=xmin+(xmax-xmin)*f;
+      s+='<text x="'+x(v).toFixed(1)+'" y="'+(H-8)+'" fill="var(--muted-2)" font-size="8" text-anchor="'+(f===0?'start':f===1?'end':'middle')+'">'+n0(v/1000)+' هزار</text>';
+    });
+    document.getElementById('scatterChart').setAttribute('viewBox','0 0 '+W+' '+H);
+    document.getElementById('scatterChart').innerHTML=s;
+    var tip=document.getElementById('scatterTip');
+    wrap.querySelectorAll('circle[data-i]').forEach(function(el){
+      el.onpointermove=function(e){
+        var p=pts[Number(el.getAttribute('data-i'))], r=wrap.getBoundingClientRect();
+        tip.innerHTML='<b>'+p.name+'</b><span>'+n0(p.mileage)+' کیلومتر · '+fd(p.price,2)+' میلیارد</span>';
+        tip.style.left=(e.clientX-r.left+8)+'px'; tip.style.top=(e.clientY-r.top-8)+'px'; tip.style.opacity='1';
+      };
+      el.onpointerleave=function(){ tip.style.opacity='0'; };
+    });
+  }
+  function renderValWaterfall(){
+    var c=car(), el=document.getElementById('valWaterfall');
+    if(!el) return;
+    var base=+(c.fair-0.26).toFixed(2);
+    var items=[
+      {l:'سال مدل',v:0.15},
+      {l:'کارکرد',v:0.12},
+      {l:'وضعیت بدنه',v:-0.05},
+      {l:'رنگ‌شدگی',v:0},
+      {l:'سرویس کامل',v:0.04}
+    ];
+    var max=.18;
+    el.innerHTML=items.map(function(it){
+      var w=Math.abs(it.v)/max*50;
+      var bar=it.v===0?'':'<span class="factor-bar '+(it.v>0?'pos':'neg')+'" style="width:'+Math.max(w,1)+'%"></span>';
+      return '<div class="factor-row"><span class="lbl">'+it.l+'</span><span class="factor-track">'+bar+'</span><span class="val num">'+(it.v>0?'+':it.v<0?'−':'')+fd(Math.abs(it.v),2)+'</span></div>';
+    }).join('');
+    document.getElementById('valBase').textContent=fd(base,2);
+    document.getElementById('valWaterfallTotal').textContent=fd(c.fair,2)+' میلیارد';
+  }
+  function renderComparables(){
+    var c=car(), tbody=document.querySelector('#compTable tbody');
+    if(!tbody) return;
+    tbody.innerHTML=COMPARABLES[c.id].map(function(p){
+      var diff=(p.price-c.fair)/c.fair*100;
+      return '<tr><td class="name">'+p.name+'</td><td class="num">'+fy(p.year)+'</td><td class="num">'+n0(p.mileage)+'</td><td class="num">'+fd(p.price,2)+'</td><td class="num '+(diff<=0?'good':'bad')+'">'+pct(diff)+'</td></tr>';
+    }).join('');
+  }
+  function renderDepreciation(){
+    var c=car(), wrap=document.getElementById('depWrap');
+    if(!wrap) return;
+    var W=Math.max(320,Math.floor(wrap.clientWidth)), H=180, pad={top:12,right:10,bottom:24,left:44};
+    var cur=[c.price,c.price*.88,c.price*.79,c.price*.71,c.price*.64,c.price*.58];
+    var mkt=[c.price*.86,c.price*.80,c.price*.74,c.price*.69,c.price*.64,c.price*.60];
+    var min=0, max=Math.max.apply(null,cur.concat(mkt))*1.08;
+    var pw=W-pad.left-pad.right, ph=H-pad.top-pad.bottom;
+    var x=function(i){return pad.left+i/5*pw;}, y=function(v){return pad.top+(1-v/max)*ph;};
+    function line(vals,color,dash){
+      var d=vals.map(function(v,i){return (i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);}).join(' ');
+      return '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'+(dash?' stroke-dasharray="4 4"':'')+'/>';
+    }
+    var s='';
+    for(var g=0;g<3;g++){var gy=pad.top+ph*g/2;s+='<line x1="'+pad.left+'" y1="'+gy+'" x2="'+(W-pad.right)+'" y2="'+gy+'" stroke="var(--line-soft)" stroke-dasharray="2 5"/>';s+='<text x="'+(pad.left-6)+'" y="'+(gy+3)+'" fill="var(--muted-2)" font-size="8" text-anchor="end">'+fd(max*(1-g/2),1)+'</text>';}
+    s+=line(mkt,'var(--amber)',true)+line(cur,'var(--primary)',false);
+    [0,1,2,3,4,5].forEach(function(i){s+='<text x="'+x(i).toFixed(1)+'" y="'+(H-7)+'" fill="var(--muted-2)" font-size="8" text-anchor="middle">سال '+n0(i+1)+'</text>';});
+    s+='<circle cx="'+x(0)+'" cy="'+y(cur[0])+'" r="3.5" fill="var(--primary)" stroke="var(--bg)" stroke-width="1.5"/>';
+    document.getElementById('depChart').setAttribute('viewBox','0 0 '+W+' '+H);
+    document.getElementById('depChart').innerHTML=s;
+  }
+
+  /* ============================================================
+     tco
+     ============================================================ */
+  function renderTco(){
+    var c=car(), el=document.getElementById('tcoBars');
+    if(!el) return;
+    var labels=['سال ۱','سال ۲','سال ۳','سال ۴','سال ۵'];
+    var names=['استهلاک','سوخت','بیمه','نگهداری','عوارض'];
+    var colors=['var(--primary)','var(--amber)','var(--success)','var(--muted)','var(--amber-2)'];
+    var data=c.tco, totals=data.map(function(row){return row.reduce(function(a,b){return a+b;},0);}), max=Math.max.apply(null,totals);
+    document.getElementById('tcoLabels').innerHTML=labels.map(function(l){return '<span>'+l+'</span>';}).join('');
+    el.innerHTML=data.map(function(row,i){
+      var total=totals[i];
+      return '<div class="tco-col"><span class="total num">'+n0(total)+'</span><div class="tco-stack" style="height:'+(total/max*82)+'%">'+row.map(function(v,j){return '<i style="height:'+(v/total*100)+'%;background:'+colors[j]+'"></i>';}).join('')+'</div></div>';
+    }).join('');
+    document.getElementById('tcoLegend').innerHTML=names.map(function(n,i){return '<span><i style="background:'+colors[i]+'"></i>'+n+'</span>';}).join('');
+    var sum=function(idx){return data.reduce(function(a,row){return a+row[idx];},0);};
+    var total=sum(0)+sum(1)+sum(2)+sum(3)+sum(4);
+    var shares=[sum(0),sum(1),sum(2),sum(3),sum(4)];
+    renderDonut(shares,colors,names,total);
+    document.getElementById('tcoMonthly').textContent=fd(total/60,1);
+    document.getElementById('tcoPerKm').textContent=n0(total*1e6/100000);
+    document.getElementById('tcoResidual').textContent=n0(c.residual)+'٪';
+    renderTornado(total);
+  }
+  function renderDonut(vals,colors,names,total){
+    var el=document.getElementById('tcoDonut');
+    if(!el) return;
+    var size=132,stroke=18,r=(size-stroke)/2,c=2*Math.PI*r,off=0;
+    var s='<svg viewBox="0 0 '+size+' '+size+'">';
+    vals.forEach(function(v,i){
+      var len=v/total*c;
+      s+='<circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="'+colors[i]+'" stroke-width="'+stroke+'" stroke-dasharray="'+len.toFixed(1)+' '+(c-len).toFixed(1)+'" stroke-dashoffset="'+(-off).toFixed(1)+'" stroke-linecap="butt"/>';
+      off+=len;
+    });
+    s+='</svg>';
+    el.innerHTML=s+'<div class="donut-center"><div><b class="num">'+n0(total)+'</b><span>میلیون تومان</span></div></div>';
+    document.getElementById('tcoDonutLegend').innerHTML=names.map(function(n,i){
+      return '<span><i style="background:'+colors[i]+'"></i>'+n+' '+n0(Math.round(vals[i]/total*100))+'٪</span>';
+    }).join('');
+  }
+  function renderTornado(total){
+    var el=document.getElementById('tornado');
+    if(!el) return;
+    var items=[
+      {l:'کارکرد سالانه',neg:-8,pos:12},
+      {l:'قیمت سوخت',neg:-6,pos:9},
+      {l:'ارزش فروش',neg:-10,pos:7},
+      {l:'بیمه',neg:-3,pos:4}
+    ];
+    var max=12;
+    el.innerHTML=items.map(function(it){
+      var l=Math.abs(it.neg)/max*100, r=it.pos/max*100;
+      return '<div class="tor-row"><span class="lbl">'+it.l+'</span><span class="tor-side left"><span class="bar" style="width:'+l+'%"></span></span><span class="tor-side right"><span class="bar" style="width:'+r+'%"></span></span><span class="val num">'+pct(it.neg)+' / '+pct(it.pos)+'</span></div>';
+    }).join('');
+  }
+
+  /* ============================================================
+     import
+     ============================================================ */
+  function importQuote(){
+    var usd=Number(document.getElementById('impUsd').value)||0;
+    var rate=Number(document.getElementById('impRate').value)||0;
+    var cc=Number(document.getElementById('impCc').value)||2000;
+    var fuel=document.getElementById('impFuel').value;
+    var type=document.getElementById('impType').value;
+    var cif=usd*rate/B;
+    var dutyRate=.40;
+    if(cc>2500) dutyRate+=.10;
+    if(cc>3000) dutyRate+=.15;
+    if(fuel==='دیزل') dutyRate+=.05;
+    if(fuel==='برقی') dutyRate=.04;
+    if(fuel==='هیبرید') dutyRate-=.05;
+    if(type==='used') dutyRate*=.85;
+    dutyRate=Math.max(.04,dutyRate);
+    var mult=type==='free'?.7:type==='north'?1.15:1;
+    var duty=cif*dutyRate;
+    var vat=(cif+duty)*.10;
+    var clearance=.08;
+    var transport=.05;
+    var profit=cif*.20;
+    var total=(cif+duty+vat+clearance+transport+profit)*mult;
+    return {usd:usd,rate:rate,cc:cc,fuel:fuel,type:type,cif:cif,dutyRate:dutyRate,duty:duty,vat:vat,clearance:clearance,transport:transport,profit:profit,total:total,mult:mult};
+  }
+  function renderImport(){
+    var q=importQuote(), c=car();
+    document.getElementById('impTotal').textContent=fd(q.total,2);
+    document.getElementById('effRate').textContent=n0(Math.round((q.duty+q.vat)/q.cif*100))+'٪';
+    var items=[
+      {l:'CIF (ارز)',v:q.cif,type:'base'},
+      {l:'تعرفه گمرکی',v:q.duty,type:'pos'},
+      {l:'مالیات ارزش افزوده',v:q.vat,type:'pos'},
+      {l:'ترخیص و خدمات',v:q.clearance,type:'pos'},
+      {l:'حمل و بیمه',v:q.transport,type:'pos'},
+      {l:'سود بازرگانی',v:q.profit,type:'pos'}
+    ];
+    var max=q.total; var run=0;
+    document.getElementById('impWaterfall').innerHTML=items.map(function(it){
+      var start=run,end=run+it.v;run=end;
+      var left=Math.min(start,end)/max*100,w=Math.abs(it.v)/max*100;
+      return '<div class="wf-row"><span class="lbl">'+it.l+'</span><span class="wf-track"><span class="wf-bar '+it.type+'" style="left:'+left+'%;width:'+Math.max(w,1.5)+'%"></span></span><span class="val num">'+fd(it.v,2)+'</span></div>';
+    }).join('')+'<div class="wf-row total"><span class="lbl">تمام‌شده</span><span class="wf-track"><span class="wf-bar total" style="left:0;width:100%"></span></span><span class="val num">'+fd(q.total,2)+'</span></div>';
+    var domestic=c.price;
+    var maxC=Math.max(q.total,domestic);
+    var diff=(q.total-domestic)/domestic*100;
+    document.getElementById('importCompare').innerHTML=
+      '<div class="compare-bar"><div class="top"><span>واردات تا پلاک</span><b class="num">'+fd(q.total,2)+' میلیارد</b></div><div class="track"><div class="fill" style="width:'+(q.total/maxC*100)+'%;background:var(--amber)"></div></div></div>'+
+      '<div class="compare-bar"><div class="top"><span>خرید داخلی</span><b class="num">'+fd(domestic,2)+' میلیارد</b></div><div class="track"><div class="fill" style="width:'+(domestic/maxC*100)+'%;background:var(--primary)"></div></div></div>'+
+      '<div style="display:flex;align-items:center;justify-content:space-between;font-size:9px;margin-top:2px"><span class="badge '+(diff>0?'bad':'good')+'">'+pct(diff)+' واردات نسبت به داخلی</span><span class="muted" style="font-size:8.5px">بدون احتساب ریسک</span></div>';
+    document.getElementById('importVerdict').textContent=diff>3?'واردات گران‌تر از خرید داخلی است؛ اختلاف '+pct(diff)+' را با ریسک قطعات و زمان تحویل بسنج.':diff<-3?'واردات اندکی ارزان‌تر است؛ ریسک قطعات و زمان تحویل را جدا حساب کن.':'واردات تقریباً هم‌قیمت داخلی است؛ ریسک قطعات و زمان تحویل را جدا حساب کن.';
+    renderSensitivity(q);
+  }
+  function renderSensitivity(q){
+    var wrap=document.getElementById('sensWrap');
+    if(!wrap) return;
+    var W=Math.max(320,Math.floor(wrap.clientWidth)),H=190,pad={top:14,right:14,bottom:26,left:44};
+    var rates=[56000,60000,64000,68000,72000,76000,80000];
+    var totals=rates.map(function(r){
+      var cif=q.usd*r/B, duty=cif*q.dutyRate, vat=(cif+duty)*.10;
+      return (cif+duty+vat+q.clearance+q.transport+cif*.20)*q.mult;
+    });
+    var min=Math.min.apply(null,totals),max=Math.max.apply(null,totals),pv=(max-min)*.18||.1;min-=pv;max+=pv;
+    var pw=W-pad.left-pad.right,ph=H-pad.top-pad.bottom;
+    var x=function(i){return pad.left+i/(rates.length-1)*pw;},y=function(v){return pad.top+(1-(v-min)/(max-min))*ph;};
+    var s='';
+    for(var g=0;g<3;g++){var gy=pad.top+ph*g/2;s+='<line x1="'+pad.left+'" y1="'+gy+'" x2="'+(W-pad.right)+'" y2="'+gy+'" stroke="var(--line-soft)" stroke-dasharray="2 5"/>';s+='<text x="'+(pad.left-6)+'" y="'+(gy+3)+'" fill="var(--muted-2)" font-size="8" text-anchor="end">'+fd(max*(1-g/2),1)+'</text>';}
+    s+='<path d="'+totals.map(function(v,i){return (i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);}).join(' ')+'" fill="none" stroke="var(--amber)" stroke-width="2" stroke-linejoin="round"/>';
+    var idx=rates.indexOf(68000);
+    if(idx<0) idx=3;
+    s+='<circle cx="'+x(idx)+'" cy="'+y(totals[idx])+'" r="4.5" fill="var(--amber)" stroke="var(--bg)" stroke-width="2"/>';
+    rates.forEach(function(r,i){ if(i%2===0) s+='<text x="'+x(i)+'" y="'+(H-7)+'" fill="var(--muted-2)" font-size="8" text-anchor="middle">'+n0(r/1000)+'</text>';});
+    document.getElementById('sensChart').setAttribute('viewBox','0 0 '+W+' '+H);
+    document.getElementById('sensChart').innerHTML=s;
+    document.getElementById('rateNow').textContent='نرخ فعلی: '+n0(Number(document.getElementById('impRate').value));
+    document.getElementById('ctxRate').textContent=n0(Number(document.getElementById('impRate').value));
+  }
+
+  /* ============================================================
+     decision
+     ============================================================ */
+  function renderDecision(){
+    var c=car(), off=(c.price-c.fair)/c.fair*100;
+    var badge=document.getElementById('recBadge');
+    badge.className='rec-badge '+(c.rec==='buy'?'buy':c.rec==='wait'?'wait':'avoid');
+    badge.textContent=c.recBadge;
+    document.getElementById('recTitle').textContent=c.recTitle;
+    document.getElementById('recText').textContent=c.recText;
+    document.getElementById('recScore').textContent=n0(weighted(c.scores));
+    document.getElementById('recGap').textContent=pct(off);
+    document.getElementById('recTco').textContent=fd(c.monthly,1);
+    document.getElementById('recReasons').innerHTML=c.reasons.map(function(r){return '<li>'+r+'</li>';}).join('');
+    document.getElementById('recRisks').innerHTML=c.risks.map(function(r){return '<li>'+r+'</li>';}).join('');
+    // matrix
+    var criteria=[['بودجه',0],['ارزش بازار',1],['هزینه نگهداری',2],['اطمینان داده',3],['عرضه',4]];
+    var ids=['207','tiggo','shahin'];
+    document.querySelector('#decisionMatrix tbody').innerHTML=criteria.map(function(cr){
+      return '<tr><td>'+cr[0]+'</td>'+ids.map(function(id){
+        var v=CARS[id].scores[cr[1]];
+        var k=v>=80?'good':v>=60?'mid':'low';
+        return '<td><span class="cell '+k+' '+(state.car===id?'best':'')+' num">'+n0(v)+'</span></td>';
+      }).join('')+'</tr>';
+    }).join('')+'<tr><td style="font-weight:700;color:var(--ink)">امتیاز کل</td>'+ids.map(function(id){
+      var v=weighted(CARS[id].scores);
+      return '<td><span class="cell '+(v>=78?'good':v>=70?'mid':'low')+' '+(state.car===id?'best':'')+' num">'+n0(v)+'</span></td>';
+    }).join('')+'</tr>';
+  }
+
+  /* ============================================================
+     rail
+     ============================================================ */
+  function renderRail(){
+    var c=car(), off=(c.price-c.fair)/c.fair*100;
+    document.getElementById('railThumb').src=c.image;
+    document.getElementById('railName').textContent=c.name;
+    document.getElementById('railMeta').textContent=fy(c.year)+' · '+n0(c.mileage)+' کیلومتر';
+    document.getElementById('railPrice').textContent=fd(c.price,2)+' میلیارد';
+    document.getElementById('railFair').textContent=fd(c.fair,2)+' میلیارد';
+    document.getElementById('railGap').textContent=pct(off);
+    document.getElementById('railTco').textContent=fd(c.monthly,1)+' میلیون';
+    document.getElementById('railImport').textContent=fd(c.importTotal,2)+' میلیارد';
+    document.getElementById('railScore').textContent=n0(weighted(c.scores));
+    document.getElementById('railScoreNote').textContent=c.scoreNote;
+    document.getElementById('railRecTitle').textContent=c.recBadge;
+    document.getElementById('railRecText').textContent=c.railRec;
+    document.getElementById('railSpark').innerHTML=spark(market().series.slice(-12),150,34,off<=0?'var(--success)':'var(--amber)');
+    var gap=document.getElementById('railGap'); gap.className='num '+(off<=0?'up':'down');
+    // rings
+    var r=19,circ=2*Math.PI*r,score=weighted(c.scores);
+    document.getElementById('railRing').setAttribute('stroke-dashoffset',(circ*(1-score/100)).toFixed(1));
+    var sr=27,scirc=2*Math.PI*sr;
+    document.getElementById('selRing').setAttribute('stroke-dashoffset',(scirc*(1-score/100)).toFixed(1));
+    document.getElementById('selScore').textContent=n0(score);
+    document.getElementById('railScore').textContent=n0(score);
+  }
+
+  /* ============================================================
+     selected car / overview
+     ============================================================ */
+  function renderSelected(){
+    var c=car(), off=(c.price-c.fair)/c.fair*100;
+    document.getElementById('selImage').src=c.image;
+    document.getElementById('selName').textContent=c.full;
+    document.getElementById('selMeta').innerHTML='<span>مدل '+fy(c.year)+'</span><i></i><span>'+n0(c.mileage)+' کیلومتر</span><i></i><span>'+c.city+'</span><i></i><span>'+c.gear+'</span>';
+    document.getElementById('selPrice').textContent=fd(c.price,2);
+    document.getElementById('selUnit').textContent='میلیارد تومان';
+    document.getElementById('selTags').innerHTML='<span class="chip primary">'+c.body+'</span><span class="chip">'+c.fuel+'</span><span class="chip">'+c.gear+'</span><span class="chip">'+(c.id==='207'?'سرویس کامل':c.id==='tiggo'?'تک‌برگ':'مدل جدید')+'</span>';
+    var gap=document.getElementById('selGap');
+    gap.className='badge '+(off>2?'bad':off<-2?'good':'neutral');
+    gap.textContent=pct(off)+(off>0?' بالاتر از ارزش':' زیر ارزش');
+    document.getElementById('ctxCar').textContent=c.name;
+    document.getElementById('ctxThumb').src=c.image;
+    document.getElementById('marketCat').textContent='· '+market().label;
+    document.getElementById('trendCat').textContent='· '+market().label.split('/').pop().trim();
+    document.getElementById('needSummary').textContent='· بودجه '+budgetText(state.need.budget)+' · '+state.need.usage+' · '+state.need.body.join(' یا ')+' · '+state.need.gear;
+    document.getElementById('needChips').innerHTML='<span class="chip primary">بودجه '+budgetText(state.need.budget)+'</span><span class="chip">'+state.need.usage+'</span><span class="chip">'+state.need.gear+'</span><span class="chip">'+state.need.priority+'</span><span class="chip">تهران</span>';
+    document.getElementById('scoreCar').textContent='· '+c.name;
+    renderScoreStack();
+  }
+  function renderMarketKpis(){
+    var m=market();
+    document.getElementById('kAvg').textContent=fd(m.avg,2);
+    document.getElementById('kMedian').textContent=fd(m.median,2);
+    document.getElementById('kChange').textContent=pct(m.change);
+    document.getElementById('kChange').className='num '+(m.change>=0?'up':'down');
+    document.getElementById('kCount').textContent=n0(m.count);
+    document.getElementById('kNew').textContent=n0(m.fresh)+' تازه در ۷ روز';
+    var rl={3:'۳ ماه',6:'۶ ماه',12:'۱۲ ماه',24:'۲۴ ماه'}[state.range]||'۱۲ ماه';
+    document.getElementById('kAvgFoot').textContent=rl+' · '+n0(m.count)+' آگهی';
+    document.getElementById('kAvgSpark').innerHTML=spark(m.series.slice(-12),150,22,m.change>=0?'var(--success)':'var(--destructive)');
+    var first=m.series.slice(-state.range)[0], last=m.series[m.series.length-1];
+    var ch=(last-first)/first*100;
+    var badge=document.getElementById('trendBadge');
+    badge.className='badge '+(ch>=0?'good':'bad');
+    badge.textContent=pct(ch);
+    document.getElementById('trendCat').textContent='· '+m.label.split('/').pop().trim();
+  }
+
+  /* ============================================================
+     global render
+     ============================================================ */
+  function renderAll(){
+    renderSelected();
+    renderMarketKpis();
+    renderTrend();
+    renderHeatmap();
+    renderHistogram();
+    renderProvinces();
+    renderCandidates();
+    renderRadar();
+    renderScoreStack();
+    renderValuation();
+    renderTco();
+    renderImport();
+    renderDecision();
+    renderRail();
+    document.querySelectorAll('.cand-card,.cand-chip').forEach(function(b){
+      b.addEventListener('click',function(){ selectCar(this.getAttribute('data-car')); });
+    });
+    renderNeedBudgetLabel();
+  }
+  function selectCar(id){
+    if(!CARS[id]) return;
+    state.car=id;
+    document.getElementById('impUsd').value=CARS[id].importUsd;
+    renderAll();
+  }
+  function setMode(mode){
+    state.mode=mode;
+    document.body.setAttribute('data-mode',mode);
+    document.querySelectorAll('.mode').forEach(function(b){
+      var on=b.getAttribute('data-mode')===mode;
+      b.classList.toggle('active',on);
+      b.setAttribute('aria-selected',on?'true':'false');
+    });
+    // mode-specific focus
+    var target = mode==='import'?'import':mode==='sell'?'valuation':'market';
+    setTimeout(function(){ var el=document.getElementById(target); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); },40);
+    setTimeout(updateNav,520);
+  }
+  function budgetText(v){
+    var b=Number(v)/1000;
+    return fd(b, b%1?1:0)+' میلیارد';
+  }
+  function renderNeedBudgetLabel(){
+    var v=Number(document.getElementById('needBudget').value);
+    document.getElementById('budgetLabel').textContent=budgetText(v)+' تومان';
+  }
+
+  /* ============================================================
+     interactions
+     ============================================================ */
+  document.querySelectorAll('[data-scroll]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var id=this.getAttribute('data-scroll'), el=document.getElementById(id);
+      if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+      setTimeout(updateNav,520);
+    });
+  });
+  document.querySelectorAll('.section-nav button').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('.section-nav button').forEach(function(x){x.classList.remove('active');});
+      this.classList.add('active');
+    });
+  });
+  document.querySelectorAll('.seg [data-range]').forEach(function(b){
+    b.addEventListener('click',function(){
+      state.range=Number(this.getAttribute('data-range'));
+      document.querySelectorAll('.seg [data-range]').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false');});
+      renderMarketKpis();
+      renderTrend();
+    });
+  });
+  var budgetRange=document.getElementById('budgetRange');
+  var needBudget=document.getElementById('needBudget');
+  function syncBudget(v){
+    v=Number(v);
+    document.getElementById('budgetLabel').textContent=budgetText(v)+' تومان';
+    budgetRange.value=v; needBudget.value=v;
+    state.need.budget=v;
+  }
+  budgetRange.addEventListener('input',function(){ syncBudget(this.value); });
+  needBudget.addEventListener('input',function(){ syncBudget(this.value); });
+  document.getElementById('editNeed').addEventListener('click',function(){
+    document.getElementById('needPanel').classList.add('open');
+    document.getElementById('overview').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  document.getElementById('needHead').addEventListener('click',function(){
+    document.getElementById('needPanel').classList.toggle('open');
+  });
+  document.getElementById('needCancel').addEventListener('click',function(){document.getElementById('needPanel').classList.remove('open');});
+  function activeChips(group){
+    return Array.prototype.map.call(document.querySelectorAll('.chips[data-group="'+group+'"] button.on'),function(b){return b.textContent;});
+  }
+  document.getElementById('needApply').addEventListener('click',function(){
+    state.need.usage=activeChips('usage')[0]||state.need.usage;
+    state.need.priority=activeChips('priority')[0]||state.need.priority;
+    var body=activeChips('body'); if(body.length) state.need.body=body;
+    var fuel=activeChips('fuel')[0]; if(fuel) state.need.fuel=fuel;
+    var gear=activeChips('gear')[0]; if(gear) state.need.gear=gear;
+    state.need.budget=Number(document.getElementById('needBudget').value);
+    document.getElementById('needPanel').classList.remove('open');
+    renderSelected();
+  });
+  document.querySelectorAll('.chips[data-group]').forEach(function(g){
+    g.querySelectorAll('button').forEach(function(b){
+      b.addEventListener('click',function(){ b.classList.toggle('on'); });
+    });
+  });
+  ['impUsd','impRate','impCc','impFuel','impType'].forEach(function(id){
+    document.getElementById(id).addEventListener('input',function(){ renderImport(); });
+    document.getElementById(id).addEventListener('change',function(){ renderImport(); });
+  });
+  // theme
+  var root=document.documentElement;
+  try{var saved=localStorage.getItem('dc-theme');if(saved)root.setAttribute('data-theme',saved);}catch(e){}
+  function themeIcon(){
+    var dark=root.getAttribute('data-theme')==='dark';
+    document.getElementById('themeIcon').setAttribute('d',dark?'M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M16 12a4 4 0 11-8 0 4 4 0 018 0z':'M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z');
+  }
+  document.getElementById('themeBtn').addEventListener('click',function(){
+    var dark=root.getAttribute('data-theme')==='dark';
+    root.setAttribute('data-theme',dark?'light':'dark');
+    try{localStorage.setItem('dc-theme',dark?'light':'dark');}catch(e){}
+    themeIcon(); renderAll();
+  });
+  themeIcon();
+
+  /* ============================================================
+     scroll spy + resize + boot
+     ============================================================ */
+  var sections=['overview','market','match','valuation','tco','import','decision'];
+  function updateNav(){
+    var y=window.scrollY+170, active=sections[0];
+    sections.forEach(function(id){
+      var el=document.getElementById(id);
+      if(el && el.getBoundingClientRect().top+window.scrollY<=y) active=id;
+    });
+    document.querySelectorAll('.section-nav button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-scroll')===active);});
+  }
+  window.addEventListener('scroll',updateNav,{passive:true});
+  updateNav();
+  document.querySelectorAll('.mode').forEach(function(b){
+    b.addEventListener('click',function(){ setMode(this.getAttribute('data-mode')); });
+  });
+  var rt;
+  window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){renderTrend();renderScatter();renderDepreciation();renderSensitivity(importQuote());},120);});
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

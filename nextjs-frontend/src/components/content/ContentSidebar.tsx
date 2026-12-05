@@ -1,9 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import type { Content, ContentType } from '@/types/content';
-import { useContents, useContentTypes, useContentCategories } from '@/hooks/useContents';
+import type { Content } from '@/types/content';
+import { useContents, useContentCategories } from '@/hooks/useContents';
 import { useMemo } from 'react';
+import { buildArticlesHref, getContentHref } from '@/lib/contentHub';
 
 export function ContentSidebar({
   typeFilter,
@@ -17,12 +18,15 @@ export function ContentSidebar({
   categoryGroup?: 'news' | 'knowledge';
 }) {
   const { data: contents } = useContents(typeFilter);
-  const { data: types } = useContentTypes();
   const { data: categories } = useContentCategories();
 
-  const items = contents ?? [];
+  const items = useMemo(() => contents ?? [], [contents]);
   const popular = useMemo(() => [...items].sort((a, b) => b.views - a.views).slice(0, 4), [items]);
-  const allTags = useMemo(() => [...new Set(items.flatMap((a) => a.tags.map(t => t.label)))].slice(0, 15), [items]);
+  const allTags = useMemo(() => {
+    const map = new Map<string, Content['tags'][number]>();
+    items.forEach((content) => content.tags.forEach((tag) => map.set(tag.slug, tag)));
+    return [...map.values()].slice(0, 15);
+  }, [items]);
 
   const filteredCategories = useMemo(() => {
     const all = categories ?? [];
@@ -75,7 +79,7 @@ export function ContentSidebar({
         </h3>
         <div className="space-y-3">
           {popular.map((content, i) => (
-            <Link key={content.id} href={`/content/${content.slug}`} className="flex items-start gap-3 group">
+            <Link key={content.id} href={getContentHref(content)} className="flex items-start gap-3 group">
               <span className="text-xs font-black text-muted-foreground w-5 shrink-0">{i + 1}</span>
               <div className="min-w-0">
                 <p className="text-xs font-medium text-foreground leading-snug line-clamp-2 group-hover:text-primary transition-colors">{content.title}</p>
@@ -94,9 +98,13 @@ export function ContentSidebar({
           </h3>
           <div className="flex flex-wrap gap-2">
             {allTags.map((tag) => (
-              <span key={tag} className="text-[10px] px-2.5 py-1.5 rounded-full bg-surface-2 border border-border-subtle text-muted-foreground">
-                {tag}
-              </span>
+              <Link
+                key={tag.slug}
+                href={buildArticlesHref({ tag: tag.slug })}
+                className="text-[10px] px-2.5 py-1.5 rounded-full bg-surface-2 border border-border-subtle text-muted-foreground transition-colors hover:text-primary"
+              >
+                {tag.label}
+              </Link>
             ))}
           </div>
         </div>

@@ -82,20 +82,18 @@ const NAV_ITEMS: Record<string, NavItem> = {
     renderIcon: (cn) => <Svg className={cn}><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></Svg>,
   },
   news: {
-    href: '/news', label: 'اخبار و مقالات',
+    href: '/articles', label: 'اخبار و دانش',
     renderIcon: (cn) => <Svg className={cn}><path d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" /></Svg>,
   },
   encyclopedia: {
-    href: '/encyclopedia', label: 'دانشنامه',
+    href: '/articles?section=knowledge', label: 'دانشنامه',
     renderIcon: (cn) => <Svg className={cn}><path d="M4 19.5A2.5 2.5 0 016.5 17H20" /></Svg>,
   },
 };
 
 // SVG Icons for Quick Links (Replacing Emojis)
 const QUICK_LINKS = [
-  { href: '/market-pulse', label: 'بازار یاب', icon: <path d="M3 3v18h18M7 14l4-4 4 4 6-6" /> },
-  { href: '/price-estimator', label: 'قیمت ماشین', icon: <><line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" /></> },
-  { href: '/car-matchmaker', label: 'مشاور خرید', icon: <path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 7a4 4 0 100 8 4 4 0 000-8z" /> },
+  { href: '/market-pulse', label: 'اتاق تصمیم', icon: <path d="M3 3v18h18M7 14l4-4 4 4 6-6" /> },
   { href: '/car-vs-car', label: 'مقایسه ماشین‌ها', icon: <path d="M16 3l4 4-4 4 M20 7H4 M8 21l-4-4 4-4 M4 17h16" /> },
   { href: '/compare', label: 'مقایسه آگهی‌ها', icon: <path d="M9 3H5a2 2 0 00-2 2v14a2 2 0 002 2h4M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4" /> },
   { href: '/imported', label: 'خودروهای وارداتی', icon: <><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" /></> },

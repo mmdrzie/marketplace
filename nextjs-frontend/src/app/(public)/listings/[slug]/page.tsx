@@ -87,7 +87,6 @@ export default function ListingDetailPage() {
   return (
     <FadeIn>
       <div className="relative min-h-screen text-foreground overflow-x-hidden">
-                <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[150px] z-0 pointer-events-none" />
         <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-primary/5 rounded-full blur-[130px] z-0 pointer-events-none" />
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 pt-16 md:pt-16 pb-12 md:pb-16">

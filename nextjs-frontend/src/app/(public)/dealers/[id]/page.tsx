@@ -61,7 +61,6 @@ export default function DealerStorefrontPage() {
   return (
     <FadeIn>
       <div className="relative min-h-screen text-foreground overflow-hidden">
-        <div className="absolute top-0 left-1/4 w-[700px] h-[700px] rounded-full blur-[150px] -z-0" style={{ backgroundColor: 'color-mix(in srgb, var(--color-accent-blue) 8%, transparent)' }} />
         <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] rounded-full blur-[130px] -z-0" style={{ backgroundColor: 'color-mix(in srgb, var(--color-accent-indigo) 8%, transparent)' }} />
         <div className="relative z-10">
           <Breadcrumbs />
@@ -69,7 +68,6 @@ export default function DealerStorefrontPage() {
           {/* Cover banner */}
           <div className="relative h-48 md:h-64 border-b border-border overflow-hidden" style={{ background: 'linear-gradient(to bottom right, color-mix(in srgb, var(--color-accent-blue) 40%, transparent), color-mix(in srgb, var(--color-accent-indigo) 30%, transparent), var(--color-background))' }}>
             <div className="absolute inset-0 pointer-events-none" style={{ background: `radial-gradient(ellipse at top right, color-mix(in srgb, var(--color-accent-blue) 12%, transparent), transparent 60%)` }} />
-            <div className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(circle, #1e293b 1px, transparent 1px)', backgroundSize: '28px 28px', opacity: 0.1 }} />
           </div>
 
           <div className="max-w-7xl mx-auto px-4 pb-12 -mt-20 md:-mt-28 relative">

@@ -54,7 +54,6 @@ export default function WorkshopProfilePage() {
             background: `radial-gradient(70% 140% at 15% 0%, ${meta.glow}, transparent 70%)`,
           }}
         >
-          <div className="absolute inset-0 bg-grid-pattern opacity-[0.05]" />
           <div className="absolute -top-14 -right-14 w-52 h-52 rounded-full blur-3xl" style={{ background: meta.glow }} />
         </div>
         <div className="px-5 md:px-8 pb-8 -mt-12">

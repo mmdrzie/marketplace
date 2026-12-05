@@ -56,7 +56,6 @@ export default async function ImportedDetailPage({ params }: { params: Promise<{
   return (
     <div className="relative min-h-screen text-foreground overflow-hidden">
       {/* پس‌زمینه داینامیک معماری */}
-            <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[150px] z-0 pointer-events-none" />
       <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[130px] z-0 pointer-events-none" />
 
       <div className="relative z-10 max-w-6xl mx-auto w-full px-4 py-12 md:py-16 space-y-12">
@@ -165,7 +164,7 @@ export default async function ImportedDetailPage({ params }: { params: Promise<{
             </div>
 
             <Link
-              href="/imported/customs-calc"
+              href="/market-pulse?mode=import"
               className="flex items-center gap-3 glass rounded-2xl p-4 border border-border-subtle hover:border-primary/40 hover:bg-surface transition-all text-sm font-bold text-foreground group"
             >
               <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">

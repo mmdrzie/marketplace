@@ -23,7 +23,7 @@ const TABS = [
 const GUIDE_ITEMS = [
   { title: 'مراحل واردات', desc: 'از ثبت سفارش تا ترخیص کالا از گمرک', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2' },
   { title: 'قوانین و مقررات', desc: 'آخرین بخش‌نامه‌های واردات خودرو', icon: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' },
-  { title: 'محاسبه هزینه', desc: 'ماشین حساب تعرفه، مالیات و عوارض', icon: 'M3 3v18h18M7 14l4-4 4 4 6-6', href: '/imported/customs-calc' },
+  { title: 'محاسبه هزینه', desc: 'ماشین حساب تعرفه، مالیات و عوارض', icon: 'M3 3v18h18M7 14l4-4 4 4 6-6', href: '/market-pulse?mode=import' },
   { title: 'مشاوره تخصصی', desc: 'ارتباط با کارشناسان واردات', icon: 'M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z' },
 ];
 
@@ -51,7 +51,6 @@ export default function ImportedPage() {
   return (
     <div className="relative min-h-screen text-foreground overflow-hidden">
       {/* پس‌زمینه داینامیک معماری */}
-            <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[150px] z-0 pointer-events-none" />
       <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[130px] z-0 pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl mx-auto w-full px-4 py-12 md:py-20 space-y-16">
@@ -175,7 +174,7 @@ export default function ImportedPage() {
         {/* Link to charts */}
         <div className="text-center pt-4">
           <Link
-            href="/imported/charts"
+            href="/market-pulse?mode=analyze"
             className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-primary text-primary-foreground text-sm font-medium hover:shadow-lg hover:shadow-primary/20 transition-all"
           >
             <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

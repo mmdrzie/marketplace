@@ -19,9 +19,7 @@ export default function Error({
     <div className="relative min-h-screen flex items-center justify-center bg-background overflow-hidden px-4">
       {/* بک‌گراند داینامیک و هاله‌های نوری */}
       <div className="absolute inset-0 z-0 pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] rounded-full blur-[150px] motion-safe:animate-pulse" style={{ backgroundColor: 'color-mix(in srgb, var(--color-destructive) 10%, transparent)' }}></div>
         <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] rounded-full blur-[130px]" style={{ backgroundColor: 'color-mix(in srgb, var(--color-accent-indigo) 10%, transparent)' }}></div>
-        <div className="absolute inset-0 bg-grid-pattern opacity-[0.14] dark:opacity-[0.09]"></div>
       </div>
 
       {/* کارت اصلی خطا */}

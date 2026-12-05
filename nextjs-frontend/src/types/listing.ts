@@ -19,6 +19,16 @@ export interface Listing {
   seller_name: string | null;
   published_at?: string | null;
   created_at?: string;
+  /** Card-facing fields returned by the list/search endpoints. */
+  year?: number | null;
+  mileage?: number | null;
+  photo_count?: number;
+  seller_verified?: boolean | null;
+  is_dealer?: boolean;
+  gearbox?: string | null;
+  fuel_type?: string | null;
+  color?: string | null;
+  body_condition?: string | null;
 }
 
 export interface ListingDetail extends Listing {

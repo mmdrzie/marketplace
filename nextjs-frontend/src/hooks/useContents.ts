@@ -70,13 +70,14 @@ export function useContentByEntity(entityType: string, entityId: number) {
   });
 }
 
-export function useBookmarks() {
+export function useBookmarks(enabled = true) {
   return useQuery({
     queryKey: queryKeys.contents.bookmarks,
     queryFn: async () => {
       const res = await api.get('/v2/contents/bookmarks');
       return res.data.data as Content[];
     },
+    enabled,
     staleTime: 60000,
   });
 }

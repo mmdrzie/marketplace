@@ -29,8 +29,6 @@
   /* پنل برند (auth redesign) — قهوه‌ای در هر دو تم، متن کرم ثابت */
   --color-brand-panel: #3d3024;
   --color-brand-panel-foreground: #f5e3c5;
-  /* گرید نقطه‌ای صفحه اصلی — لایت: قهوه‌ای پررنگ روی کرم */
-  --color-dot-grid: #4a382a;
   --color-surface: #f0dbb8;
   --color-surface-1: #f0dbb8;
   --color-surface-2: #e8ccaa;
@@ -122,8 +120,6 @@
   --color-amber-bright: #f5b971;
   --color-vignette: rgba(0, 0, 0, 0.12);
   --color-brand-panel: #1c1510;
-  /* گرید نقطه‌ای صفحه اصلی — دارک: خاکستری روشن‌تر برای دیده‌شدن روی سیاه */
-  --color-dot-grid: #b3b3b3;
 
     /* Glassmorphism Surfaces */
     --color-surface: rgba(20, 20, 23, 0.85);
@@ -178,7 +174,7 @@
 }
 
 body {
-  font-family: var(--font-vazirmatn);
+  font-family: var(--font-vazirmatn-ar), var(--font-vazirmatn-latin), "Vazirmatn", system-ui, sans-serif;
   background-color: var(--color-background);
   color: var(--color-foreground);
   -webkit-font-smoothing: antialiased;
@@ -307,10 +303,7 @@ body {
   border: 1px solid var(--color-glass-input-border);
 }
 
-@utility bg-grid-pattern {
-  background-image: radial-gradient(circle, var(--color-dot-grid) 1px, transparent 1px);
-  background-size: 28px 28px;
-}
+
 
 @utility rtl { direction: rtl; }
 @utility ltr { direction: ltr; }
@@ -1190,6 +1183,10 @@ kbd {
 .dock-label--active {
   color: var(--color-primary);
   font-weight: 600;
+}
+
+.dock-label--wide {
+  width: 76px;
 }
 
 .dock-icon--theme {

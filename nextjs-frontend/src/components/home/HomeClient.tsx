@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { m, useMotionValue, useSpring, useScroll } from 'framer-motion';
+import { m, useSpring, useScroll } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useAuthStore } from '@/store/authStore';
@@ -10,7 +10,6 @@ import { queryKeys } from '@/lib/queryKeys';
 import { ListingCarousel } from '@/components/listing/ListingCarousel';
 import { ContentCard } from '@/components/content/ContentCard';
 import { useContents } from '@/hooks/useContents';
-import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import type { Category, Listing } from '@/types';
 import { ICON_PATHS } from '@/lib/icons';
 import { throttle } from '@/lib/utils';
@@ -72,31 +71,16 @@ export default function HomeClient({ initialCategories, initialListings, initial
   const [showAllTrigger, setShowAllTrigger] = useState(0);
   const [showTop, setShowTop] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
-  const reducedMotion = usePrefersReducedMotion();
 
   /* progress bar */
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
 
-  /* cursor glow — a moved 600px element instead of repainting the viewport */
-  const glowX = useMotionValue(0);
-  const glowY = useMotionValue(0);
-
   useEffect(() => {
     const onScroll = throttle(() => setShowTop(window.scrollY > 800), 100);
     window.addEventListener('scroll', onScroll, { passive: true });
-    if (reducedMotion) return () => window.removeEventListener('scroll', onScroll);
-
-    const onMove = (e: MouseEvent) => {
-      glowX.set(e.clientX);
-      glowY.set(e.clientY);
-    };
-    window.addEventListener('mousemove', onMove, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('mousemove', onMove);
-    };
-  }, [reducedMotion, glowX, glowY]);
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   /* data */
   const { data: apiCategories, isLoading: catLoading, isError: catError } = useQuery({
@@ -126,15 +110,6 @@ export default function HomeClient({ initialCategories, initialListings, initial
 
       {/* scroll progress */}
       <m.div style={{ scaleX }} className="fixed top-0 inset-x-0 h-[3px] bg-gradient-to-l from-primary via-primary/80 to-primary origin-right z-50 shadow-[0_0_12px_var(--color-primary)]" />
-
-      {/* cursor glow — a transformed 600px element, no full-viewport repaint */}
-      {!reducedMotion && (
-        <m.div
-          aria-hidden="true"
-          className="fixed -top-[300px] -left-[300px] z-0 w-[600px] h-[600px] rounded-full bg-primary/[0.07] blur-[100px] pointer-events-none will-change-transform"
-          style={{ x: glowX, y: glowY }}
-        />
-      )}
 
       {/* ===== 1. HERO ===== */}
       <section ref={heroRef} className="relative z-10 min-h-[88vh] flex flex-col items-center justify-center pt-10 pb-24 px-4">
@@ -304,7 +279,7 @@ export default function HomeClient({ initialCategories, initialListings, initial
         <div className="relative z-10">
           <SectionHeader
             eyebrow="Knowledge Base"
-            title="دانشنامه و اخبار بازار"
+            title="اخبار و دانش بازار"
           />
 
           {artLoading ? (
@@ -325,7 +300,7 @@ export default function HomeClient({ initialCategories, initialListings, initial
               <div className="hidden lg:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-px bg-gradient-to-b from-transparent via-primary/30 to-transparent pointer-events-none" aria-hidden />
               {homeArticles.length > 0 && (
                 <div>
-                  <Link href="/news" className="group inline-flex items-center gap-2.5 px-4 py-2 mb-5 rounded-xl border border-primary/25 bg-primary/[0.06] hover:bg-primary/15 font-bold text-foreground text-sm transition-all duration-300">
+                  <Link href="/articles?section=news" className="group inline-flex items-center gap-2.5 px-4 py-2 mb-5 rounded-xl border border-primary/25 bg-primary/[0.06] hover:bg-primary/15 font-bold text-foreground text-sm transition-all duration-300">
                     <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                     آخرین اخبار
                     <Icon d={ICON_PATHS.arrow} className="w-3.5 h-3.5 rotate-180 animate-arrow-nudge text-primary" />
@@ -341,7 +316,7 @@ export default function HomeClient({ initialCategories, initialListings, initial
               )}
               {homeGuides.length > 0 && (
                 <div>
-                  <Link href="/encyclopedia" className="group inline-flex items-center gap-2.5 px-4 py-2 mb-5 rounded-xl border border-primary/25 bg-primary/[0.06] hover:bg-primary/15 font-bold text-foreground text-sm transition-all duration-300">
+                  <Link href="/articles?section=knowledge" className="group inline-flex items-center gap-2.5 px-4 py-2 mb-5 rounded-xl border border-primary/25 bg-primary/[0.06] hover:bg-primary/15 font-bold text-foreground text-sm transition-all duration-300">
                     <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                     دانشنامه
                     <Icon d={ICON_PATHS.arrow} className="w-3.5 h-3.5 rotate-180 animate-arrow-nudge text-primary" />

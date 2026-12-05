@@ -137,7 +137,6 @@ export default function PricingPage() {
   return (
     <div className="relative min-h-screen text-foreground overflow-x-hidden">
       {/* Background effects */}
-      <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-primary/8 rounded-full blur-[180px] z-0 pointer-events-none" />
       <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[150px] z-0 pointer-events-none" />
 
       <div className="relative z-10 max-w-6xl mx-auto px-4 pt-12 md:pt-20 pb-20">

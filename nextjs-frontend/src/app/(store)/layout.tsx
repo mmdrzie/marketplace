@@ -52,7 +52,6 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
   return (
     <EchoProvider>
       <div className="relative min-h-screen flex bg-background text-foreground">
-        <div className="absolute top-0 left-0 w-[500px] h-[500px] rounded-full blur-[150px] -z-0" style={{ backgroundColor: 'color-mix(in srgb, var(--color-accent-purple, #8b5cf6) 8%, transparent)' }} />
         <div className="absolute bottom-0 right-0 w-[400px] h-[400px] rounded-full blur-[130px] -z-0" style={{ backgroundColor: 'color-mix(in srgb, var(--color-accent-blue) 5%, transparent)' }} />
 
         <PanelSidebar
