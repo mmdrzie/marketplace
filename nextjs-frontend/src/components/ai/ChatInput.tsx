@@ -3,10 +3,14 @@
 import { useState } from 'react';
 import type { KeyboardEvent, RefObject } from 'react';
 import { AnimatePresence, m } from 'framer-motion';
-import { ArrowUp, AudioLines, Maximize2, Mic, MicOff, PhoneCall, PhoneOff, Square } from 'lucide-react';
+import { ArrowUp, AudioLines, AudioWaveform, Mic, MicOff, Square } from 'lucide-react';
 import type { AiVoiceStatus } from '@/types/ai';
+import type { CillaStatus } from '@/lib/cillaTts';
+import type { VoiceRecognitionError } from '@/hooks/useVoiceSession';
+import { CILLA_VOICE_LABELS, CILLA_VOICES, type CillaVoiceId } from '@/lib/cillaVoice';
 import { DUR, EASE } from '@/lib/motion';
 import { cn } from '@/lib/utils';
+import { LiveBorder } from '@/components/common/LiveBorder';
 import { VoiceWave } from './VoiceWave';
 
 export interface ChatInputProps {
@@ -17,11 +21,21 @@ export interface ChatInputProps {
   onStop: () => void;
   voiceStatus: AiVoiceStatus;
   voiceSupported: boolean;
+  /** True only once the browser recogniser reported start/audiostart. */
+  voiceRecognitionStarted?: boolean;
+  /** Last actionable recognition failure, rendered as a concise status line. */
+  voiceError?: VoiceRecognitionError | null;
+  /** Short repair prompt when the last voice turn produced no transcript. */
+  voiceHint?: string | null;
   onVoiceToggle: () => void | Promise<void>;
   voiceLevel?: number;
   liveMode?: boolean;
   onLiveToggle?: () => void | Promise<void>;
-  onOrbFocus?: () => void;
+  /** Local TTS readiness, shown as a short unobtrusive hint during a live call. */
+  ttsStatus?: CillaStatus;
+  /** Selected Cilla voice (live call only). */
+  voiceId?: CillaVoiceId;
+  onVoiceChange?: (voice: CillaVoiceId) => void;
   textareaRef?: RefObject<HTMLTextAreaElement | null>;
   reducedMotion?: boolean;
   className?: string;
@@ -35,11 +49,16 @@ export function ChatInput({
   onStop,
   voiceStatus,
   voiceSupported,
+  voiceRecognitionStarted = false,
+  voiceError = null,
+  voiceHint = null,
   onVoiceToggle,
   voiceLevel = 0,
   liveMode = false,
   onLiveToggle,
-  onOrbFocus,
+  ttsStatus = 'idle',
+  voiceId = 'parisa',
+  onVoiceChange,
   textareaRef,
   reducedMotion = false,
   className,
@@ -65,7 +84,9 @@ export function ChatInput({
   const micLabel = !voiceSupported
     ? 'میکروفون در این مرورگر پشتیبانی نمیشود'
     : voiceActive
-      ? 'توقف گوش دادن'
+      ? voiceRecognitionStarted
+        ? 'توقف گوش دادن'
+        : 'در حال آماده‌سازی میکروفون'
       : voiceStatus === 'speaking'
         ? 'توقف صحبت دستیار'
         : 'شروع صحبت با دستیار';
@@ -80,22 +101,9 @@ export function ChatInput({
         initial={false}
         animate={reducedMotion ? undefined : { y: focused ? -3 : 0 }}
         transition={reducedMotion ? { duration: 0 } : { duration: DUR.base, ease: EASE }}
-        className={cn(
-          'glass-strong relative rounded-[26px] p-2.5 shadow-lg transition-shadow duration-300',
-          focused && 'shadow-[0_18px_50px_-16px_rgba(180,83,9,0.35)]',
-        )}
+        className="relative rounded-[26px] border border-border-subtle bg-transparent p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_18px_40px_-24px_rgba(0,0,0,0.35)]"
       >
-        {/* Moving top light — quiet, only while the field is active. */}
-        <div className="absolute inset-x-8 -top-px h-px overflow-hidden rounded-full" aria-hidden="true">
-          <div className="h-px w-full bg-gradient-to-l from-transparent via-amber/60 to-transparent" />
-        </div>
-        <div
-          className={cn(
-            'pointer-events-none absolute -inset-px rounded-[26px] border transition-colors duration-300',
-            focused ? 'border-amber/25' : 'border-transparent',
-          )}
-          aria-hidden="true"
-        />
+        <LiveBorder active={focused} radius={26} speed={7} />
 
         <AnimatePresence initial={false}>
           {voiceActive ? (
@@ -118,7 +126,9 @@ export function ChatInput({
                   <span className="absolute inset-0 animate-ping rounded-full bg-amber/70" />
                   <span className="relative h-1.5 w-1.5 rounded-full bg-amber" />
                 </span>
-                <span>در حال گوش دادن…</span>
+                <span>
+                  {voiceRecognitionStarted ? 'در حال گوش دادن…' : 'در حال آماده‌سازی…'}
+                </span>
               </div>
             </m.div>
           ) : null}
@@ -173,20 +183,6 @@ export function ChatInput({
             </m.button>
           </div>
 
-          {liveMode && onOrbFocus ? (
-            <m.button
-              type="button"
-              onClick={onOrbFocus}
-              whileHover={reducedMotion ? undefined : { scale: 1.06 }}
-              whileTap={reducedMotion ? undefined : { scale: 0.92 }}
-              aria-label="نمای کره"
-              title="نمای کره"
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-amber/30 bg-amber/5 text-amber transition-colors hover:border-amber/50 hover:bg-amber/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber"
-            >
-              <Maximize2 className="h-4 w-4" aria-hidden="true" />
-            </m.button>
-          ) : null}
-
           {onLiveToggle && voiceSupported ? (
             <m.button
               type="button"
@@ -196,7 +192,7 @@ export function ChatInput({
               aria-label={liveMode ? 'پایان مکالمه زنده' : 'شروع مکالمه زنده'}
               title={liveMode ? 'پایان مکالمه زنده' : 'شروع مکالمه زنده'}
               className={cn(
-                'relative flex h-12 shrink-0 items-center justify-center gap-2 overflow-hidden rounded-2xl border px-3 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber sm:px-4',
+                'relative flex h-12 w-12 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-2xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber',
                 liveMode
                   ? 'border-destructive/40 bg-destructive/10 text-destructive'
                   : 'border-amber/30 bg-amber/5 text-amber hover:border-amber/50 hover:bg-amber/10',
@@ -211,14 +207,10 @@ export function ChatInput({
                     <span className="absolute inset-0 animate-ping rounded-full bg-destructive/70" />
                     <span className="relative h-2 w-2 rounded-full bg-destructive" />
                   </span>
-                  <PhoneOff className="relative h-4 w-4" aria-hidden="true" />
-                  <span className="relative hidden sm:inline">پایان تماس</span>
+                  <AudioWaveform className="relative h-4 w-4" aria-hidden="true" />
                 </>
               ) : (
-                <>
-                  <PhoneCall className="h-4 w-4" aria-hidden="true" />
-                  <span className="hidden sm:inline">مکالمه زنده</span>
-                </>
+                <AudioWaveform className="h-4 w-4" aria-hidden="true" />
               )}
             </m.button>
           ) : null}
@@ -278,7 +270,50 @@ export function ChatInput({
           <span>برای ارسال</span>
           <span aria-hidden="true">·</span>
           <span>Shift+Enter خط جدید</span>
+          {liveMode ? (
+            <label className="mr-auto flex items-center gap-1">
+              <span>صوت</span>
+              <select
+                aria-label="صوت دستیار"
+                value={voiceId}
+                onChange={(event) => onVoiceChange?.(event.target.value as CillaVoiceId)}
+                className="rounded-md border border-border-subtle bg-surface-2/60 px-1.5 py-0.5 text-[10px] text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber"
+              >
+                {CILLA_VOICES.map((id) => (
+                  <option key={id} value={id}>
+                    {CILLA_VOICE_LABELS[id]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
         </div>
+
+        {liveMode && ttsStatus !== 'idle' && ttsStatus !== 'ready' && ttsStatus !== 'speaking' ? (
+          <p className="px-1.5 pt-1 text-[10px] text-muted-foreground/80" role="status">
+            {ttsStatus === 'loading'
+              ? 'در حال آمادهسازی صدای فارسی…'
+              : 'صدای محلی در دسترس نیست؛ از صدای مرورگر استفاده میشود.'}
+          </p>
+        ) : null}
+
+        {voiceHint ? (
+          <p
+            role="status"
+            className="mt-1 rounded-lg border border-border-subtle bg-surface-2/50 px-2 py-1.5 text-[11px] leading-relaxed text-muted-foreground"
+          >
+            {voiceHint}
+          </p>
+        ) : null}
+
+        {voiceError ? (
+          <p
+            role="alert"
+            className="mt-1 rounded-lg border border-amber/25 bg-amber/5 px-2 py-1.5 text-[11px] leading-relaxed text-amber"
+          >
+            {voiceError.message}
+          </p>
+        ) : null}
       </m.div>
     </div>
   );

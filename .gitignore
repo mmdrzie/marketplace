@@ -17,3 +17,7 @@ __pycache__/
 *.pyc
 Temp/
 
+# TTS voice checkpoint (~107 MB) lives in its own release repo:
+# https://github.com/mmdrzie/marketplace-tts-model  ->  npm run model:fetch
+nextjs-frontend/public/model/
+

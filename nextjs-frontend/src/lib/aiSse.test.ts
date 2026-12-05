@@ -168,6 +168,9 @@ describe('parseAiEvent', () => {
     expect(
       parseAiEvent('{"type":"error","code":"EMPTY","fallback":"جستجوی معمولی"}'),
     ).toEqual({ type: 'error', code: 'EMPTY', fallback: 'جستجوی معمولی' });
+    // The backend contract uses `type`; the legacy `event` key must not be
+    // mistaken for an error (nor for a successful answer).
+    expect(parseAiEvent('{"event":"error","code":"RATE_LIMIT"}')).toBeNull();
   });
 
   it('parses result items and drops invalid ones', () => {

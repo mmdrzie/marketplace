@@ -104,6 +104,21 @@ describe('useAssistantStream', () => {
     expect((init.signal as AbortSignal).aborted).toBe(false);
   });
 
+  it('posts the requested voice mode at the AI boundary', async () => {
+    fetchMock.mockResolvedValue(responseWith([frame('{"type":"done"}')]));
+    const { result } = renderHook(() => useAssistantStream());
+
+    await act(async () => {
+      await result.current.send('سلام', undefined, { mode: 'voice' });
+    });
+
+    const body = JSON.parse(
+      (fetchMock.mock.calls[0] as [string, RequestInit])[1].body as string,
+    );
+    expect(body.mode).toBe('voice');
+    expect(body.messages).toEqual([{ role: 'user', content: 'سلام' }]);
+  });
+
   it('omits context when no city is given and ignores empty input', async () => {
     fetchMock.mockResolvedValue(responseWith([frame('{"type":"done"}')]));
     const { result } = renderHook(() => useAssistantStream());
@@ -139,6 +154,27 @@ describe('useAssistantStream', () => {
     expect(JSON.parse((fetchMock.mock.calls[0] as [string, RequestInit])[1].body as string)).toEqual({
       messages: [...history, { role: 'user', content: 'جدید' }],
     });
+  });
+
+  it('retries the last prompt without duplicating the user message or stale answer', async () => {
+    const failed: AiChatMessage[] = [
+      { role: 'user', content: 'سوال' },
+      { role: 'assistant', content: 'پاسخ ناقص' },
+    ];
+    window.sessionStorage.setItem(AI_CONVERSATION_STORAGE_KEY, JSON.stringify(failed));
+    fetchMock.mockResolvedValue(responseWith([frame('{"type":"done"}')]));
+    const { result } = renderHook(() => useAssistantStream());
+    await act(async () => {});
+
+    await act(async () => {
+      await result.current.send('سوال', undefined, { retry: true });
+    });
+
+    const body = JSON.parse(
+      (fetchMock.mock.calls[0] as [string, RequestInit])[1].body as string,
+    );
+    expect(body.messages).toEqual([{ role: 'user', content: 'سوال' }]);
+    expect(result.current.messages.filter((m) => m.role === 'user')).toHaveLength(1);
   });
 
   it('accumulates tokens, filters, source states and real results, then commits the answer', async () => {
@@ -343,5 +379,64 @@ describe('useAssistantStream', () => {
     expect(result.current.status).toBe('done');
     expect(result.current.results).toEqual([]);
     expect(result.current.messages).toEqual([{ role: 'user', content: 'سوال' }]);
+  });
+
+  it('does not finalize a stream error as a successful answer', async () => {
+    fetchMock.mockResolvedValue(
+      responseWith([
+        frame('{"type":"token","text":"پاسخ ناقص"}'),
+        frame('{"type":"error","code":"STREAM_FAILED"}'),
+      ]),
+    );
+    const { result } = renderHook(() => useAssistantStream());
+
+    await act(async () => {
+      await result.current.send('سوال');
+    });
+
+    expect(result.current.status).toBe('error');
+    expect(result.current.error?.code).toBe('STREAM_FAILED');
+    // No turn id means the partial text can never be handed to Cilla as a
+    // successful final answer.
+    expect(result.current.finalizedTurnId).toBeNull();
+  });
+
+  it('exposes a unique finalized turn id for each completed answer', async () => {
+    const gated = gatedStream(
+      [frame('{"type":"intent","filters":[]}')],
+      [frame('{"type":"token","text":"پاسخ دوم"}'), frame('{"type":"done"}')],
+    );
+    fetchMock
+      .mockResolvedValueOnce(
+        responseWith([frame('{"type":"token","text":"پاسخ اول"}'), frame('{"type":"done"}')]),
+      )
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        body: gated.body,
+      } as unknown as Response);
+    const { result } = renderHook(() => useAssistantStream());
+
+    expect(result.current.finalizedTurnId).toBeNull();
+    await act(async () => {
+      await result.current.send('اول');
+    });
+    const first = result.current.finalizedTurnId;
+    expect(first).not.toBeNull();
+
+    // Starting a new request clears eligibility until its own finalization.
+    let pending!: Promise<void>;
+    act(() => {
+      pending = result.current.send('دوم');
+    });
+    await act(async () => {});
+    expect(result.current.finalizedTurnId).toBeNull();
+    await act(async () => {
+      gated.release();
+      await pending;
+    });
+    const second = result.current.finalizedTurnId;
+    expect(second).not.toBeNull();
+    expect(second).not.toBe(first);
   });
 });

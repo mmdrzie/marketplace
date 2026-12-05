@@ -4,14 +4,21 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { m } from 'framer-motion';
-import { CircleAlert, Menu, PhoneOff, RotateCcw, Search } from 'lucide-react';
+import { CircleAlert, Menu, Orbit, RotateCcw, Search } from 'lucide-react';
 import type { AiFilter, AiStatus } from '@/types/ai';
 import { useAssistantStream } from '@/hooks/useAssistantStream';
 import { useVoiceSession } from '@/hooks/useVoiceSession';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { DUR, EASE } from '@/lib/motion';
 import { cn } from '@/lib/utils';
-import { AiHero } from './AiHero';
+import {
+  readCillaVoice,
+  writeCillaVoice,
+  type CillaVoiceId,
+} from '@/lib/cillaVoice';
+import { speechTail } from '@/lib/assistantSpeech';
+import { findSpeechBoundary, speechChunk } from '@/lib/speechChunker';
+import type { VoiceCallState } from '@/lib/voiceCallState';
 import { ChatInput } from './ChatInput';
 import { ChatSidebar, type ChatSummary } from './ChatSidebar';
 import { IntentChips } from './IntentChips';
@@ -32,6 +39,17 @@ const BUSY_STATUSES: readonly AiStatus[] = [
 const INDEX_KEY = 'td-ai-assistant:conversations';
 const DEFAULT_ID = 'default';
 const MAX_CONVERSATIONS = 40;
+/**
+ * How long a sentence that ends at the current end of the stream waits for
+ * more text before it is spoken. Short enough to start speech quickly, long
+ * enough not to cut a sentence that is still being typed.
+ */
+const SPEECH_SETTLE_MS = 220;
+/**
+ * While the first sentence is still being streamed, allow a shorter first
+ * clause so Cilla can start speaking before a very long Persian sentence ends.
+ */
+const FIRST_SPEECH_CHUNK_CHARS = 140;
 
 function conversationKey(id: string): string {
   return `td-ai-assistant:conv:${id}`;
@@ -72,7 +90,8 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const [liveMode, setLiveMode] = useState(false);
-  const [orbExpanded, setOrbExpanded] = useState(false);
+  const [callChatRevealed, setCallChatRevealed] = useState(false);
+  const [voiceId, setVoiceId] = useState<CillaVoiceId>(() => readCillaVoice());
 
   const {
     messages,
@@ -86,6 +105,8 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
     stop,
     clear,
     setStatus,
+    finalizedTurnId,
+    turnId,
   } = useAssistantStream({ storageKey: conversationKey(activeId) });
 
   const reducedMotion = usePrefersReducedMotion();
@@ -95,8 +116,21 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastPromptRef = useRef('');
-  const lastSpokenRef = useRef<string | null>(null);
+  /** Character offset already spoken for the current turn (incremental TTS). */
+  const spokenCharsRef = useRef(0);
+  const speechTurnRef = useRef<number | null>(null);
+  const abandonedTurnRef = useRef<number | null>(null);
+  const turnIdRef = useRef(0);
+  /** Pending settle timer for a sentence at the current end of the stream. */
+  const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Dev-only timing: when the turn's first speech chunk was handed to TTS. */
+  const speechTimingRef = useRef<{ turn: number; startedAt: number; firstPieceAt: number | null }>(
+    { turn: 0, startedAt: 0, firstPieceAt: null },
+  );
+  const lastResumeRef = useRef(0);
   const voiceUsedRef = useRef(false);
+  /** Channel of the most recent user turn, preserved across retries. */
+  const lastModeRef = useRef<'text' | 'voice'>('text');
   const sendRef = useRef<(text: string) => Promise<void>>(async () => {});
   const voiceRef = useRef<ReturnType<typeof useVoiceSession> | null>(null);
   const busyRef = useRef(false);
@@ -143,11 +177,25 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
     }
   }, [conversations, hydrated]);
 
+  const handleVoiceChange = useCallback((next: CillaVoiceId) => {
+    setVoiceId(next);
+    writeCillaVoice(next);
+    // Applies to the next finalized answer; never interrupts current audio.
+    voiceRef.current?.setVoice(next);
+  }, []);
+
   const handleTranscript = useCallback((text: string) => {
     const trimmed = text.trim();
-    if (!trimmed || busyRef.current) return;
+    if (!trimmed) return;
+    // A voice utterance may arrive while the previous answer is still
+    // streaming (the user interrupted it). It is a real new turn: claim the
+    // send slot synchronously and let `send()` abort the old request.
+    busyRef.current = true;
     lastPromptRef.current = trimmed;
-    lastSpokenRef.current = null;
+    lastModeRef.current = 'voice';
+    // A newer conversational turn invalidates any synthesis still in flight.
+    abandonedTurnRef.current = turnIdRef.current;
+    voiceRef.current?.cancelSpeech();
     voiceUsedRef.current = true;
     setLastPrompt(trimmed);
     setInput('');
@@ -155,15 +203,40 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
   }, []);
 
   const handleUserSpeech = useCallback(() => {
-    voiceRef.current?.cancelSpeech();
+    // The voice hook stops playback and keeps recognition alive. Mark the
+    // current answer as abandoned so its remaining text is never spoken.
+    abandonedTurnRef.current = turnIdRef.current;
   }, []);
 
   const voice = useVoiceSession({
     onTranscript: handleTranscript,
     onUserSpeech: handleUserSpeech,
     continuous: liveMode,
+    cilla: liveMode,
+    voice: voiceId,
   });
   const busy = BUSY_STATUSES.includes(status);
+  // Stable primitives/callbacks: the `voice` object itself is recreated on
+  // every render and must never be used as an effect dependency.
+  const setEngineVoice = voice.setVoice;
+  const voiceStatus = voice.status;
+  const voiceSupported = voice.supported;
+  const voiceResume = voice.resume;
+  const voiceSpeak = voice.speak;
+  const voiceError = voice.error;
+  const setCallState = voice.setCallState;
+  const partialTranscript = voice.partialTranscript;
+  const voiceHint = voice.inputHint;
+
+  // Applied whenever the persisted selection changes (including after
+  // hydration), without touching playback already in progress.
+  useEffect(() => {
+    setEngineVoice(voiceId);
+  }, [voiceId, setEngineVoice]);
+
+  useEffect(() => {
+    turnIdRef.current = turnId;
+  }, [turnId]);
 
   useEffect(() => {
     busyRef.current = busy;
@@ -174,49 +247,188 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
   }, [voice]);
 
   useEffect(() => {
-    sendRef.current = (text) => send(text, city);
+    sendRef.current = (text) => send(text, city, { mode: 'voice' });
   }, [send, city]);
 
+  // Incremental TTS: speak each stable sentence as soon as the SSE stream
+  // completes it, then the finalized tail. Never replay or speak an abandoned
+  // (interrupted / failed) turn.
   useEffect(() => {
-    if (status !== 'done' || !assistantText || !voiceUsedRef.current) return;
-    if (lastSpokenRef.current === assistantText) return;
-    lastSpokenRef.current = assistantText;
-    voice.speak(assistantText);
-  }, [status, assistantText, voice]);
+    // A new render supersedes any pending settle timer.
+    if (settleTimerRef.current !== null) {
+      clearTimeout(settleTimerRef.current);
+      settleTimerRef.current = null;
+    }
+    if (!voiceUsedRef.current || turnId === 0) return;
+    if (speechTurnRef.current !== turnId) {
+      speechTurnRef.current = turnId;
+      spokenCharsRef.current = 0;
+      speechTimingRef.current = {
+        turn: turnId,
+        startedAt: performance.now(),
+        firstPieceAt: null,
+      };
+    }
+    if (abandonedTurnRef.current === turnId) return;
+    if (status === 'error') {
+      abandonedTurnRef.current = turnId;
+      voiceRef.current?.cancelSpeech();
+      return;
+    }
+    if (status === 'done' && finalizedTurnId !== null && finalizedTurnId !== turnId) return;
+
+    const isFinal = status === 'done' && finalizedTurnId === turnId;
+    const pieces: string[] = [];
+    let from = spokenCharsRef.current;
+    let provisionalEnd: number | null = null;
+
+    // Speak every completed sentence immediately. A terminator at the very end
+    // of the received text is provisional: it gets a short settle window so a
+    // stream that is still typing the same sentence is not cut, but speech no
+    // longer waits for the final `done` event.
+    for (;;) {
+      const firstClause = from === 0 && !isFinal;
+      const boundary = findSpeechBoundary(assistantText, from, {
+        allowTrailing: isFinal,
+        ...(firstClause
+          ? { maxChars: FIRST_SPEECH_CHUNK_CHARS, requireClause: true }
+          : {}),
+      });
+      if (!boundary) break;
+      if (boundary.provisional && !isFinal) {
+        provisionalEnd = boundary.end;
+        break;
+      }
+      const chunk = speechChunk(assistantText, from, boundary);
+      if (chunk) pieces.push(chunk);
+      from = boundary.end;
+      spokenCharsRef.current = boundary.end;
+    }
+
+    if (isFinal) {
+      const tail = speechTail(assistantText, spokenCharsRef.current);
+      if (tail) pieces.push(tail);
+      spokenCharsRef.current = assistantText.length;
+    }
+
+    pieces.forEach((piece, index) => {
+      const timing = speechTimingRef.current;
+      if (timing.turn === turnId && timing.firstPieceAt === null) {
+        timing.firstPieceAt = performance.now();
+        if (process.env.NODE_ENV === 'development') {
+          console.debug('[voice-tts] first-chunk', {
+            turn: turnId,
+            ms: Math.round(timing.firstPieceAt - timing.startedAt),
+            len: piece.length,
+          });
+        }
+      }
+      voiceSpeak(piece, true, isFinal && index === pieces.length - 1);
+    });
+
+    if (provisionalEnd !== null && !isFinal) {
+      settleTimerRef.current = setTimeout(() => {
+        settleTimerRef.current = null;
+        if (turnIdRef.current !== turnId) return;
+        if (abandonedTurnRef.current === turnId) return;
+        const boundary = findSpeechBoundary(assistantText, spokenCharsRef.current, {
+          allowTrailing: true,
+          ...(spokenCharsRef.current === 0
+            ? { maxChars: FIRST_SPEECH_CHUNK_CHARS, requireClause: true }
+            : {}),
+        });
+        if (!boundary) return;
+        const chunk = speechChunk(assistantText, spokenCharsRef.current, boundary);
+        if (!chunk) return;
+        spokenCharsRef.current = boundary.end;
+        voiceSpeak(chunk, true, false);
+      }, SPEECH_SETTLE_MS);
+    }
+  }, [assistantText, status, finalizedTurnId, turnId, voiceSpeak]);
+
+  useEffect(
+    () => () => {
+      if (settleTimerRef.current !== null) {
+        clearTimeout(settleTimerRef.current);
+        settleTimerRef.current = null;
+      }
+    },
+    [],
+  );
+
+  // Keep the consolidated call state in sync with the assistant stream, while
+  // letting the voice input state win: a user who is speaking/transcribing is
+  // never presented as merely "listening" or "processing".
+  useEffect(() => {
+    if (!liveMode) return;
+    const next: VoiceCallState =
+      voiceStatus === 'transcribing'
+        ? 'user_speaking'
+        : voiceStatus === 'speaking'
+          ? 'assistant_speaking'
+          : voiceStatus === 'error' || voiceStatus === 'unsupported'
+            ? 'error'
+            : status === 'thinking' || status === 'searching' || status === 'streaming'
+              ? 'processing'
+              : status === 'error'
+                ? 'error'
+                : 'listening';
+    setCallState(next);
+  }, [status, liveMode, voiceStatus, setCallState]);
 
   useEffect(() => {
     if (status !== 'done') textareaRef.current?.focus();
   }, [status]);
 
   // Start the call only after `continuous` has reached the voice hook.
-  // A synchronous start in the click handler would use the old flag value.
+  // The bulk of the startup happens synchronously inside the button click via
+  // `beginCall()`; this effect only recovers from an unexpected idle/error.
   useEffect(() => {
-    if (!liveMode || !voice.supported) return;
-    if (
-      voice.status === 'idle' ||
-      voice.status === 'error' ||
-      voice.status === 'interrupted'
-    ) {
-      void voice.start();
+    if (!liveMode || !voiceSupported || voiceError) return;
+    if (voiceStatus === 'idle' || voiceStatus === 'error' || voiceStatus === 'interrupted') {
+      // Cooldown prevents an error/status oscillation from restarting the
+      // microphone on every render.
+      const now = performance.now();
+      if (now - lastResumeRef.current > 400) {
+        lastResumeRef.current = now;
+        void voiceResume();
+      }
     }
-  }, [liveMode, voice.supported, voice.status, voice]);
+  }, [liveMode, voiceSupported, voiceStatus, voiceResume, voiceError]);
 
   const lastMessage = messages[messages.length - 1];
   const alreadyCommitted =
     lastMessage?.role === 'assistant' && lastMessage.content === assistantText;
+  const showLiveTranscript =
+    partialTranscript.trim().length > 0 &&
+    (liveMode || voiceStatus === 'listening' || voiceStatus === 'transcribing');
   const showLiveBubble =
-    assistantText.length > 0 && status !== 'idle' && !alreadyCommitted;
-  const hasMessages = messages.length > 0 || showLiveBubble;
+    assistantText.length > 0 &&
+    status !== 'idle' &&
+    !alreadyCommitted &&
+    !showLiveTranscript;
+  const hasMessages = messages.length > 0 || showLiveBubble || showLiveTranscript;
+  // When the local TTS engine failed, speech falls back to the browser; don't
+  // hand the orb a silent analyser (the boundary-level meter is used instead).
+  const speechAnalyser = voice.cillaStatus === 'error' ? null : voice.speechAnalyser;
 
   useEffect(() => {
     const container = scrollRef.current;
     if (!container) return;
     const nearBottom =
       container.scrollHeight - container.scrollTop - container.clientHeight < 160;
-    if (nearBottom || showLiveBubble) {
+    if (nearBottom || showLiveBubble || showLiveTranscript) {
       container.scrollTop = container.scrollHeight;
     }
-  }, [messages.length, assistantText, showLiveBubble, results.length]);
+  }, [
+    messages.length,
+    assistantText,
+    showLiveBubble,
+    showLiveTranscript,
+    partialTranscript,
+    results.length,
+    liveMode,
+  ]);
 
   const touchConversation = useCallback(
     (title?: string) => {
@@ -245,13 +457,15 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
     if (!trimmed || busy || busyRef.current) return;
     busyRef.current = true;
     lastPromptRef.current = trimmed;
-    lastSpokenRef.current = null;
+    lastModeRef.current = 'text';
+    abandonedTurnRef.current = turnIdRef.current;
+    voiceRef.current?.cancelSpeech();
     setLastPrompt(trimmed);
     setInput('');
     if (messages.length === 0) touchConversation(trimmed.slice(0, 48));
     else touchConversation();
     try {
-      await send(trimmed, city);
+      await send(trimmed, city, { mode: 'text' });
     } finally {
       busyRef.current = false;
     }
@@ -340,12 +554,20 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
   const handleLiveToggle = () => {
     if (!voice.supported) return;
     if (liveMode) {
+      setCallChatRevealed(false);
       setLiveMode(false);
-      setOrbExpanded(false);
       voice.stop();
     } else {
+      // Synchronous, inside the click: unlocks Web Audio for local speech and
+      // starts loading the Cilla Mini checkpoint from this origin.
+      voice.prepareSpeech();
+      // `beginCall()` clears the manual-stop latch and starts recognition
+      // synchronously from this gesture, before React re-renders with the new
+      // `continuous` value.
+      voice.beginCall();
+      setCallChatRevealed(false);
       setLiveMode(true);
-      setOrbExpanded(true);
+      setSidebarOpen(false);
       voiceUsedRef.current = true;
     }
   };
@@ -353,62 +575,69 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
   const handleRetry = () => {
     const prompt = lastPromptRef.current;
     setStatus('idle');
-    if (prompt) void send(prompt, city);
+    if (prompt) {
+      void send(prompt, city, {
+        retry: true,
+        mode: lastModeRef.current,
+      });
+    }
   };
 
   const fallbackHref = `/search?q=${encodeURIComponent(lastPrompt)}`;
 
   return (
     <div
-      className={cn('flex min-h-0 flex-1 gap-3 lg:pl-[var(--sb-w)]', className)}
+      className={cn(
+        'relative flex min-h-0 flex-1 gap-3 lg:pl-[var(--sb-w)]',
+        className,
+      )}
       style={{ '--sb-w': sidebarCollapsed ? '60px' : '286px' } as CSSProperties}
     >
       {/* Chat column — first child renders on the right in RTL. */}
       <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
-        {/* The core is always here — a quiet background for chat, the main
-            layer during a live call. It never unmounts or disappears. */}
+        {/* The same orb instance is always mounted. The chat layer covers it
+            after the first message; during a call the orb sits above the chat. */}
         <div
           className={cn(
-            'absolute inset-0 z-0 flex items-center justify-center overflow-hidden',
-            liveMode && !orbExpanded ? 'pointer-events-auto cursor-pointer' : 'pointer-events-none',
+            'pointer-events-none absolute inset-x-0 top-0 flex justify-center pt-11 sm:pt-14',
+            liveMode && !callChatRevealed ? 'z-40' : 'z-20',
           )}
-          onClick={liveMode && !orbExpanded ? () => setOrbExpanded(true) : undefined}
-          aria-hidden={!liveMode}
         >
           <m.div
-            initial={false}
-            animate={{
-              scale: orbExpanded ? 1.15 : liveMode ? 0.88 : 0.72,
-              opacity: orbExpanded ? 0.82 : liveMode ? 0.38 : hasMessages ? 0.26 : 0,
-            }}
-            transition={reducedMotion ? { duration: 0 } : { duration: DUR.slow, ease: EASE }}
-            className="h-[min(64vh,500px)] w-[min(64vh,500px)] max-w-[92vw]"
+            data-orb-stage="true"
+            data-orb-layer={liveMode && !callChatRevealed ? 'above-chat' : 'below-chat'}
+            className="pointer-events-auto relative h-80 w-80 sm:h-96 sm:w-96"
+            animate={reducedMotion ? undefined : { y: [0, -8, 0] }}
+            transition={
+              reducedMotion ? undefined : { duration: 6, repeat: Infinity, ease: 'easeInOut' }
+            }
           >
             <NeuralCore
               state={status}
               voiceStatus={voice.status}
               level={voice.level}
               typing={input.trim().length > 0}
-              glassy={orbExpanded}
+              typingPulse={typingSeq}
               detail="hero"
               reducedMotion={reducedMotion}
+              micAnalyser={voice.micAnalyser}
+              speechAnalyser={speechAnalyser}
             />
           </m.div>
         </div>
 
         <div
-          inert={orbExpanded}
-          aria-hidden={orbExpanded}
           className={cn(
-            'relative z-10 flex min-h-0 flex-1 flex-col transition-all duration-500',
-            orbExpanded && 'pointer-events-none blur-[3px] opacity-25',
+            'relative z-30 flex min-h-0 flex-1 flex-col transition-[filter] duration-300 ease-out',
+            liveMode && !callChatRevealed && 'blur-[2px]',
+            hasMessages || liveMode ? 'pointer-events-auto' : 'pointer-events-none',
           )}
         >
         <button
           type="button"
           onClick={() => setSidebarOpen(true)}
           aria-label="باز کردن لیست گفتگوها"
-          className="absolute right-1 top-1 z-20 flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-surface-2/70 text-muted-foreground backdrop-blur-sm hover:border-amber/40 hover:text-amber focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber lg:hidden"
+          className="pointer-events-auto absolute right-1 top-1 z-20 flex h-9 w-9 items-center justify-center rounded-xl border border-border-subtle bg-surface-2/70 text-muted-foreground backdrop-blur-sm hover:border-amber/40 hover:text-amber focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber lg:hidden"
         >
           <Menu className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -417,19 +646,7 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
           ref={scrollRef}
           className="ai-scroll relative z-10 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 py-3"
         >
-          {!hasMessages ? (
-            <div className="flex min-h-full items-start justify-center pb-4 pt-2">
-              <AiHero
-                state={status}
-                voiceStatus={voice.status}
-                level={voice.level}
-                typing={input.trim().length > 0}
-                typingPulse={typingSeq}
-                showOrb={!liveMode}
-                reducedMotion={reducedMotion}
-              />
-            </div>
-          ) : (
+          {hasMessages ? (
             <div
               role="log"
               aria-label="گفتگو با دستیار"
@@ -457,10 +674,15 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
                   message={{ role: 'assistant', content: assistantText }}
                   streaming={status === 'streaming'}
                   reducedMotion={reducedMotion}
+                />
+              ) : null}
+
+              {showLiveTranscript ? (
+                <MessageUser
+                  key="live-transcript"
+                  message={{ role: 'user', content: partialTranscript }}
+                  reducedMotion={reducedMotion}
                   live
-                  state={status}
-                  voiceStatus={voice.status}
-                  level={voice.level}
                 />
               ) : null}
 
@@ -524,51 +746,74 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
 
               <ResultCarousel items={results} reducedMotion={reducedMotion} />
             </div>
-          )}
+          ) : null}
         </div>
 
-        <ChatInput
-          value={input}
-          onChange={handleInputChange}
-          onSend={handleSend}
-          busy={busy}
-          onStop={stop}
-          voiceStatus={voice.status}
-          voiceSupported={voice.supported}
-          onVoiceToggle={handleVoiceToggle}
-          voiceLevel={voice.level}
-          liveMode={liveMode}
-          onLiveToggle={handleLiveToggle}
-          onOrbFocus={() => setOrbExpanded(true)}
-          textareaRef={textareaRef}
-          reducedMotion={reducedMotion}
-        />
         </div>
 
-        {orbExpanded ? (
-          <>
+        {liveMode && !callChatRevealed ? (
+          <button
+            type="button"
+            onClick={() => setCallChatRevealed(true)}
+            aria-label="نمایش چت"
+            className="absolute inset-0 z-[35] h-full w-full cursor-pointer bg-transparent"
+          />
+        ) : null}
+
+        {liveMode && callChatRevealed ? (
+          <div className="relative z-50 flex justify-center pb-2">
             <button
               type="button"
-              onClick={() => setOrbExpanded(false)}
-              aria-label="نمایش چت"
-              className="absolute inset-0 z-20 h-full w-full cursor-pointer bg-transparent"
-            />
-            <div className="absolute inset-x-0 bottom-6 z-30 flex justify-center">
-              <button
-                type="button"
-                onClick={handleLiveToggle}
-                aria-label="پایان مکالمه زنده"
-                title="پایان مکالمه زنده"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-destructive/40 bg-destructive/10 text-destructive shadow-lg backdrop-blur-sm transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber"
-              >
-                <PhoneOff className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-          </>
+              onClick={() => setCallChatRevealed(false)}
+              aria-label="نمایش اورب"
+              title="نمایش اورب"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-amber/30 text-amber transition-colors hover:border-amber/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber"
+            >
+              <Orbit className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        ) : null}
+
+        <div className="relative z-50">
+          <ChatInput
+            value={input}
+            onChange={handleInputChange}
+            onSend={handleSend}
+            busy={busy}
+            onStop={stop}
+            voiceStatus={voice.status}
+            voiceSupported={voice.supported}
+            voiceRecognitionStarted={voice.recognitionStarted}
+            voiceError={voiceError}
+            voiceHint={voiceHint}
+            onVoiceToggle={handleVoiceToggle}
+            voiceLevel={voice.level}
+            liveMode={liveMode}
+            onLiveToggle={handleLiveToggle}
+            ttsStatus={liveMode ? voice.cillaStatus : 'idle'}
+            voiceId={voiceId}
+            onVoiceChange={handleVoiceChange}
+            textareaRef={textareaRef}
+            reducedMotion={reducedMotion}
+          />
+        </div>
+
+        {liveMode && partialTranscript.trim().length > 0 ? (
+          <div className="pointer-events-none absolute inset-x-0 bottom-24 z-[45] flex justify-center px-6">
+            <p
+              dir="rtl"
+              data-testid="orb-transcript"
+              className="line-clamp-3 max-w-md rounded-2xl border border-border-subtle bg-card/90 px-4 py-2 text-center text-sm leading-7 text-foreground shadow-lg backdrop-blur-sm"
+            >
+              <span className="mb-0.5 block text-[10px] font-medium text-muted-foreground">
+                در حال شنیدن…
+              </span>
+              {partialTranscript}
+            </p>
+          </div>
         ) : null}
       </div>
 
-      {/* Left rail — last child renders on the left in RTL. */}
       <ChatSidebar
         conversations={conversations}
         activeId={activeId}
@@ -580,7 +825,6 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
         onRename={handleRenameConversation}
         collapsed={sidebarCollapsed}
         onCollapsedChange={setSidebarCollapsed}
-        dimmed={orbExpanded}
         busy={busy}
         reducedMotion={reducedMotion}
       />

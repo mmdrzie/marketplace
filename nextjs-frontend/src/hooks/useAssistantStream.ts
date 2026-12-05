@@ -83,6 +83,16 @@ export interface UseAssistantStreamOptions {
   storageKey?: string;
 }
 
+export interface SendOptions {
+  /**
+   * Retry the last failed prompt: drop trailing partial assistant output and
+   * reuse the existing user message instead of appending a duplicate.
+   */
+  retry?: boolean;
+  /** Tell the assistant whether the answer will be spoken or read. */
+  mode?: 'text' | 'voice';
+}
+
 export interface UseAssistantStreamReturn {
   /** Committed chat turns (the in-flight assistant answer is in `assistantText`). */
   messages: AiChatMessage[];
@@ -93,7 +103,7 @@ export interface UseAssistantStreamReturn {
   sources: AiSourceState[];
   results: AiResultItem[];
   error: { code: string; fallback?: string } | null;
-  send(text: string, city?: string): Promise<void>;
+  send(text: string, city?: string, options?: SendOptions): Promise<void>;
   stop(): void;
   /** Clear in-memory state without deleting the stored conversation. */
   clear(): void;
@@ -101,6 +111,10 @@ export interface UseAssistantStreamReturn {
   reset(): void;
   /** Let the voice layer drive listening/transcribing/speaking states. */
   setStatus(status: AiStatus): void;
+  /** Turn id of the latest finalized assistant message, or null before one exists. */
+  finalizedTurnId: number | null;
+  /** Increments for every request; used to key incremental speech. */
+  turnId: number;
 }
 
 /**
@@ -116,6 +130,8 @@ export function useAssistantStream(options: UseAssistantStreamOptions = {}): Use
   const [sources, setSources] = useState<AiSourceState[]>([]);
   const [results, setResults] = useState<AiResultItem[]>([]);
   const [error, setError] = useState<{ code: string; fallback?: string } | null>(null);
+  const [finalizedTurnId, setFinalizedTurnId] = useState<number | null>(null);
+  const [turnId, setTurnId] = useState(0);
 
   const messagesRef = useRef<AiChatMessage[]>([]);
   const textRef = useRef('');
@@ -123,6 +139,7 @@ export function useAssistantStream(options: UseAssistantStreamOptions = {}): Use
   const generationRef = useRef(0);
   const finalizedRef = useRef(true);
   const terminalRef = useRef<AiStatus | null>(null);
+  const pendingTurnRef = useRef(0);
 
   const commitMessages = useCallback((next: AiChatMessage[]) => {
     messagesRef.current = next;
@@ -138,8 +155,13 @@ export function useAssistantStream(options: UseAssistantStreamOptions = {}): Use
   useEffect(() => {
     let cancelled = false;
     const stored = readStoredConversation(storageKey);
+    // A send/stop/clear/reset that starts before this snapshot is applied owns
+    // the conversation now; replaying the stale snapshot would drop the new
+    // user turn (or resurrect a cleared transcript).
+    const generation = generationRef.current;
     queueMicrotask(() => {
-      if (!cancelled) commitMessages(stored);
+      if (cancelled || generationRef.current !== generation) return;
+      commitMessages(stored);
     });
     return () => {
       cancelled = true;
@@ -164,8 +186,11 @@ export function useAssistantStream(options: UseAssistantStreamOptions = {}): Use
           const next = [...messagesRef.current, { role: 'assistant' as const, content: text }];
           commitMessages(next);
           persistConversation(storageKey, next);
+          // Only a fully completed answer becomes eligible for speech.
+          if (finalStatus === 'done') setFinalizedTurnId(pendingTurnRef.current);
         }
       }
+      if (finalStatus !== 'done') setFinalizedTurnId(null);
       if (terminalRef.current === null) {
         terminalRef.current = finalStatus;
         setStatusState(finalStatus);
@@ -217,7 +242,7 @@ export function useAssistantStream(options: UseAssistantStreamOptions = {}): Use
   );
 
   const send = useCallback(
-    async (text: string, city?: string) => {
+    async (text: string, city?: string, options?: SendOptions) => {
       const content = text.trim();
       if (!content) return;
 
@@ -225,12 +250,29 @@ export function useAssistantStream(options: UseAssistantStreamOptions = {}): Use
       const controller = new AbortController();
       abortRef.current = controller;
       const generation = ++generationRef.current;
+      pendingTurnRef.current = generation;
       finalizedRef.current = false;
       terminalRef.current = null;
+      setFinalizedTurnId(null);
+      setTurnId(generation);
 
       const stored = readStoredConversation(storageKey);
-      const history = stored.length > 0 ? stored : messagesRef.current;
-      const outgoing: AiChatMessage[] = [...history, { role: 'user' as const, content }];
+      let history = stored.length > 0 ? stored : messagesRef.current;
+      if (options?.retry) {
+        // A failed attempt may have committed partial assistant text. It is
+        // not a completed answer: drop it and reuse the last user message.
+        while (history.length > 0 && history[history.length - 1].role === 'assistant') {
+          history = history.slice(0, -1);
+        }
+      }
+      const last = history[history.length - 1];
+      const reuseLastUser =
+        options?.retry === true &&
+        last?.role === 'user' &&
+        last.content.trim() === content;
+      const outgoing: AiChatMessage[] = reuseLastUser
+        ? history
+        : [...history, { role: 'user' as const, content }];
       commitMessages(outgoing);
       persistConversation(storageKey, outgoing);
 
@@ -250,6 +292,7 @@ export function useAssistantStream(options: UseAssistantStreamOptions = {}): Use
           body: JSON.stringify({
             messages: outgoing.slice(-10),
             ...(city ? { context: { city } } : {}),
+            ...(options?.mode ? { mode: options.mode } : {}),
           }),
           signal: controller.signal,
         });
@@ -308,6 +351,7 @@ export function useAssistantStream(options: UseAssistantStreamOptions = {}): Use
       controller.abort();
     }
     generationRef.current++;
+    setTurnId(generationRef.current);
     if (terminalRef.current === null) finalize('idle');
   }, [finalize]);
 
@@ -317,6 +361,8 @@ export function useAssistantStream(options: UseAssistantStreamOptions = {}): Use
     generationRef.current++;
     finalizedRef.current = true;
     terminalRef.current = null;
+    setFinalizedTurnId(null);
+    setTurnId(generationRef.current);
     commitMessages([]);
     commitText('');
     setFilters([]);
@@ -354,5 +400,7 @@ export function useAssistantStream(options: UseAssistantStreamOptions = {}): Use
     clear,
     reset,
     setStatus,
+    finalizedTurnId,
+    turnId,
   };
 }

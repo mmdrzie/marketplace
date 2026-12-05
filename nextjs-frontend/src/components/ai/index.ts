@@ -2,6 +2,8 @@ export { AiOrb } from './AiOrb';
 export type { AiOrbProps, AiOrbVisualState } from './AiOrb';
 export { NeuralCore } from './NeuralCore';
 export type { NeuralCoreProps } from './NeuralCore';
+export { NeuralCoreFallback } from './NeuralCoreFallback';
+export type { NeuralCoreFallbackProps } from './NeuralCoreFallback';
 export { AiHero } from './AiHero';
 export type { AiHeroProps } from './AiHero';
 export { ChatSidebar } from './ChatSidebar';

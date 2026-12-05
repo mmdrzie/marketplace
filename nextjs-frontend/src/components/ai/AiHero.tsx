@@ -14,6 +14,8 @@ export interface AiHeroProps {
   busy?: boolean;
   showOrb?: boolean;
   reducedMotion: boolean;
+  micAnalyser?: AnalyserNode | null;
+  speechAnalyser?: AnalyserNode | null;
   className?: string;
 }
 
@@ -25,6 +27,8 @@ export function AiHero({
   typingPulse = 0,
   showOrb = true,
   reducedMotion,
+  micAnalyser = null,
+  speechAnalyser = null,
   className,
 }: AiHeroProps) {
   return (
@@ -46,6 +50,8 @@ export function AiHero({
               typingPulse={typingPulse}
               detail="hero"
               reducedMotion={reducedMotion}
+              micAnalyser={micAnalyser}
+              speechAnalyser={speechAnalyser}
             />
           </m.div>
           <div className="pointer-events-none absolute inset-x-16 bottom-2 h-px bg-gradient-to-r from-transparent via-amber/40 to-transparent" />
