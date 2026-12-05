@@ -1,6 +1,7 @@
 import { AI_LIMITS } from './config.js';
 import { searchQueryFromFilters } from './filters.js';
 import { dedupeItems, rankItems } from './ranking.js';
+import { normalizePersianText } from './persianQuality.js';
 import { normalizeDigits, sanitizeText } from './sanitize.js';
 import { TOOL_SOURCES } from './tools.js';
 import type {
@@ -38,7 +39,7 @@ const STOPWORDS = new Set([
 
 function compactQuery(raw: string): string {
   const words = normalizeDigits(raw)
-    .replace(/[!؟?.,،:;()«»"'\-]/g, ' ')
+    .replace(/[!؟?.,،:;()«»"'-]/g, ' ')
     .split(/\s+/)
     .map((w) => w.trim())
     .filter((w) => w.length > 1 && !STOPWORDS.has(w));
@@ -116,48 +117,85 @@ function composeAnswer(
   items: AiToolItem[],
   text: string,
   filters: AiFilter[],
+  voice: boolean,
 ): string {
   const city = filterValue(filters, 'city');
   const count = items.length;
   const where = city ? ` در ${city}` : '';
 
   if (count === 0) {
+    if (voice) {
+      if (tool === 'search_parts') {
+        return 'قطعهای با این نام پیدا نکردم. اسم دقیقترش رو بگید، مثلاً لنت جلو ۲۰۷.';
+      }
+      if (tool === 'search_workshops') {
+        return `تعمیرگاه تأییدشدهای${where} با این تخصص پیدا نکردم. شهر رو بردارم یا تخصص رو کلیتر بگم؟`;
+      }
+      if (tool === 'search_tenders') {
+        return 'مناقصهای با این موضوع پیدا نکردم. عبارت کوتاهتری بگید تا دوباره بگردم.';
+      }
+      if (tool === 'search_content') {
+        return 'مطلب مرتبطی پیدا نکردم. موضوع رو سادهتر بگید تا دوباره بگردم.';
+      }
+      return `با این شرایط آگهی فعالی${where} پیدا نکردم. بازه قیمت رو بازتر کنم یا شهر رو بردارم؟`;
+    }
     if (tool === 'search_listings') {
-      return `با این شرایط آگهی فعالی${where} پیدا نکردم.\nپیشنهاد می‌کنم بازه‌ی قیمت را کمی بازتر کنی یا شهر را حذف کنی؛ در همین گفتگو دوباره بنویس تا دوباره جستجو کنم.`;
+      return `با این شرایط آگهی فعالی${where} پیدا نکردم.\nپیشنهاد میکنم بازه قیمت رو کمی بازتر کنید یا شهر رو بردارید؛ همینجا بنویسید تا دوباره بگردم.`;
     }
     if (tool === 'search_parts') {
-      return 'قطعه‌ای با این نام در فروشگاه پیدا نکردم. نام قطعه یا شماره‌ی فنی را دقیق‌تر بنویس (مثلاً «لنت جلو ۲۰۷»).';
+      return 'قطعهای با این نام در فروشگاه پیدا نکردم. اسم قطعه یا شماره فنی رو دقیقتر بگید، مثلاً «لنت جلو ۲۰۷».';
     }
     if (tool === 'search_workshops') {
-      return `تعمیرگاه تأییدشده‌ای${where} با این تخصص پیدا نکردم. می‌توانی شهر را حذف کنی یا تخصص را کلی‌تر بنویسی.`;
+      return `تعمیرگاه تأییدشدهای${where} با این تخصص پیدا نکردم. شهر رو بردارید یا تخصص رو کلیتر بگید.`;
     }
     if (tool === 'search_tenders') {
-      return 'مناقصه‌ی فعالی با این موضوع پیدا نکردم. عبارت کوتاه‌تری بنویس تا دوباره بررسی کنم.';
+      return 'مناقصه فعالی با این موضوع پیدا نکردم. عبارت کوتاهتری بگید تا دوباره بررسی کنم.';
     }
-    return 'مطلب مرتبطی در دانشنامه پیدا نکردم. موضوع را ساده‌تر بنویس تا دوباره جستجو کنم.';
+    return 'مطلب مرتبطی در دانشنامه پیدا نکردم. موضوع رو سادهتر بگید تا دوباره بگردم.';
+  }
+
+  const first = items[0]!;
+  const firstPrice =
+    first.price !== undefined ? `، ${formatToman(first.price)}` : '';
+  const firstCity = first.city ? ` در ${first.city}` : '';
+
+  if (voice) {
+    if (tool === 'search_listings') {
+      return `${fa(count)} آگهی پیدا کردم. اولی ${first.title}${firstPrice}${firstCity}. جزئیات کدوم رو بگم؟`;
+    }
+    if (tool === 'search_parts') {
+      return `${fa(count)} قطعه پیدا کردم. اولی ${first.title}${firstPrice}. اسم قطعه دیگهای هم هست؟`;
+    }
+    if (tool === 'search_workshops') {
+      return `${fa(count)} تعمیرگاه${where} پیدا کردم. اولی ${first.title}${firstCity}. آدرس کدوم رو بگم؟`;
+    }
+    if (tool === 'search_tenders') {
+      return `${fa(count)} مناقصه پیدا کردم. اولی ${first.title}. جزئیات کدوم رو بگم؟`;
+    }
+    return `${fa(count)} مطلب پیدا کردم. اولی ${first.title}. همین رو خلاصه کنم؟`;
   }
 
   const lines: string[] = [];
   if (tool === 'search_listings') {
     lines.push(`${fa(count)} آگهی مرتبط${where} پیدا کردم:`);
     lines.push(bullets(items));
-    lines.push('برای دیدن تصاویر و مشخصات کامل، کارت‌های زیر را باز کن.');
+    lines.push('برای دیدن تصاویر و مشخصات کامل، کارتهای زیر رو باز کنید.');
   } else if (tool === 'search_parts') {
     lines.push(`${fa(count)} قطعه در فروشگاه پیدا کردم:`);
     lines.push(bullets(items));
-    lines.push('قیمت‌ها از فروشگاه‌های ثبت‌شده است و ممکن است با موجودی لحظه‌ای تغییر کند.');
+    lines.push('قیمتها از فروشگاههای ثبتشده است و ممکنه با موجودی لحظهای تغییر کنه.');
   } else if (tool === 'search_workshops') {
     lines.push(`${fa(count)} تعمیرگاه${where} پیدا کردم:`);
     lines.push(bullets(items));
-    lines.push('برای دیدن آدرس و خدمات، کارت تعمیرگاه را باز کن.');
+    lines.push('برای دیدن آدرس و خدمات، کارت تعمیرگاه رو باز کنید.');
   } else if (tool === 'search_tenders') {
-    lines.push(`${fa(count)} مناقصه‌ی فعال پیدا کردم:`);
+    lines.push(`${fa(count)} مناقصه فعال پیدا کردم:`);
     lines.push(bullets(items));
-    lines.push('جزئیات و مهلت ارسال پیشنهاد در صفحه‌ی هر مناقصه است.');
+    lines.push('جزئیات و مهلت ارسال پیشنهاد در صفحه هر مناقصه است.');
   } else {
     lines.push(`${fa(count)} مطلب مرتبط پیدا کردم:`);
     lines.push(bullets(items));
-    lines.push('این مطالب از دانشنامه و اخبار خود بازارگاه انتخاب شده‌اند.');
+    lines.push('این مطالب از دانشنامه و اخبار خود بازارگاه انتخاب شدهاند.');
   }
   return lines.join('\n');
 }
@@ -206,9 +244,11 @@ export async function* runLocalAssistant(
   const raw = lastUser?.content ?? '';
   const text = normalizeDigits(raw).trim();
   const safeText = sanitizeText(text, AI_LIMITS.maxMessageChars);
+  const voice = input.mode === 'voice';
 
   const emitText = async function* (answer: string): AsyncGenerator<AiEvent> {
-    for (const chunk of chunks(answer)) {
+    // The local answer is complete before chunking, so a full pass is safe.
+    for (const chunk of chunks(normalizePersianText(answer))) {
       if (signal.aborted) {
         yield { type: 'error', code: 'ai_timeout', fallback };
         return;
@@ -225,16 +265,18 @@ export async function* runLocalAssistant(
   }
 
   if (GREETING.test(safeText)) {
-    const answer =
-      'سلام! من دستیار بازارگاه تیم دیسیژن هستم.\nمی‌توانم در آگهی‌ها، قطعات یدکی، تعمیرگاه‌ها، مناقصه‌ها و دانشنامه جستجو کنم.\nمثلاً بپرس: «لودر کوماتسو زیر ۱۵ میلیارد در اصفهان» یا «لنت جلو پژو ۲۰۷».';
+    const answer = voice
+      ? 'سلام! وقتتون بخیر. دنبال چه ماشینی می‌گردید؟'
+      : 'سلام! من دستیار بازارگاه تیم دیسیژن هستم.\nمی‌تونم توی آگهی‌ها، قطعات یدکی، تعمیرگاه‌ها، مناقصه‌ها و دانشنامه کمکتون کنم.\nمثلاً بپرسید: «لودر کوماتسو زیر ۱۵ میلیارد در اصفهان» یا «لنت جلو پژو ۲۰۷».';
     for await (const event of emitText(answer)) yield event;
     yield { type: 'done' };
     return;
   }
 
   if (CAPABILITY.test(safeText) && safeText.length < 60) {
-    const answer =
-      'می‌توانم این کارها را انجام بدهم:\n• جستجوی آگهی خودرو و ماشین‌آلات با شهر، برند، سال و بودجه\n• پیدا کردن قطعه در فروشگاه‌های ثبت‌شده\n• معرفی تعمیرگاه‌ها و تیونرهای تأییدشده\n• مناقصه‌های فعال و مطالب دانشنامه\nهر سؤالی داری همان‌جا بنویس؛ نتایج با مشخصات واقعی همین بازارگاه نشان داده می‌شود.';
+    const answer = voice
+      ? 'می‌تونم آگهی ماشین، قطعه، تعمیرگاه، مناقصه و مطلب دانشنامه رو براتون پیدا کنم. الان دنبال چی می‌گردید؟'
+      : 'می‌تونم این کارها رو براتون انجام بدم:\n• جستجوی آگهی خودرو و ماشین‌آلات با شهر، برند، سال و بودجه\n• پیدا کردن قطعه در فروشگاه‌های ثبت‌شده\n• معرفی تعمیرگاه‌ها و تیونرهای تأییدشده\n• مناقصه‌های فعال و مطالب دانشنامه\nهر سؤالی دارید همون‌جا بنویسید؛ نتایج با مشخصات واقعی همین بازارگاه نشون داده می‌شه.';
     for await (const event of emitText(answer)) yield event;
     yield { type: 'done' };
     return;
@@ -281,14 +323,14 @@ export async function* runLocalAssistant(
 
   if (items.length === 0) {
     // Let the UI explain the empty result through the regular answer stream.
-    const answer = composeAnswer(tool, [], safeText, filters);
+    const answer = composeAnswer(tool, [], safeText, filters, voice);
     for await (const event of emitText(answer)) yield event;
     yield { type: 'results', items: [] };
     yield { type: 'done' };
     return;
   }
 
-  const answer = composeAnswer(tool, ranked, safeText, filters);
+  const answer = composeAnswer(tool, ranked, safeText, filters, voice);
   for await (const event of emitText(answer)) yield event;
   yield { type: 'results', items: displayItems };
   yield { type: 'done' };

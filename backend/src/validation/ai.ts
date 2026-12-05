@@ -17,6 +17,8 @@ export const aiAssistantSchema = z.object({
   context: z.object({
     city: z.string().max(LIMITS.contextChars, 'City is too long').optional(),
   }).strict().optional(),
+  /** The same assistant answers a written chat or a live voice call. */
+  mode: z.enum(['text', 'voice']).optional(),
 }).strict();
 
 // Tool inputs: models often send numeric values as strings, hence coerce.

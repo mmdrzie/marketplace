@@ -25,7 +25,42 @@ export interface ListingRow {
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
+  year?: number | null;
+  mileage?: number | null;
+  photo_count?: number;
+  seller_verified?: boolean | null;
+  is_dealer?: boolean;
+  gearbox?: string | null;
+  fuel_type?: string | null;
+  color?: string | null;
+  body_condition?: string | null;
 }
+
+/**
+ * Card-facing fields that are too expensive to fetch per listing on the
+ * client: photo count, seller trust and the handful of attributes shown on
+ * search cards (gearbox, fuel, colour, body condition).
+ */
+const LISTING_CARD_FIELDS = `
+  (SELECT COUNT(*)::int FROM listing_images li WHERE li.listing_id = l.id) AS photo_count,
+  dp.is_verified AS seller_verified,
+  (dp.user_id IS NOT NULL) AS is_dealer,
+  la_attrs.gearbox, la_attrs.fuel_type, la_attrs.color, la_attrs.body_condition
+`;
+
+const LISTING_CARD_JOINS = `
+  LEFT JOIN dealer_profiles dp ON dp.user_id = l.user_id
+  LEFT JOIN LATERAL (
+    SELECT
+      MAX(la.value) FILTER (WHERE a.name = 'gearbox') AS gearbox,
+      MAX(la.value) FILTER (WHERE a.name = 'fuel_type') AS fuel_type,
+      MAX(la.value) FILTER (WHERE a.name = 'color') AS color,
+      MAX(la.value) FILTER (WHERE a.name = 'body_condition') AS body_condition
+    FROM listing_attributes la
+    JOIN attributes a ON a.id = la.attribute_id
+    WHERE la.listing_id = l.id
+  ) la_attrs ON true
+`;
 
 export type CreateListingData = {
   user_id: string;
@@ -263,12 +298,14 @@ export class ListingRepository {
 
     const { rows } = await db.query(
       `SELECT l.*, c.name as category_name, c.slug as category_slug, p.name as province_name,
-              u.id as seller_id, u.name as seller_name, ci.name as city_name
+              u.id as seller_id, u.name as seller_name, ci.name as city_name,
+              ${LISTING_CARD_FIELDS}
        FROM listings l
        LEFT JOIN categories c ON c.id = l.category_id
        LEFT JOIN provinces p ON p.id = l.province_id
        LEFT JOIN users u ON u.id = l.user_id
        LEFT JOIN cities ci ON ci.id = l.city_id
+       ${LISTING_CARD_JOINS}
        WHERE ${where} ${orderBy} LIMIT $${p++} OFFSET $${p++}`,
       [...params, perPage, offset],
     );
@@ -691,8 +728,9 @@ export class ListingRepository {
     const total = parseInt((countRes.rows[0] as { total: string }).total, 10);
 
     const { rows } = await db.query(
-      `SELECT l.*
+      `SELECT l.*, ${LISTING_CARD_FIELDS}
        FROM listings l
+       ${LISTING_CARD_JOINS}
        WHERE ${where}
        ${orderBy}
        LIMIT $${p++} OFFSET $${p++}`,

@@ -28,6 +28,32 @@ function toNumber(raw: string): number {
   return Number(raw.replace(/[^\d]/g, ''));
 }
 
+const AMOUNT_SCALES: Readonly<Record<string, number>> = {
+  هزار: 1_000,
+  میلیون: 1_000_000,
+  ملیون: 1_000_000,
+  میلیارد: 1_000_000_000,
+  ملیارد: 1_000_000_000,
+};
+
+/** Parse «500 هزار», «2 میلیارد و 500 میلیون» or a plain number. */
+function parseAmountPhrase(phrase: string): number {
+  let total = 0;
+  let current = 0;
+  for (const token of phrase.split(/\s+/).filter(Boolean)) {
+    if (token === 'و') continue;
+    const scale = AMOUNT_SCALES[token];
+    if (scale !== undefined) {
+      total += (current || 1) * scale;
+      current = 0;
+      continue;
+    }
+    const value = Number(token.replace(/[,٬]/g, ''));
+    if (Number.isFinite(value)) current = value;
+  }
+  return total + current;
+}
+
 /** Deterministic, offline extraction of the filters shown in `intent`. */
 export function extractFilters(input: AiAssistantInput): AiFilter[] {
   const lastUser = [...input.messages].reverse().find((m) => m.role === 'user');
@@ -64,13 +90,41 @@ export function extractFilters(input: AiAssistantInput): AiFilter[] {
     push('yearTo', 'سال تا', String(Math.max(...years)));
   }
 
-  const priceRe = /(زیر|تا|کمتر\s*از|بالای|بیشتر\s*از|از)\s*(\d[\d,.]*)\s*(میلیون|ملیون|تومان)?/g;
-  for (const match of text.matchAll(priceRe)) {
-    const num = toNumber(match[2]);
-    if (!num || (num >= 1900 && num <= 2100 && !match[3])) continue;
-    const amount = /میلیون|ملیون/.test(match[3] || '') ? num * 1_000_000 : num;
-    const upper = /زیر|تا|کمتر/.test(match[1]);
-    push(upper ? 'priceMax' : 'priceMin', upper ? 'قیمت تا' : 'قیمت از', String(amount));
+  const pricePrefix = /(زیر|تا|کمتر\s*از|بالای|بیشتر\s*از|از)\s+/g;
+  const amountPattern =
+    /^(\d[\d,.]*(?:\s*(?:هزار|میلیون|ملیون|میلیارد|ملیارد))?(?:\s*و\s*\d[\d,.]*(?:\s*(?:هزار|میلیون|ملیون|میلیارد|ملیارد))?)*)/;
+  for (const match of text.matchAll(pricePrefix)) {
+    const rest = text.slice((match.index ?? 0) + match[0].length);
+    const amountMatch = amountPattern.exec(rest);
+    if (!amountMatch) continue;
+    const phrase = amountMatch[0].trim();
+    if (!phrase) continue;
+
+    const after = rest.slice(amountMatch[0].length).trimStart();
+    const currency = /^(تومان|تومن)(?=\s|$|[،؛,.!؟])/.exec(after)?.[1] ?? '';
+    const hasScale = /(?:هزار|میلیون|ملیون|میلیارد|ملیارد)/.test(phrase);
+    const amount = parseAmountPhrase(phrase);
+    if (!amount) continue;
+    // A bare «۵۰۰ تومان» is marketplace slang for a larger budget, but the
+    // missing scale is ambiguous. Do not emit a misleading deterministic
+    // filter; the model still sees the sentence and can clarify.
+    if (!hasScale && currency && amount < 1000) continue;
+    // Keep the existing year guard for a plain 4-digit number: Gregorian and
+    // Persian model years are not budgets.
+    if (
+      !hasScale &&
+      !currency &&
+      ((amount >= 1900 && amount <= 2100) || (amount >= 1300 && amount <= 1500))
+    ) {
+      continue;
+    }
+
+    const upper = /زیر|تا|کمتر/.test(match[1]!);
+    push(
+      upper ? 'priceMax' : 'priceMin',
+      upper ? 'قیمت تا' : 'قیمت از',
+      String(amount),
+    );
   }
 
   for (const [keyword, label] of Object.entries(CATEGORIES)) {

@@ -8,8 +8,12 @@ describe('ai validation', () => {
     const res = aiAssistantSchema.safeParse({
       messages: [userMessage(), { role: 'assistant', content: 'بله' }],
       context: { city: 'تهران' },
+      mode: 'voice',
     });
     expect(res.success).toBe(true);
+    expect(
+      aiAssistantSchema.safeParse({ messages: [userMessage()], mode: 'video' }).success,
+    ).toBe(false);
   });
 
   it('rejects 11 turns', () => {
