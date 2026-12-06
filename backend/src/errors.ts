@@ -19,6 +19,9 @@ const httpStatusMap: Record<ErrorCodeType, number> = {
   [ErrorCode.OTP_RATE_LIMITED]: 429,
   [ErrorCode.PASSWORD_TOO_WEAK]: 422,
   [ErrorCode.RESOURCE_CONFLICT]: 409,
+  [ErrorCode.STT_INVALID_AUDIO]: 400,
+  [ErrorCode.STT_UNAVAILABLE]: 503,
+  [ErrorCode.STT_TIMEOUT]: 504,
   [ErrorCode.INTERNAL_ERROR]: 500,
 };
 

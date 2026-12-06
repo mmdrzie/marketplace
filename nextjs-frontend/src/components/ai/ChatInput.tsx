@@ -3,10 +3,14 @@
 import { useState } from 'react';
 import type { KeyboardEvent, RefObject } from 'react';
 import { AnimatePresence, m } from 'framer-motion';
-import { ArrowUp, AudioLines, AudioWaveform, Mic, MicOff, Square } from 'lucide-react';
+import { ArrowUp, AudioLines, AudioWaveform, Loader2, Mic, MicOff, Square } from 'lucide-react';
 import type { AiVoiceStatus } from '@/types/ai';
 import type { CillaStatus } from '@/lib/cillaTts';
 import type { VoiceRecognitionError } from '@/hooks/useVoiceSession';
+import type {
+  ServerVoiceError,
+  ServerVoiceStatus,
+} from '@/hooks/useServerVoiceInput';
 import { CILLA_VOICE_LABELS, CILLA_VOICES, type CillaVoiceId } from '@/lib/cillaVoice';
 import { DUR, EASE } from '@/lib/motion';
 import { cn } from '@/lib/utils';
@@ -29,7 +33,15 @@ export interface ChatInputProps {
   voiceHint?: string | null;
   onVoiceToggle: () => void | Promise<void>;
   voiceLevel?: number;
+  /** Free Vosk hands-free fallback when Web Speech is unavailable. */
+  serverVoiceSupported?: boolean;
+  serverVoiceStatus?: ServerVoiceStatus;
+  serverVoiceError?: ServerVoiceError | null;
+  serverVoiceHint?: string | null;
+  onServerVoiceToggle?: () => void | Promise<void>;
   liveMode?: boolean;
+  /** Hands-free server conversation; answers use the local Persian voice. */
+  handsFree?: boolean;
   onLiveToggle?: () => void | Promise<void>;
   /** Local TTS readiness, shown as a short unobtrusive hint during a live call. */
   ttsStatus?: CillaStatus;
@@ -54,7 +66,13 @@ export function ChatInput({
   voiceHint = null,
   onVoiceToggle,
   voiceLevel = 0,
+  serverVoiceSupported = false,
+  serverVoiceStatus = 'idle',
+  serverVoiceError = null,
+  serverVoiceHint = null,
+  onServerVoiceToggle,
   liveMode = false,
+  handsFree = false,
   onLiveToggle,
   ttsStatus = 'idle',
   voiceId = 'parisa',
@@ -64,7 +82,19 @@ export function ChatInput({
   className,
 }: ChatInputProps) {
   const [focused, setFocused] = useState(false);
-  const voiceActive = voiceStatus === 'listening' || voiceStatus === 'transcribing';
+  const browserVoice =
+    voiceStatus === 'listening' || voiceStatus === 'transcribing';
+  const serverVoice = !voiceSupported && serverVoiceSupported;
+  const serverListening = serverVoice && serverVoiceStatus === 'listening';
+  const serverTranscribing = serverVoice && serverVoiceStatus === 'transcribing';
+  const serverWaiting = serverVoice && serverVoiceStatus === 'waiting';
+  const serverSessionActive =
+    serverListening || serverTranscribing || serverWaiting;
+  const serverBanner = serverListening || serverTranscribing;
+  const voiceActive = voiceSupported ? browserVoice : serverBanner;
+  const micActive = voiceSupported ? browserVoice : serverSessionActive;
+  const micAvailable = voiceSupported || serverVoiceSupported;
+  const showSpeechControls = liveMode || handsFree;
   const canSend = value.trim().length > 0 && !busy;
 
   const submit = async () => {
@@ -81,15 +111,24 @@ export function ChatInput({
     }
   };
 
-  const micLabel = !voiceSupported
-    ? 'میکروفون در این مرورگر پشتیبانی نمیشود'
-    : voiceActive
-      ? voiceRecognitionStarted
-        ? 'توقف گوش دادن'
-        : 'در حال آماده‌سازی میکروفون'
-      : voiceStatus === 'speaking'
-        ? 'توقف صحبت دستیار'
-        : 'شروع صحبت با دستیار';
+  const shownHint = serverVoice ? serverVoiceHint : voiceHint;
+  const shownError = serverVoice ? serverVoiceError : voiceError;
+
+  const micLabel = !micAvailable
+    ? 'ورودی صوتی در این مرورگر پشتیبانی نمی‌شود'
+    : serverTranscribing
+      ? 'در حال تبدیل صدا…'
+      : serverListening || serverWaiting
+        ? 'پایان مکالمه صوتی'
+        : voiceActive
+          ? voiceRecognitionStarted
+            ? 'توقف گوش دادن'
+            : 'در حال آماده‌سازی میکروفون'
+          : serverVoice
+            ? 'شروع مکالمه صوتی'
+            : voiceStatus === 'speaking'
+              ? 'توقف صحبت دستیار'
+              : 'شروع صحبت با دستیار';
 
   return (
     <div
@@ -127,7 +166,13 @@ export function ChatInput({
                   <span className="relative h-1.5 w-1.5 rounded-full bg-amber" />
                 </span>
                 <span>
-                  {voiceRecognitionStarted ? 'در حال گوش دادن…' : 'در حال آماده‌سازی…'}
+                  {serverTranscribing
+                    ? 'در حال تبدیل صدا…'
+                    : serverListening
+                      ? 'گوش می‌دهم… با کمی سکوت خودکار ارسال می‌شود'
+                      : voiceRecognitionStarted
+                        ? 'در حال گوش دادن…'
+                        : 'در حال آماده‌سازی…'}
                 </span>
               </div>
             </m.div>
@@ -159,23 +204,28 @@ export function ChatInput({
             />
             <m.button
               type="button"
-              onClick={() => void onVoiceToggle()}
-              disabled={!voiceSupported}
-              whileHover={reducedMotion || !voiceSupported ? undefined : { scale: 1.07 }}
+              onClick={() =>
+                void (voiceSupported ? onVoiceToggle() : onServerVoiceToggle?.())
+              }
+              disabled={!micAvailable}
+              aria-busy={serverTranscribing}
+              whileHover={reducedMotion || !micAvailable ? undefined : { scale: 1.07 }}
               whileTap={reducedMotion ? undefined : { scale: 0.92 }}
               aria-label={micLabel}
               title={micLabel}
               className={cn(
                 'absolute bottom-2 left-2 flex h-9 w-9 items-center justify-center rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber',
-                voiceActive
+                micActive
                   ? 'border-amber/50 bg-amber/15 text-amber'
                   : 'border-border-subtle bg-surface-2/60 text-muted-foreground hover:border-amber/40 hover:text-amber',
-                !voiceSupported && 'cursor-not-allowed opacity-40',
+                !micAvailable && 'cursor-not-allowed opacity-40',
               )}
             >
-              {!voiceSupported ? (
+              {!micAvailable ? (
                 <MicOff className="h-4 w-4" aria-hidden="true" />
-              ) : voiceActive ? (
+              ) : serverTranscribing ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : micActive ? (
                 <AudioLines className="h-4 w-4" aria-hidden="true" />
               ) : (
                 <Mic className="h-4 w-4" aria-hidden="true" />
@@ -270,7 +320,7 @@ export function ChatInput({
           <span>برای ارسال</span>
           <span aria-hidden="true">·</span>
           <span>Shift+Enter خط جدید</span>
-          {liveMode ? (
+          {showSpeechControls ? (
             <label className="mr-auto flex items-center gap-1">
               <span>صوت</span>
               <select
@@ -289,7 +339,10 @@ export function ChatInput({
           ) : null}
         </div>
 
-        {liveMode && ttsStatus !== 'idle' && ttsStatus !== 'ready' && ttsStatus !== 'speaking' ? (
+        {showSpeechControls &&
+        ttsStatus !== 'idle' &&
+        ttsStatus !== 'ready' &&
+        ttsStatus !== 'speaking' ? (
           <p className="px-1.5 pt-1 text-[10px] text-muted-foreground/80" role="status">
             {ttsStatus === 'loading'
               ? 'در حال آمادهسازی صدای فارسی…'
@@ -297,21 +350,21 @@ export function ChatInput({
           </p>
         ) : null}
 
-        {voiceHint ? (
+        {shownHint ? (
           <p
             role="status"
             className="mt-1 rounded-lg border border-border-subtle bg-surface-2/50 px-2 py-1.5 text-[11px] leading-relaxed text-muted-foreground"
           >
-            {voiceHint}
+            {shownHint}
           </p>
         ) : null}
 
-        {voiceError ? (
+        {shownError ? (
           <p
             role="alert"
             className="mt-1 rounded-lg border border-amber/25 bg-amber/5 px-2 py-1.5 text-[11px] leading-relaxed text-amber"
           >
-            {voiceError.message}
+            {shownError.message}
           </p>
         ) : null}
       </m.div>

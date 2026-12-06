@@ -61,6 +61,16 @@ class FakeCillaEngine implements CillaTtsEngine {
     this.handlers.onStatus?.(next);
   }
 
+  progress(percent: number): void {
+    this.handlers.onProgress?.({
+      percent,
+      loaded: percent,
+      total: 100,
+      file: 'weights',
+      cached: false,
+    });
+  }
+
   end(): void {
     this.handlers.onEnd?.();
   }
@@ -139,6 +149,22 @@ describe('useVoiceSession with the local Cilla engine', () => {
       Reflect.deleteProperty(window, name);
     }
     Reflect.deleteProperty(navigator, 'mediaDevices');
+  });
+
+  it('exposes first-run preparation progress and clears it when ready', async () => {
+    const { result } = renderHook(() =>
+      useVoiceSession({ onTranscript: vi.fn(), cilla: true, cillaEngine: engine }),
+    );
+    await act(async () => {});
+
+    act(() => engine.status('loading'));
+    expect(result.current.cillaStatus).toBe('loading');
+    act(() => engine.progress(37));
+    expect(result.current.cillaProgress?.percent).toBe(37);
+
+    act(() => engine.status('ready'));
+    expect(result.current.cillaStatus).toBe('ready');
+    expect(result.current.cillaProgress).toBeNull();
   });
 
   it('unlocks audio and starts loading the model synchronously on activation', () => {

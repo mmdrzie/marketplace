@@ -210,9 +210,126 @@ NEXT_PUBLIC_CILLA_TRACE_TEXT=1
   each piece Cilla speaks. Use this to find a word that is split or replaced.
 - All flags are development-only. They must never be enabled in production.
 
+## Free server STT fallback (Vosk)
+
+When Web Speech is missing or unusable, the browser switches to a continuous,
+hands-free server mode. One tap opens the microphone and the local VAD closes
+each utterance after about 0.8 s of silence; the clip is transcribed by the free
+local Vosk Persian model and enters the existing AI pipeline. There is no
+press-and-hold step: the loop pauses while the assistant thinks/speaks and
+re-arms automatically when the answer is delivered. A second tap ends the
+conversation and closes the microphone.
+
+```text
+browser getUserMedia + ScriptProcessor
+  -> local VAD (onset 80 ms, silence 800 ms)
+  -> 16 kHz mono PCM WAV
+  -> POST /api/v1/voice/transcribe
+  -> voice-stt/ (FastAPI + Vosk, CPU)
+  -> transcript into the existing onTranscript/AI pipeline
+  -> pause while thinking/speaking -> resume
+```
+
+- Limits: 60 seconds per clip (the browser submits at 55 s), 8 MB,
+  20 requests/minute per IP by default.
+- The Vosk model is `vosk-model-small-fa-0.42` (53 MB, Apache-2.0, ~300 MB RAM).
+- Audio and transcript text are not logged.
+- A failed transcription is reported inline and the loop keeps listening, so
+  one network hiccup does not end the conversation.
+- This is half-duplex: the microphone is paused while the assistant speaks, so
+  barge-in over the assistant's own voice still needs streaming STT (WebSocket
+  Vosk or faster-whisper). Browser Web Speech calls keep full barge-in.
+- Capture pauses while the tab is hidden.
+- If accuracy is insufficient on real noisy speech, the next step is a larger
+  Vosk model or faster-whisper large-v3 on a stronger server.
+
+### Spoken answers without Web Speech
+
+Speech output is independent of speech input. `useVoiceSession.speak()` no
+longer requires `SpeechRecognition`; on a browser that only lacks recognition
+(for example Firefox), the assistant still reads its answer:
+
+- Starting hands-free mode loads/unlocks the local Cilla Mini Persian voice
+  inside the click gesture; answers use it with the normal pacing controls.
+- The first activation shows a generic preparation dialog with the real
+  download percentage. It closes by itself when the voice is ready and never
+  names the engine or model files.
+- If the Cilla model is unavailable, `speechSynthesis` is the fallback.
+- If neither engine exists, the answer is text-only.
+- TTS never opens a second microphone stream; the meter loop is skipped when
+  no recogniser owns the mic.
+
+Setup:
+
+```bash
+cd voice-stt
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt   # Windows: .venv\Scripts\pip
+./download-model.sh                        # Windows: .\download-model.ps1
+./start.sh                                 # Windows: .\start.ps1
+```
+
+```env
+# backend/.env
+STT_SERVICE_URL=http://127.0.0.1:2700
+STT_MAX_BYTES=8000000
+STT_TIMEOUT_MS=20000
+VOICE_RATE_LIMIT=20
+VOICE_RATE_WINDOW=60
+```
+
+## Mobile testing over HTTPS
+
+`SpeechRecognition` and `getUserMedia` only work in a secure context. A phone
+opening `http://192.168.x.x:3000` is **not** a secure context, so voice input
+cannot work there by design. Use one HTTPS tunnel for the Next app and let Next
+proxy `/api` to the local backend:
+
+```env
+# nextjs-frontend/.env.local
+NEXT_PUBLIC_API_URL=
+API_PROXY_TARGET=http://localhost:4000
+NEXT_PUBLIC_DEV_ORIGINS=localhost,<tunnel-host>
+
+# backend/.env
+FRONTEND_URL=http://localhost:3000,https://<tunnel-host>
+```
+
+```bash
+cloudflared tunnel --url http://localhost:3000
+```
+
+Open the generated `https://<tunnel-host>` on the phone, use Android Chrome or
+iOS Safari, allow the microphone, and test. The same-origin proxy keeps cookies
+working and avoids CORS.
+
+If the microphone button is still disabled or an error appears, the message now
+distinguishes:
+
+- **insecure-context** — the page is not HTTPS/localhost.
+- **service-unavailable** — the browser exposes no `SpeechRecognition` (common
+  in in-app browsers, Firefox on Android and some iOS browsers).
+- **language-unsupported** — the device has no Persian `fa-IR` recogniser.
+- **permission-denied** / **mic-unavailable** — OS/browser permission.
+
+Only the last two are fixable by guidance. The first two on a secure page mean
+the browser cannot do on-device recognition, and a server-side STT fallback is
+required.
+
 ## Manual validation required
 
 Real Android/iOS, Bluetooth, speaker echo and noisy-room behavior still require
 physical-device testing. The local unit tests cover lifecycle, endpoint
 priorities, stop words, backchannels, seed reconciliation, multi-result joining,
-retry de-duplication and spoken-answer shaping, not acoustic performance.
+retry de-duplication and spoken-answer shaping, not acoustic performance. The
+free Vosk fallback was validated with a clean Persian sample (4.6 s clip,
+~0.8 s transcription), not with real noisy phone audio; measure its WER on
+real marketplace utterances before relying on it alone.
+
+The continuous server loop itself was exercised end to end in a desktop browser
+with a synthetic microphone and that sample: one tap started listening, the VAD
+closed the turn, Vosk returned the transcript, the assistant answered, the loop
+re-armed automatically, and a second tap stopped capture. The same run with
+`SpeechRecognition` removed confirmed that the answer was synthesized by Cilla
+and that no second microphone stream was opened. The remaining test is a real
+phone microphone in a normal room.

@@ -8,6 +8,7 @@ import { CircleAlert, Menu, Orbit, RotateCcw, Search } from 'lucide-react';
 import type { AiFilter, AiStatus } from '@/types/ai';
 import { useAssistantStream } from '@/hooks/useAssistantStream';
 import { useVoiceSession } from '@/hooks/useVoiceSession';
+import { useServerVoiceInput } from '@/hooks/useServerVoiceInput';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 import { DUR, EASE } from '@/lib/motion';
 import { cn } from '@/lib/utils';
@@ -25,6 +26,7 @@ import { IntentChips } from './IntentChips';
 import { MessageAssistant } from './MessageAssistant';
 import { MessageUser } from './MessageUser';
 import { NeuralCore } from './NeuralCore';
+import { PreparationDialog } from './PreparationDialog';
 import { ResultCarousel } from './ResultCarousel';
 import { SourceTracker } from './SourceTracker';
 
@@ -50,6 +52,17 @@ const SPEECH_SETTLE_MS = 220;
  * clause so Cilla can start speaking before a very long Persian sentence ends.
  */
 const FIRST_SPEECH_CHUNK_CHARS = 140;
+/**
+ * Let the TTS effect publish `speaking` before the server voice loop re-opens.
+ * Without this window the microphone could catch the first syllable of the
+ * assistant's own answer.
+ */
+const SERVER_VOICE_RESUME_DELAY_MS = 650;
+/**
+ * Some browsers never fire `onend` for speech synthesis. Without a bound, the
+ * hands-free loop would stay paused forever after the first answer.
+ */
+const SERVER_VOICE_SPEECH_WATCHDOG_MS = 25_000;
 
 function conversationKey(id: string): string {
   return `td-ai-assistant:conv:${id}`;
@@ -91,6 +104,9 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const [liveMode, setLiveMode] = useState(false);
   const [callChatRevealed, setCallChatRevealed] = useState(false);
+  const [pageHidden, setPageHidden] = useState(false);
+  /** Hands-free server mode uses the local Persian voice for answers. */
+  const [handsFreeSpeech, setHandsFreeSpeech] = useState(false);
   const [voiceId, setVoiceId] = useState<CillaVoiceId>(() => readCillaVoice());
 
   const {
@@ -134,6 +150,8 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
   const sendRef = useRef<(text: string) => Promise<void>>(async () => {});
   const voiceRef = useRef<ReturnType<typeof useVoiceSession> | null>(null);
   const busyRef = useRef(false);
+  /** Delayed re-arm of the continuous server loop after an answer. */
+  const serverResumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Load the conversation index after mount so SSR markup stays deterministic.
   useEffect(() => {
@@ -212,9 +230,26 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
     onTranscript: handleTranscript,
     onUserSpeech: handleUserSpeech,
     continuous: liveMode,
-    cilla: liveMode,
+    cilla: liveMode || handsFreeSpeech,
     voice: voiceId,
   });
+
+  const browserVoiceChecked = voice.supported || voice.error !== null;
+  const browserVoiceUnusable =
+    browserVoiceChecked &&
+    (!voice.supported ||
+      voice.error?.code === 'service-unavailable' ||
+      voice.error?.code === 'language-unsupported' ||
+      voice.error?.code === 'network' ||
+      voice.error?.code === 'start-failed' ||
+      voice.error?.code === 'recognition-ended');
+  const serverVoice = useServerVoiceInput({
+    onTranscript: handleTranscript,
+    enabled: browserVoiceUnusable,
+  });
+  const serverVoiceActive = serverVoice.supported && browserVoiceUnusable;
+  const inputVoiceSupported = voice.supported && !serverVoiceActive;
+
   const busy = BUSY_STATUSES.includes(status);
   // Stable primitives/callbacks: the `voice` object itself is recreated on
   // every render and must never be used as an effect dependency.
@@ -227,6 +262,9 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
   const setCallState = voice.setCallState;
   const partialTranscript = voice.partialTranscript;
   const voiceHint = voice.inputHint;
+  const serverVoiceStatus = serverVoice.status;
+  const serverVoicePause = serverVoice.pause;
+  const serverVoiceResume = serverVoice.resume;
 
   // Applied whenever the persisted selection changes (including after
   // hydration), without touching playback already in progress.
@@ -241,6 +279,78 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
   useEffect(() => {
     busyRef.current = busy;
   }, [busy]);
+
+  useEffect(() => {
+    const update = () => setPageHidden(document.hidden);
+    update();
+    document.addEventListener('visibilitychange', update);
+    return () => document.removeEventListener('visibilitychange', update);
+  }, []);
+
+  const clearServerResume = useCallback(() => {
+    if (serverResumeTimerRef.current !== null) {
+      clearTimeout(serverResumeTimerRef.current);
+      serverResumeTimerRef.current = null;
+    }
+  }, []);
+
+  // Hands-free server mode: the microphone is paused while the assistant is
+  // thinking or speaking, then re-armed automatically after the answer. A
+  // short delay lets the TTS effect move the voice session to `speaking`
+  // first, so the mic never records the assistant's own voice.
+  useEffect(() => {
+    if (!serverVoiceActive) return;
+    if (busy || pageHidden) {
+      clearServerResume();
+      serverVoicePause();
+      return;
+    }
+    if (voiceStatus === 'speaking') {
+      serverVoicePause();
+      if (serverResumeTimerRef.current === null) {
+        serverResumeTimerRef.current = setTimeout(() => {
+          serverResumeTimerRef.current = null;
+          if (busyRef.current) return;
+          // A stuck synthesis must not park the microphone forever.
+          if (voiceRef.current?.status === 'speaking') {
+            voiceRef.current.cancelSpeech();
+          }
+          if (typeof document !== 'undefined' && document.hidden) return;
+          serverVoiceResume();
+        }, SERVER_VOICE_SPEECH_WATCHDOG_MS);
+      }
+      return clearServerResume;
+    }
+    if (serverVoiceStatus !== 'waiting') return;
+    clearServerResume();
+    serverResumeTimerRef.current = setTimeout(() => {
+      serverResumeTimerRef.current = null;
+      if (busyRef.current) return;
+      if (voiceRef.current?.status === 'speaking') return;
+      if (typeof document !== 'undefined' && document.hidden) return;
+      serverVoiceResume();
+    }, SERVER_VOICE_RESUME_DELAY_MS);
+    return clearServerResume;
+  }, [
+    serverVoiceActive,
+    busy,
+    voiceStatus,
+    pageHidden,
+    serverVoiceStatus,
+    clearServerResume,
+    serverVoicePause,
+    serverVoiceResume,
+  ]);
+
+  useEffect(
+    () => () => {
+      if (serverResumeTimerRef.current !== null) {
+        clearTimeout(serverResumeTimerRef.current);
+        serverResumeTimerRef.current = null;
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     voiceRef.current = voice;
@@ -411,6 +521,9 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
   // When the local TTS engine failed, speech falls back to the browser; don't
   // hand the orb a silent analyser (the boundary-level meter is used instead).
   const speechAnalyser = voice.cillaStatus === 'error' ? null : voice.speechAnalyser;
+  const preparationOpen =
+    (liveMode || handsFreeSpeech) && voice.cillaStatus === 'loading';
+  const preparationPercent = voice.cillaProgress?.percent ?? null;
 
   useEffect(() => {
     const container = scrollRef.current;
@@ -549,6 +662,24 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
       voiceUsedRef.current = true;
     }
     void voice.toggle();
+  };
+
+  const handleServerVoiceToggle = () => {
+    if (!serverVoice.supported) return;
+    const starting = serverVoice.status === 'idle' || serverVoice.status === 'error';
+    if (starting) {
+      voiceUsedRef.current = true;
+      // A new hands-free conversation starts quietly.
+      voiceRef.current?.cancelSpeech();
+      setHandsFreeSpeech(true);
+      // Must run inside the click gesture: unlocks output audio and starts
+      // loading the local Persian voice for the answers.
+      voice.prepareSpeech();
+    } else {
+      setHandsFreeSpeech(false);
+      voiceRef.current?.cancelSpeech();
+    }
+    serverVoice.toggle();
   };
 
   const handleLiveToggle = () => {
@@ -782,15 +913,21 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
             busy={busy}
             onStop={stop}
             voiceStatus={voice.status}
-            voiceSupported={voice.supported}
+            voiceSupported={inputVoiceSupported}
             voiceRecognitionStarted={voice.recognitionStarted}
             voiceError={voiceError}
             voiceHint={voiceHint}
             onVoiceToggle={handleVoiceToggle}
-            voiceLevel={voice.level}
+            voiceLevel={inputVoiceSupported ? voice.level : serverVoice.level}
+            serverVoiceSupported={serverVoice.supported}
+            serverVoiceStatus={serverVoice.status}
+            serverVoiceError={serverVoice.error}
+            serverVoiceHint={serverVoice.hint}
+            onServerVoiceToggle={handleServerVoiceToggle}
             liveMode={liveMode}
+            handsFree={handsFreeSpeech}
             onLiveToggle={handleLiveToggle}
-            ttsStatus={liveMode ? voice.cillaStatus : 'idle'}
+            ttsStatus={liveMode || handsFreeSpeech ? voice.cillaStatus : 'idle'}
             voiceId={voiceId}
             onVoiceChange={handleVoiceChange}
             textareaRef={textareaRef}
@@ -826,6 +963,12 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
         collapsed={sidebarCollapsed}
         onCollapsedChange={setSidebarCollapsed}
         busy={busy}
+        reducedMotion={reducedMotion}
+      />
+
+      <PreparationDialog
+        open={preparationOpen}
+        percent={preparationPercent}
         reducedMotion={reducedMotion}
       />
 

@@ -115,5 +115,12 @@ export const config = {
     sendMessage: { limit: parseInt(process.env.MESSAGE_RATE_LIMIT || '60', 10), window: parseInt(process.env.MESSAGE_RATE_WINDOW || '60', 10) },
     articleView: { limit: parseInt(process.env.ARTICLE_VIEW_RATE_LIMIT || '30', 10), window: parseInt(process.env.ARTICLE_VIEW_RATE_WINDOW || '60', 10) },
     ai: { limit: parseInt(process.env.AI_RATE_LIMIT || '10', 10), window: parseInt(process.env.AI_RATE_WINDOW || '60', 10) },
+    voice: { limit: parseInt(process.env.VOICE_RATE_LIMIT || '20', 10), window: parseInt(process.env.VOICE_RATE_WINDOW || '60', 10) },
+  },
+
+  stt: {
+    serviceUrl: (process.env.STT_SERVICE_URL || 'http://127.0.0.1:2700').replace(/\/+$/, ''),
+    maxBytes: parseInt(process.env.STT_MAX_BYTES || '8000000', 10),
+    timeoutMs: parseInt(process.env.STT_TIMEOUT_MS || '20000', 10),
   },
 } as const;

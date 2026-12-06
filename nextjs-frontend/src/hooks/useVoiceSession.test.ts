@@ -69,6 +69,13 @@ function setUserAgent(value: string) {
   Object.defineProperty(navigator, 'userAgent', { value, configurable: true });
 }
 
+function setSecureContext(value: boolean) {
+  Object.defineProperty(window, 'isSecureContext', {
+    value,
+    configurable: true,
+  });
+}
+
 let getUserMedia: ReturnType<typeof vi.fn>;
 let track: { stop: ReturnType<typeof vi.fn> };
 let sampleValue: number;
@@ -100,6 +107,7 @@ describe('useVoiceSession', () => {
     MockRecognition.instances.length = 0;
     MockRecognition.throwOnStart = false;
     setUserAgent(desktopUserAgent);
+    setSecureContext(true);
     MockUtterance.instances.length = 0;
     sampleValue = 128; // silence
     track = { stop: vi.fn() };
@@ -156,7 +164,7 @@ describe('useVoiceSession', () => {
     Reflect.deleteProperty(navigator, 'mediaDevices');
   });
 
-  it('is unsupported and all actions are no-ops without Web Speech', async () => {
+  it('speaks answers without a recogniser but never opens the microphone', async () => {
     Reflect.deleteProperty(window, 'SpeechRecognition');
     const onTranscript = vi.fn();
     const { result } = renderHook(() => useVoiceSession({ onTranscript }));
@@ -167,16 +175,34 @@ describe('useVoiceSession', () => {
     await act(async () => {
       await result.current.start();
     });
-    act(() => {
-      result.current.speak('سلام');
-      result.current.cancelSpeech();
-      result.current.toggle();
-      result.current.stop();
-    });
     expect(MockRecognition.instances).toHaveLength(0);
     expect(getUserMedia).not.toHaveBeenCalled();
-    expect(synthesis.speak).not.toHaveBeenCalled();
+
+    act(() => {
+      result.current.speak('سلام');
+    });
+    expect(synthesis.speak).toHaveBeenCalledTimes(1);
+    expect(MockUtterance.instances.at(-1)?.lang).toBe('fa-IR');
+    expect(getUserMedia).not.toHaveBeenCalled();
+    expect(result.current.status).toBe('speaking');
+
+    act(() => {
+      result.current.cancelSpeech();
+    });
+    expect(synthesis.cancel).toHaveBeenCalled();
+    expect(result.current.status).toBe('interrupted');
+  });
+
+  it('explains that voice requires HTTPS on a non-secure page', async () => {
+    setSecureContext(false);
+    const { result } = renderHook(() =>
+      useVoiceSession({ onTranscript: vi.fn() }),
+    );
+    await act(async () => {});
+
+    expect(result.current.supported).toBe(false);
     expect(result.current.status).toBe('unsupported');
+    expect(result.current.error?.code).toBe('insecure-context');
   });
 
   it('starts fa-IR recognition with a real microphone level meter', async () => {

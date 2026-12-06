@@ -2,7 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AiVoiceStatus } from '@/types/ai';
-import { getCillaEngine, type CillaStatus, type CillaTtsEngine } from '@/lib/cillaTts';
+import {
+  getCillaEngine,
+  type CillaLoadProgress,
+  type CillaStatus,
+  type CillaTtsEngine,
+} from '@/lib/cillaTts';
 import { hasWordEvidence, isEchoLike, isExactEcho } from '@/lib/bargeIn';
 import {
   adaptiveSilenceMs,
@@ -337,6 +342,8 @@ export interface UseVoiceSessionReturn {
   prepareSpeech(): void;
   /** Status of the local engine, for a minimal UI hint. */
   cillaStatus: CillaStatus;
+  /** First-run download/preparation progress; null unless loading. */
+  cillaProgress: CillaLoadProgress | null;
   /** Select the voice for subsequent responses (never interrupts current audio). */
   setVoice(voice: string): void;
   /** Barge in: stop playback while keeping recognition/microphone alive. */
@@ -375,6 +382,7 @@ export function useVoiceSession({
   const [speechAnalyser, setSpeechAnalyser] = useState<AnalyserNode | null>(null);
   const [supported, setSupported] = useState(false);
   const [cillaStatus, setCillaStatus] = useState<CillaStatus>('idle');
+  const [cillaProgress, setCillaProgress] = useState<CillaLoadProgress | null>(null);
   const [callState, setCallStateState] = useState<VoiceCallState>('idle');
   const [recognitionStarted, setRecognitionStartedState] = useState(false);
   const [recognitionError, setRecognitionErrorState] =
@@ -509,17 +517,39 @@ export function useVoiceSession({
   });
 
   useEffect(() => {
-    const ok = getRecognitionCtor() !== null;
+    const secure =
+      typeof window === 'undefined' || window.isSecureContext !== false;
+    const hasApi = getRecognitionCtor() !== null;
+    const ok = secure && hasApi;
     supportedRef.current = ok;
     let cancelled = false;
     // Defer rendering updates until after hydration to avoid a mismatch.
     queueMicrotask(() => {
       if (cancelled) return;
       setSupported(ok);
-      if (ok) {
-        statusRef.current = 'idle';
-        setStatusState('idle');
+      if (!secure) {
+        // HTTP LAN pages (for example http://192.168.x.x:3000) cannot use the
+        // microphone or Web Speech. Say that explicitly instead of showing a
+        // misleading permission error.
+        setRecognitionErrorState({
+          code: 'insecure-context',
+          message: VOICE_ERROR_MESSAGES['insecure-context'],
+        });
+        statusRef.current = 'unsupported';
+        setStatusState('unsupported');
+        return;
       }
+      if (!hasApi) {
+        setRecognitionErrorState({
+          code: 'service-unavailable',
+          message: VOICE_ERROR_MESSAGES['service-unavailable'],
+        });
+        statusRef.current = 'unsupported';
+        setStatusState('unsupported');
+        return;
+      }
+      statusRef.current = 'idle';
+      setStatusState('idle');
     });
     return () => {
       cancelled = true;
@@ -1251,6 +1281,11 @@ export function useVoiceSession({
       onStatus: (next) => {
         cillaStatusRef.current = next;
         setCillaStatus(next);
+        // The preparation dialog is only for an active download.
+        if (next !== 'loading') setCillaProgress(null);
+      },
+      onProgress: (progress) => {
+        setCillaProgress(progress);
       },
       onSpeakingChange: (speaking) => {
         if (!speaking) return;
@@ -2587,7 +2622,10 @@ export function useVoiceSession({
 
   const speak = useCallback(
     (text: string, append = false, final = true) => {
-      if (!supportedRef.current || !text.trim()) return;
+      // Speech output is independent of speech input. A browser without
+      // SpeechRecognition (for example Firefox) may still play assistant
+      // answers through the local Cilla engine or `speechSynthesis`.
+      if (!text.trim()) return;
       // Shape assistant text for speech only. The displayed/stored message is
       // never mutated; code, URLs and Markdown are removed from this view.
       const spokenAnswer = toSpokenAnswer(text);
@@ -2623,8 +2661,10 @@ export function useVoiceSession({
         }
         changeStatus('speaking');
         cillaEngineRef.current.speak(speechText, currentVoiceRef.current);
-        // Android Chromium: keep the recogniser's capture exclusive.
-        if (!(continuousRef.current && deferMicRef.current)) {
+        // Android Chromium: keep the recogniser's capture exclusive. When the
+        // browser has no recogniser at all, never open a second microphone
+        // just to drive the output meter.
+        if (supportedRef.current && !(continuousRef.current && deferMicRef.current)) {
           void ensureMic().then((ok) => {
             if (ok && speakingRef.current) startLevelLoop('speaking');
           });
@@ -2712,7 +2752,7 @@ export function useVoiceSession({
           }
         }, duration);
       }
-      if (!(continuousRef.current && deferMicRef.current)) {
+      if (supportedRef.current && !(continuousRef.current && deferMicRef.current)) {
         void ensureMic().then((ok) => {
           if (ok && speakingRef.current) startLevelLoop('speaking');
         });
@@ -2834,6 +2874,7 @@ export function useVoiceSession({
     beginCall,
     prepareSpeech,
     cillaStatus,
+    cillaProgress,
     setVoice,
     interrupt,
     callState,

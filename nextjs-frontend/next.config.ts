@@ -29,6 +29,19 @@ const nextConfig: NextConfig = bundleAnalyzer({
   },
   allowedDevOrigins: (process.env.NEXT_PUBLIC_DEV_ORIGINS || 'localhost').split(',').map(s => s.trim()),
 
+  /**
+   * Dev-only same-origin API proxy for mobile/HTTPS testing:
+   *   API_PROXY_TARGET=http://localhost:4000
+   *   NEXT_PUBLIC_API_URL=
+   * A phone opens one HTTPS tunnel to Next; /api is forwarded to the backend,
+   * so cookies stay same-origin and CORS is not involved.
+   */
+  async rewrites() {
+    const target = (process.env.API_PROXY_TARGET || '').trim().replace(/\/+$/, '');
+    if (!target) return [];
+    return [{ source: '/api/:path*', destination: `${target}/api/:path*` }];
+  },
+
   async redirects() {
     return [
       {

@@ -51,8 +51,26 @@ interface CillaRuntime {
         voices: Record<string, string>;
         defaultVoice: string;
       };
+      onProgress?: (progress: {
+        file: string;
+        loaded: number;
+        total: number | null;
+        cached: boolean;
+      }) => void;
     }): Promise<CillaModel>;
   };
+}
+
+/**
+ * One preparation progress sample. `percent` is the aggregate across every
+ * file the runtime has reported so far; null when no total size is known.
+ */
+export interface CillaLoadProgress {
+  percent: number | null;
+  loaded: number;
+  total: number | null;
+  file: string;
+  cached: boolean;
 }
 
 type RuntimeLoader = () => Promise<CillaRuntime>;
@@ -72,6 +90,8 @@ export type CillaStatus = 'idle' | 'loading' | 'ready' | 'speaking' | 'error';
 
 export interface CillaTtsHandlers {
   onStatus?: (status: CillaStatus) => void;
+  /** Download/preparation progress, for a first-run loading dialog. */
+  onProgress?: (progress: CillaLoadProgress) => void;
   /** Fired once when playback actually starts / stops (for UI state only). */
   onSpeakingChange?: (speaking: boolean) => void;
   /** Fired once after a requested utterance has finished (or produced no audio). */
@@ -259,6 +279,60 @@ class CillaBrowserEngine implements CillaTtsEngine {
             /* webpackIgnore: true */ `${VENDOR_BASE}/index.js`
           )) as CillaRuntime);
 
+      // The runtime reports per-file progress. The weights file is the only
+      // large one, so ask the server for its exact size first; otherwise a
+      // small file finishing first could make the bar jump to 100% and then
+      // fall back when the weights start.
+      let expectedBytes: number | null = null;
+      try {
+        const head = await fetch(`${MODEL_BASE}/model.safetensors`, {
+          method: 'HEAD',
+        });
+        if (head.ok) {
+          const length = Number(head.headers.get('content-length'));
+          if (Number.isFinite(length) && length > 0) expectedBytes = length;
+        }
+      } catch {
+        // A server without HEAD support still gets aggregate progress below.
+      }
+
+      const fileTotals = new Map<string, number>();
+      const fileLoaded = new Map<string, number>();
+      let lastLoaded = 0;
+      let lastTotal = 0;
+      const reportProgress = (update: {
+        file: string;
+        loaded: number;
+        total: number | null;
+        cached: boolean;
+      }): void => {
+        const total = Math.max(update.total ?? update.loaded, update.loaded);
+        fileTotals.set(update.file, total);
+        fileLoaded.set(update.file, update.loaded);
+        let aggregateLoaded = 0;
+        let aggregateTotal = 0;
+        for (const [file, size] of fileTotals) {
+          aggregateTotal += size;
+          aggregateLoaded += Math.min(fileLoaded.get(file) ?? 0, size);
+        }
+        const denominator = expectedBytes ?? aggregateTotal;
+        const loaded = expectedBytes
+          ? Math.min(aggregateLoaded, expectedBytes)
+          : aggregateLoaded;
+        lastLoaded = loaded;
+        lastTotal = denominator;
+        const percent =
+          denominator > 0
+            ? Math.min(99, Math.round((loaded / denominator) * 100))
+            : null;
+        this.handlers.onProgress?.({
+          ...update,
+          loaded,
+          total: denominator > 0 ? denominator : null,
+          percent,
+        });
+      };
+
       const tokenizerResponse = await fetch(`${MODEL_BASE}/tokenizer.json`);
       if (!tokenizerResponse.ok) {
         throw new Error(`tokenizer.json: ${tokenizerResponse.status}`);
@@ -282,6 +356,15 @@ class CillaBrowserEngine implements CillaTtsEngine {
           voices,
           defaultVoice: this.voice,
         },
+        onProgress: reportProgress,
+      });
+      // Keep 99% until the worker is actually ready, then close the dialog.
+      this.handlers.onProgress?.({
+        file: 'ready',
+        loaded: lastLoaded || 1,
+        total: lastTotal || 1,
+        percent: 100,
+        cached: false,
       });
       this.setStatus('ready');
     })();

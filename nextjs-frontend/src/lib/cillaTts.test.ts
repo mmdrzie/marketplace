@@ -7,7 +7,7 @@ vi.mock('./cilla/persian', () => ({
   cleanStart: vi.fn((pcm: Float32Array) => pcm),
 }));
 
-import { createCillaEngine } from './cillaTts';
+import { createCillaEngine, type CillaLoadProgress } from './cillaTts';
 
 interface LoadOptions {
   lang: string;
@@ -20,6 +20,12 @@ interface LoadOptions {
     voices: Record<string, string>;
     defaultVoice: string;
   };
+  onProgress?: (progress: {
+    file: string;
+    loaded: number;
+    total: number | null;
+    cached: boolean;
+  }) => void;
 }
 
 class FakeStream {
@@ -202,6 +208,58 @@ describe('cillaTts engine', () => {
     expect(options.model.defaultVoice).toBe('parisa');
     expect(statuses).toEqual(['loading', 'ready']);
     expect(vi.mocked(fetch)).toHaveBeenCalledWith('/model/tokenizer.json');
+  });
+
+  it('reports preparation progress and finishes at 100%', async () => {
+    vi.mocked(fetch).mockImplementation(async (_input, init) => {
+      if (init?.method === 'HEAD') {
+        return {
+          ok: true,
+          headers: { get: () => '100' },
+        } as unknown as Response;
+      }
+      return {
+        ok: true,
+        json: async () => ({ model: { vocab: {}, merges: [] } }),
+      } as Response;
+    });
+    const progress: CillaLoadProgress[] = [];
+    const runtime = {
+      PhononTTS: {
+        load: vi.fn(async (options: LoadOptions) => {
+          options.onProgress?.({
+            file: 'tokenizer',
+            loaded: 10,
+            total: 10,
+            cached: true,
+          });
+          options.onProgress?.({
+            file: 'weights',
+            loaded: 25,
+            total: 100,
+            cached: false,
+          });
+          options.onProgress?.({
+            file: 'weights',
+            loaded: 100,
+            total: 100,
+            cached: false,
+          });
+          return new FakePhononTTS();
+        }),
+      },
+    };
+    const engine = createCillaEngine(undefined, async () => runtime);
+    engine.setHandlers({ onProgress: (sample) => progress.push(sample) });
+
+    await engine.load();
+
+    // The preflight size keeps the small tokenizer from claiming 100%.
+    expect(progress[0]?.percent).toBe(10);
+    expect(progress.some((sample) => sample.percent === 35)).toBe(true);
+    expect(progress.some((sample) => sample.percent === 99)).toBe(true);
+    expect(progress.at(-1)).toMatchObject({ percent: 100, total: 100 });
+    expect(engine.ready()).toBe(true);
   });
 
   it('unlocks Web Audio synchronously and resumes a suspended context', async () => {
