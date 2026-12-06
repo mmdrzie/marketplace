@@ -35,12 +35,11 @@ curl https://<api-host>/api/v1/voice/health
 
 ## Render
 
-1. New **Web Service** from the repository.
-2. Root directory: `voice-stt`; Runtime: **Docker**.
-3. Plan: free is enough for testing, but it sleeps after inactivity and the
-   first request then waits for a cold start.
-4. Health check path: `/health`.
-5. Copy the service URL and set these on the **API** host:
+The repo includes `render.yaml`, so the fastest path is:
+
+1. Render Dashboard → **New** → **Blueprint** → select this repository.
+2. Apply the blueprint (`marketplace-voice-stt`, Docker, free plan).
+3. Copy the service URL and set these on the **API** host:
 
 ```env
 STT_SERVICE_URL=https://<render-service>.onrender.com
@@ -48,12 +47,15 @@ STT_TIMEOUT_MS=60000
 STT_SHARED_SECRET=<random secret>
 ```
 
-Set the same `STT_SHARED_SECRET` on the STT host. The API sends it as
-`X-STT-Secret`; when empty, the sidecar accepts unauthenticated requests (fine
-on a private network, not on a public URL).
+Set the same `STT_SHARED_SECRET` on the Render service (the blueprint asks for
+it). The API sends it as `X-STT-Secret`; when empty, the sidecar accepts
+unauthenticated requests (fine on a private network, not on a public URL).
 
 The 60 s timeout covers a cold start. Redeploy the API and check
 `/api/v1/voice/health`.
+
+Manual alternative: New **Web Service** → root `voice-stt` → Runtime **Docker**
+→ health check `/health`. Do not override `PORT`; Render injects it.
 
 ## Railway
 

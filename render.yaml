@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: marketplace-voice-stt
+    runtime: docker
+    plan: free
+    dockerContext: ./voice-stt
+    dockerfilePath: ./voice-stt/Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: STT_MAX_SECONDS
+        value: "60"
+      # Optional: set the same value on the Vercel API.
+      - key: STT_SHARED_SECRET
+        sync: false
