@@ -74,3 +74,12 @@
 - **ListingCard:** پراپ اختیاری `enableViewTransition` تا کارت‌های کلون نام `view-transition` تکراری نگیرند.
 - **globals.css:** کیفریم/یوتیلیتی `animate-carousel-progress`.
 - **تأیید:** `tsc` ✓ `eslint` ✓؛ حلقه ۰→۵→کلون→۰ و prev از ۰ تست شد؛ reduced-motion بدون اسلاید خودکار؛ اسکرین‌شات‌ها: `docs/design/screenshots/home-carousel-*.png`.
+
+## AI Orb Button — روی سایت (final)
+- **دسکتاپ (Windows):** `AiOrbButton` در `app/(public)/page.tsx`؛ لینک `fixed` پایین-چپ با اندازهٔ **۱۰۴px** (bottom 80px، بالاتر از dev indicator نکست)، بدون بک‌گراند، فقط در صفحهٔ اصلی؛ hover/active scale و focus-visible.
+- **موبایل:** orb از صفحه حذف شد و به **وسط `MobileIslandNav`** رفت (۶۰px؛ ۵۲px زیر ۳۸۰ و ۴۸px زیر ۳۴۰). ترتیب: خانه، جستجو، **orb**، سریع، پروفایل؛ در ۳۹۰/۳۶۰/۳۲۰ تست شد که دقیقاً center است و overflow ندارد. برچسب «دستیار»، بدون بک‌گراند، لینک به `/ai`، و در خود `/ai` مخفی می‌شود (جلوگیری از self-link و WebGL دوم). اسکرول‌هینت موبایلِ هیرو `hidden md:block` شد تا با orb وسط تلاقی نکند.
+- **معماری orb:** `OrbCanvas` مشترک (فقط idle) ساخته شد و هم دکمهٔ دسکتاپ و هم ناور موبایل از آن استفاده می‌کنند. `useMediaQuery` (useSyncExternalStore) تضمین می‌کند در هر viewport فقط یک نمونهٔ WebGL mount شود: دسکتاپ fixed، موبایل ناور. همان `OrbEngine` اصلی بدون تغییر؛ audio/drag/tap/typing/state وصل نیست؛ `uDark` از تم و `prefers-reduced-motion` فعال.
+- **CSS:** در `globals.css` کلاس‌های `.floating-nav__orb`، `.floating-nav--auth` (فاصلهٔ ۶ آیتمی در حالت لاگین) و breakpointهای ۳۸۰/۳۴۰ اضافه شد. در حالت لاگین، FAB «ثبت آگهی» هم در نوار می‌ماند؛ اگر لازم است orb تنها وسط باشد، FAB باید جابه‌جا/حذف شود.
+- **دست‌نزدن به منبع:** `lib/orb/*`، `NeuralCore*` و `/ai/page.tsx` بدون تغییر. `tsc --noEmit` ✓ و `eslint --max-warnings 0` روی فایل‌های تغییر‌یافته ✓؛ کلیک دسکتاپ و orb وسط موبایل هر دو به `/ai` رفتند؛ ناور در `/ai` بدون orb مرکزی است.
+- **Screenshots:** `docs/design/screenshots/home-ai-orb-light.png`، `-dark.png`، `-mobile-light.png`، `-mobile-dark.png`، `-mobile-nav-light.png`، `-mobile-nav-dark.png`، `-closeup-light.png`، `-closeup-dark.png` (dev indicator برای اسکرین‌شات مخفی شد).
+- **Prototype مستقل:** `docs/design/prototype/ai-orb-button.html` به‌عنوان مرجع شکل باقی مانده؛ دلیورابل اصلی همان کامپوننت سایت است.

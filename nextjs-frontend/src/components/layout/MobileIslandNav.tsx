@@ -6,6 +6,8 @@ import { usePathname } from 'next/navigation';
 import { useIsAuthenticated } from '@/store/authStore';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { useCommandPalette } from '@/components/common/CommandPalette';
+import { OrbCanvas } from '@/components/ai/OrbCanvas';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 function SvgIcon({ children, className = 'h-5 w-5' }: { children: React.ReactNode; className?: string }) {
   return (
@@ -58,6 +60,8 @@ const ICONS: Record<string, React.ReactNode> = {
 export function MobileIslandNav({ menuOpen, setMenuOpen }: { menuOpen: boolean; setMenuOpen: (v: boolean) => void }) {
   const isAuthenticated = useIsAuthenticated();
   const pathname = usePathname();
+  const isMobile = useMediaQuery('(max-width: 767px)');
+  const isAiPage = pathname === '/ai' || pathname.startsWith('/ai/');
   const { open: openPalette } = useCommandPalette();
 
   const isActive = (path: string) => {
@@ -142,7 +146,7 @@ export function MobileIslandNav({ menuOpen, setMenuOpen }: { menuOpen: boolean; 
 
       {/* Floating Bottom Nav */}
       <div className="md:hidden fixed bottom-6 inset-x-0 z-20 flex justify-center px-4">
-        <div className="floating-nav">
+        <div className={`floating-nav ${isAuthenticated ? 'floating-nav--auth' : ''}`}>
           <Link
             href="/"
             className={`floating-nav__btn ${isActive('/') ? 'active' : ''}`}
@@ -162,6 +166,24 @@ export function MobileIslandNav({ menuOpen, setMenuOpen }: { menuOpen: boolean; 
             </div>
             <span className="floating-nav__label">جستجو</span>
           </Link>
+
+          {!isAiPage && (isMobile ? (
+            <Link
+              href="/ai"
+              aria-label="باز کردن دستیار هوشمند"
+              className={`floating-nav__btn ${isActive('/ai') ? 'active' : ''}`}
+            >
+              <span className="floating-nav__orb">
+                <OrbCanvas />
+              </span>
+              <span className="floating-nav__label">دستیار</span>
+            </Link>
+          ) : (
+            <span className="floating-nav__btn" aria-hidden="true">
+              <span className="floating-nav__orb" />
+              <span className="floating-nav__label">دستیار</span>
+            </span>
+          ))}
 
           {isAuthenticated && (
             <Link href="/dashboard/listings/new" className="floating-nav__btn floating-nav__fab">

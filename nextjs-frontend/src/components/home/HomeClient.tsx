@@ -163,7 +163,7 @@ export default function HomeClient({ initialCategories, initialListings, initial
         </div>
 
         {/* scroll hint */}
-        <div className="animate-fade-in absolute bottom-8 left-1/2 -translate-x-1/2" style={{ animationDelay: '1.4s', animationFillMode: 'both' }}>
+        <div className="animate-fade-in absolute bottom-8 left-1/2 -translate-x-1/2 hidden md:block" style={{ animationDelay: '1.4s', animationFillMode: 'both' }}>
           <div className="w-6 h-10 rounded-full border-2 border-border flex items-start justify-center p-1.5" style={{ animation: 'scrollHint 1.8s ease-in-out infinite' }}>
             <div className="w-1 h-2 rounded-full bg-primary" />
           </div>

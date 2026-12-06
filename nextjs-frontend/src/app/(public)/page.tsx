@@ -1,4 +1,5 @@
 import HomeClient from '@/components/home/HomeClient';
+import { AiOrbButton } from '@/components/ai/AiOrbButton';
 import api, { apiGet } from '@/lib/api';
 import type { Category, Listing } from '@/types';
 import type { Content } from '@/types/content';
@@ -27,11 +28,14 @@ export default async function HomePage() {
   ]);
 
   return (
-    <HomeClient
-      initialCategories={categories}
-      initialListings={listings}
-      initialContents={contents}
-      initialStats={stats}
-    />
+    <>
+      <HomeClient
+        initialCategories={categories}
+        initialListings={listings}
+        initialContents={contents}
+        initialStats={stats}
+      />
+      <AiOrbButton />
+    </>
   );
 }
