@@ -76,7 +76,7 @@ S3_ACCESS_KEY=<from Storage → S3 connection>
 S3_SECRET_KEY=<from Storage → S3 connection>
 S3_BUCKET=marketplace-images
 S3_REGION=<region shown in the dashboard>
-S3_ENDPOINT=https://<project-ref>.supabase.co/storage/v1/s3
+S3_ENDPOINT=https://<project-ref>.storage.supabase.co/storage/v1/s3
 S3_PUBLIC_URL=https://<project-ref>.supabase.co/storage/v1/object/public/marketplace-images
 ```
 
