@@ -29,7 +29,14 @@ export async function getDb(): Promise<DbPool> {
         connectionString: config.database.url,
         min: config.database.poolMin,
         max: config.database.poolMax,
-        ssl: { rejectUnauthorized: false },
+        // Supabase (and other managed providers) terminate TLS with their own
+        // CA; local Postgres has no TLS at all.
+        ssl: config.database.ssl ? { rejectUnauthorized: false } : undefined,
+        // Serverless platforms reuse warm invocations; keep idle connections
+        // short so Supavisor does not hold slots for dead functions.
+        idleTimeoutMillis: 30_000,
+        connectionTimeoutMillis: 10_000,
+        application_name: 'marketplace-api',
       });
 
       p.on('error', (err) => {
@@ -45,9 +52,9 @@ export async function getDb(): Promise<DbPool> {
 }
 
 export async function getRawPool(): Promise<import('pg').Pool> {
+  // eslint-disable-next-line no-restricted-syntax -- this module owns the pool
   await getDb();
-  const pg = await import('pg');
-  // pool قبلاً مقداردهی شده
+  // pool was initialised by getDb() above
   return pool as unknown as import('pg').Pool;
 }
 
@@ -61,6 +68,7 @@ export async function closeDb(): Promise<void> {
 
 export async function checkConnection(): Promise<boolean> {
   try {
+    // eslint-disable-next-line no-restricted-syntax -- health check, not a repository
     const db = await getDb();
     await db.query('SELECT 1');
     return true;

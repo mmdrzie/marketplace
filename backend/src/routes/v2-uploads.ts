@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { auth } from '../middleware/auth.js';
 import { config } from '../config/index.js';
 import { AppError } from '../errors.js';
+import { publicObjectUrl } from '../utils/storagePublicUrl.js';
 
 const router = new Hono();
 
@@ -11,14 +12,20 @@ const ALLOWED_UPLOAD_TYPES = new Set([
 
 router.post('/presigned', auth(), async (c) => {
   const body = await c.req.json().catch(() => ({}));
-  const { filename, contentType } = body as { filename?: string; contentType?: string };
+  // Accept both spellings (legacy clients sent `content_type`).
+  const { filename, contentType, content_type } = body as {
+    filename?: string;
+    contentType?: string;
+    content_type?: string;
+  };
+  const mime = (contentType || content_type || '').trim();
 
   if (!filename) throw AppError.validation('Filename is required');
   if (filename.includes('/') || filename.includes('\\') || filename.includes('..') || filename.startsWith('.')) {
     throw AppError.validation('Invalid filename');
   }
-  if (!/^[\w.\-]+$/.test(filename)) throw AppError.validation('Invalid filename');
-  if (contentType && !ALLOWED_UPLOAD_TYPES.has(contentType)) throw AppError.validation('Unsupported content type');
+  if (!/^[\w.-]+$/.test(filename)) throw AppError.validation('Invalid filename');
+  if (mime && !ALLOWED_UPLOAD_TYPES.has(mime)) throw AppError.validation('Unsupported content type');
 
   const objectKey = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}-${filename}`;
 
@@ -32,14 +39,14 @@ router.post('/presigned', auth(), async (c) => {
   const s3 = new S3Client({
     region: config.storage.s3.region, endpoint: config.storage.s3.endpoint,
     credentials: { accessKeyId: config.storage.s3.accessKey, secretAccessKey: config.storage.s3.secretKey },
-    forcePathStyle: true,
+    forcePathStyle: config.storage.s3.forcePathStyle,
   });
   const uploadUrl = await getSignedUrl(s3, new PutObjectCommand({
     Bucket: config.storage.s3.bucket, Key: objectKey,
-    ContentType: contentType || 'application/octet-stream',
+    ContentType: mime || 'application/octet-stream',
   }), { expiresIn: 3600 });
 
-  return c.json({ data: { upload_url: uploadUrl, method: 'PUT', object_key: objectKey, public_url: `${config.storage.s3.endpoint}/${config.storage.s3.bucket}/${objectKey}` } });
+  return c.json({ data: { upload_url: uploadUrl, method: 'PUT', object_key: objectKey, public_url: publicObjectUrl(config.storage.s3, objectKey) } });
 });
 
 export { router as uploadV2Router };

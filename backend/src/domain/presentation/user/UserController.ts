@@ -1,6 +1,20 @@
 import type { Context } from 'hono';
 import { authService } from '../../services/auth.js';
 import { setRefreshCookie, clearRefreshCookie, getRefreshTokenFromCookie } from '../auth/authCookies.js';
+import { config } from '../../../config/index.js';
+import { publicObjectUrl } from '../../../utils/storagePublicUrl.js';
+
+/**
+ * `avatar` is rendered as an <img src> everywhere, so a bare storage key has to
+ * become a URL at write time. Absolute URLs (Google avatars) pass through.
+ */
+function resolveAvatarUrl(objectKey: string): string {
+  if (/^(https?:)?\/\//.test(objectKey) || objectKey.startsWith('/')) return objectKey;
+  if (config.storage.provider === 'local' || !config.storage.s3.endpoint) {
+    return `/uploads/${objectKey}`;
+  }
+  return publicObjectUrl(config.storage.s3, objectKey);
+}
 
 function clientMeta(c: Context) {
   return {
@@ -127,7 +141,7 @@ export class UserController {
   async updateAvatar(c: Context): Promise<Response> {
     const user = c.get('user');
     const { object_key } = await c.req.json();
-    const profile = await authService.updateProfile(user.id, { avatar: object_key });
+    const profile = await authService.updateProfile(user.id, { avatar: resolveAvatarUrl(object_key) });
     return c.json({ success: true, data: profile });
   }
 

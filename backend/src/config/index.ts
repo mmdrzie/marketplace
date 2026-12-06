@@ -1,3 +1,20 @@
+/**
+ * Managed Postgres (Supabase, Neon, RDS…) requires TLS; the local
+ * docker-compose database does not. DB_SSL can force either way, otherwise the
+ * host decides so a developer never has to configure this locally.
+ */
+function resolveDbSsl(flag: string | undefined, url: string | undefined): boolean {
+  if (flag === 'true') return true;
+  if (flag === 'false') return false;
+  if (!url) return false;
+  try {
+    const host = new URL(url).hostname;
+    return !['localhost', '127.0.0.1', '::1', 'postgres', 'db'].includes(host);
+  } catch {
+    return true;
+  }
+}
+
 export const config = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: parseInt(process.env.PORT || '4000', 10),
@@ -7,6 +24,11 @@ export const config = {
 
   database: {
     url: process.env.DATABASE_URL,
+    // Session/direct connection used only by the migration runner. Supavisor's
+    // transaction pooler (port 6543) cannot hold advisory locks across
+    // statements, so migrations need port 5432 (or a direct connection).
+    directUrl: process.env.DIRECT_URL || process.env.DATABASE_URL,
+    ssl: resolveDbSsl(process.env.DB_SSL, process.env.DATABASE_URL),
     poolMin: parseInt(process.env.DB_POOL_MIN || '2', 10),
     poolMax: parseInt(process.env.DB_POOL_MAX || '10', 10),
   },
@@ -43,6 +65,11 @@ export const config = {
       secretKey: process.env.S3_SECRET_KEY || '',
       bucket: process.env.S3_BUCKET || 'marketplace-images',
       endpoint: process.env.S3_ENDPOINT || '',
+      // Public base for direct links. Supabase needs its object path here:
+      // https://<ref>.supabase.co/storage/v1/object/public/<bucket>
+      publicBaseUrl: process.env.S3_PUBLIC_URL || '',
+      // Path-style addressing is required by Supabase Storage and MinIO.
+      forcePathStyle: process.env.S3_FORCE_PATH_STYLE !== 'false',
       region: process.env.S3_REGION || 'ir-thr-at1',
     },
   },

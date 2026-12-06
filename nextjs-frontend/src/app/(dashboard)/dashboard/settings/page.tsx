@@ -119,7 +119,7 @@ export default function SettingsPage() {
     setAvatarPreview(url);
     setAvatarUploading(true);
     try {
-      const presigned = await api.post('/upload/presigned', { filename: file.name, content_type: file.type, size: file.size });
+      const presigned = await api.post('/upload/presigned', { filename: file.name, contentType: file.type, size: file.size });
       const { upload_url, object_key } = presigned.data.data;
       await fetch(upload_url, { method: 'PUT', headers: { 'Content-Type': file.type }, body: file });
       const res = await api.post('/me/avatar', { object_key });

@@ -1,7 +1,9 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  entry: ['src/app.ts'],
+  // app.ts is what Vercel's api/index.ts imports; index.ts boots the standalone
+  // Node server (`npm start`) for Render/Railway/Fly/VPS deployments.
+  entry: ['src/app.ts', 'src/index.ts'],
   format: 'esm',
   outDir: 'dist',
   clean: true,

@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { auth } from '../middleware/auth.js';
 import { config } from '../config/index.js';
 import { AppError } from '../errors.js';
+import { publicObjectUrl } from '../utils/storagePublicUrl.js';
 
 const router = new Hono();
 
@@ -16,7 +17,14 @@ const ALLOWED_UPLOAD_TYPES = new Set([
 
 router.post('/presigned', auth(), async (c) => {
   const body = await c.req.json().catch(() => ({}));
-  const { filename, contentType } = body as { filename?: string; contentType?: string };
+  // `content_type` is the key the dashboard/ImageUploader used before the
+  // generic DocumentUploader; accept both so old clients keep working.
+  const { filename, contentType, content_type } = body as {
+    filename?: string;
+    contentType?: string;
+    content_type?: string;
+  };
+  const mime = (contentType || content_type || '').trim();
 
   if (!filename) throw AppError.validation('Filename is required');
 
@@ -24,11 +32,11 @@ router.post('/presigned', auth(), async (c) => {
   if (filename.includes('/') || filename.includes('\\') || filename.includes('..') || filename.startsWith('.')) {
     throw AppError.validation('Invalid filename');
   }
-  if (!/^[\w.\-]+$/.test(filename)) {
+  if (!/^[\w.-]+$/.test(filename)) {
     throw AppError.validation('Invalid filename');
   }
 
-  if (contentType && !ALLOWED_UPLOAD_TYPES.has(contentType)) {
+  if (mime && !ALLOWED_UPLOAD_TYPES.has(mime)) {
     throw AppError.validation('Unsupported content type');
   }
 
@@ -59,7 +67,7 @@ router.post('/presigned', auth(), async (c) => {
       accessKeyId: config.storage.s3.accessKey,
       secretAccessKey: config.storage.s3.secretKey,
     },
-    forcePathStyle: true,
+    forcePathStyle: config.storage.s3.forcePathStyle,
   });
 
   const objectKey = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}-${filename}`;
@@ -67,7 +75,8 @@ router.post('/presigned', auth(), async (c) => {
   const command = new PutObjectCommand({
     Bucket: config.storage.s3.bucket,
     Key: objectKey,
-    ContentType: contentType || 'application/octet-stream',
+    // The browser PUTs the same header; a mismatch invalidates the signature.
+    ContentType: mime || 'application/octet-stream',
   });
 
   const uploadUrl = await getSignedUrl(s3, command, { expiresIn: 3600 });
@@ -78,7 +87,7 @@ router.post('/presigned', auth(), async (c) => {
       upload_url: uploadUrl,
       method: 'PUT',
       object_key: objectKey,
-      public_url: `${config.storage.s3.endpoint}/${config.storage.s3.bucket}/${objectKey}`,
+      public_url: publicObjectUrl(config.storage.s3, objectKey),
     },
   });
 });
