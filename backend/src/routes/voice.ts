@@ -122,6 +122,9 @@ router.post('/transcribe', rateLimiter('voice'), async (c) => {
       headers: {
         'Content-Type': 'audio/wav',
         'X-Request-Id': requestId,
+        ...(config.stt.sharedSecret
+          ? { 'X-STT-Secret': config.stt.sharedSecret }
+          : {}),
       },
       body,
       signal: controller.signal,

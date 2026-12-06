@@ -8,6 +8,8 @@ speech API is used.
 - Runtime: Python + Vosk, CPU only, about 300 MB RAM
 - Endpoint: `POST /transcribe` with `Content-Type: audio/wav`
 - Health: `GET /health`
+- Deployment: see [`docs/voice-stt-deployment.md`](../docs/voice-stt-deployment.md)
+  (Vercel Functions cannot host this process)
 
 ## Setup
 
@@ -29,6 +31,23 @@ python3 -m venv .venv
 
 The model directory can be overridden with `STT_MODEL_DIR`; the maximum clip
 length with `STT_MAX_SECONDS` (default 60).
+
+## Docker
+
+```bash
+docker build -t marketplace-stt .
+docker run --rm -p 2700:2700 marketplace-stt
+```
+
+The image bakes the model in at build time. On Render/Railway the platform
+injects `PORT`; on Hugging Face Spaces set `PORT=7860`.
+
+## Shared secret
+
+On a public host, set `STT_SHARED_SECRET` to a random value on both this service
+and the API. `/transcribe` then requires `X-STT-Secret`; `/health` stays public.
+When the variable is empty, the sidecar accepts unauthenticated requests, which
+is only appropriate on a private network.
 
 ## Contract
 

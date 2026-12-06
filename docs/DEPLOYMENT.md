@@ -11,8 +11,15 @@ wired for that) or on any Node host.
 browser ──> Next.js (Vercel) ──> Hono API (Vercel Function / Render / VPS)
                                      │
                                      ├─> Supabase Postgres  (Supavisor :6543)
-                                     └─> Supabase Storage   (S3-compatible)
+                                     ├─> Supabase Storage   (S3-compatible)
+                                     └─> voice-stt          (separate Python host)
 ```
+
+The Persian speech-to-text sidecar (`voice-stt/`) is a long-running Python
+process and **cannot run on Vercel Functions**. Deploy it separately and set
+`STT_SERVICE_URL` on the API; see
+[`voice-stt-deployment.md`](./voice-stt-deployment.md). Without it, the browser
+shows "سرویس تشخیص صدا در دسترس نیست" and typed chat still works normally.
 
 Supabase Edge Functions are a poor fit here: the code uses long-lived pools,
 `pg` over raw TCP, Node built-ins and native AWS SDK modules. Keep the API on
@@ -78,6 +85,12 @@ S3_BUCKET=marketplace-images
 S3_REGION=<region shown in the dashboard>
 S3_ENDPOINT=https://<project-ref>.storage.supabase.co/storage/v1/s3
 S3_PUBLIC_URL=https://<project-ref>.supabase.co/storage/v1/object/public/marketplace-images
+
+# Persian speech-to-text sidecar (see voice-stt-deployment.md)
+STT_SERVICE_URL=https://<stt-host>
+STT_MAX_BYTES=8000000
+STT_TIMEOUT_MS=60000
+STT_SHARED_SECRET=<random secret, same on the STT host>
 ```
 
 `DB_POOL_MAX` is per instance. On serverless start at 3 and keep

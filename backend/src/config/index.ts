@@ -122,5 +122,6 @@ export const config = {
     serviceUrl: (process.env.STT_SERVICE_URL || 'http://127.0.0.1:2700').replace(/\/+$/, ''),
     maxBytes: parseInt(process.env.STT_MAX_BYTES || '8000000', 10),
     timeoutMs: parseInt(process.env.STT_TIMEOUT_MS || '20000', 10),
+    sharedSecret: process.env.STT_SHARED_SECRET || '',
   },
 } as const;

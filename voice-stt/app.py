@@ -28,6 +28,7 @@ MODEL_DIR = os.environ.get(
     os.path.join(BASE_DIR, "models", "vosk-model-small-fa-0.42"),
 )
 MAX_SECONDS = float(os.environ.get("STT_MAX_SECONDS", "60"))
+SHARED_SECRET = os.environ.get("STT_SHARED_SECRET", "").strip()
 SAMPLE_RATE = 16_000
 CHUNK_FRAMES = 4_000
 
@@ -124,6 +125,8 @@ def health() -> dict[str, Any]:
 
 @app.post("/transcribe")
 async def transcribe(request: Request) -> JSONResponse:
+    if SHARED_SECRET and request.headers.get("x-stt-secret") != SHARED_SECRET:
+        return JSONResponse({"error": "unauthorized"}, status_code=401)
     data = await request.body()
     try:
         result = await asyncio.to_thread(_transcribe_wav, data)
