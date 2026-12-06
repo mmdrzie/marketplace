@@ -16,6 +16,55 @@ function errorResponse(
 }
 
 /**
+ * GET /voice/health — whether this backend can reach the STT sidecar.
+ * Ops-only: useful on a deployed API where the sidecar may be missing.
+ */
+router.get('/health', async (c) => {
+  const controller = new AbortController();
+  const timer = setTimeout(
+    () => controller.abort(),
+    Math.min(config.stt.timeoutMs, 3000),
+  );
+  try {
+    const upstream = await fetch(`${config.stt.serviceUrl}/health`, {
+      signal: controller.signal,
+    });
+    const data = (await upstream.json().catch(() => null)) as
+      | { ok?: unknown; model?: unknown; sampleRate?: unknown }
+      | null;
+    if (!upstream.ok || data?.ok !== true) {
+      return errorResponse(
+        c,
+        503,
+        ErrorCode.STT_UNAVAILABLE,
+        'Speech recognition is unavailable.',
+      );
+    }
+    return c.json({
+      success: true,
+      data: {
+        ok: true,
+        sampleRate: data.sampleRate ?? null,
+      },
+    });
+  } catch (error) {
+    console.warn(
+      `[voice] health unavailable reason=${
+        error instanceof Error ? error.name : 'unknown'
+      }`,
+    );
+    return errorResponse(
+      c,
+      503,
+      ErrorCode.STT_UNAVAILABLE,
+      'Speech recognition is unavailable.',
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+});
+
+/**
  * POST /voice/transcribe — raw 16 kHz mono PCM16 WAV.
  *
  * The browser records audio; this route forwards it to the local free Vosk

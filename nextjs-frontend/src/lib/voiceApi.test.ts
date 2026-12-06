@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { transcribeVoice } from './voiceApi';
+import { resolveVoiceApiBase, transcribeVoice } from './voiceApi';
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -10,6 +10,42 @@ function json(body: unknown, status = 200): Response {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+describe('resolveVoiceApiBase', () => {
+  const local = { protocol: 'http:', hostname: 'localhost' };
+  const tunnel = { protocol: 'https:', hostname: 'voice.example.test' };
+
+  it('keeps the configured origin on localhost', () => {
+    expect(resolveVoiceApiBase('http://localhost:4000/', local)).toBe(
+      'http://localhost:4000',
+    );
+  });
+
+  it('uses the same-origin proxy from a phone or deployed host', () => {
+    expect(
+      resolveVoiceApiBase('http://localhost:4000', tunnel),
+    ).toBe('');
+    expect(
+      resolveVoiceApiBase('http://127.0.0.1:4000', {
+        protocol: 'http:',
+        hostname: '192.168.0.191',
+      }),
+    ).toBe('');
+  });
+
+  it('never mixes an HTTP API into an HTTPS page', () => {
+    expect(
+      resolveVoiceApiBase('http://api.example.test', tunnel),
+    ).toBe('');
+  });
+
+  it('keeps a remote HTTPS API and an empty same-origin default', () => {
+    expect(
+      resolveVoiceApiBase('https://api.example.test/', tunnel),
+    ).toBe('https://api.example.test');
+    expect(resolveVoiceApiBase('', tunnel)).toBe('');
+  });
 });
 
 describe('transcribeVoice', () => {

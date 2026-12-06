@@ -21,7 +21,43 @@ app.use('*', corsMiddleware());
 app.use('*', csrf({ origin: config.frontendOrigins }));
 app.use('*', securityHeaders());
 app.onError(errorHandler);
-app.use('/api/*', bodyLimit({ maxSize: 1024 * 1024, onError: (c) => c.json({ success: false, error: { code: 'VALIDATION_ERROR', message: 'Request body too large' } }, 413) }));
+const jsonBodyLimit = bodyLimit({
+  maxSize: 1024 * 1024,
+  onError: (c) =>
+    c.json(
+      {
+        success: false,
+        error: { code: 'VALIDATION_ERROR', message: 'Request body too large' },
+      },
+      413,
+    ),
+});
+
+/**
+ * Voice clips are deliberately larger than normal JSON bodies (up to
+ * `STT_MAX_BYTES`, 8 MB by default). The global 1 MB JSON limit used to reject
+ * clips longer than ~32 seconds before the voice route could even run.
+ */
+const voiceBodyLimit = bodyLimit({
+  maxSize: config.stt.maxBytes,
+  onError: (c) =>
+    c.json(
+      {
+        success: false,
+        error: {
+          code: ErrorCode.STT_INVALID_AUDIO,
+          message: 'Audio clip is too large.',
+        },
+      },
+      413,
+    ),
+});
+
+app.use('/api/*', async (c, next) => {
+  if (c.req.path.startsWith('/api/v1/voice/')) return next();
+  return jsonBodyLimit(c, next);
+});
+app.use('/api/v1/voice/*', voiceBodyLimit);
 app.use('/api/v1/upload/*', bodyLimit({ maxSize: 10 * 1024 * 1024, onError: (c) => c.json({ success: false, error: { code: 'VALIDATION_ERROR', message: 'File too large' } }, 413) }));
 app.use('/api/*', rateLimiter('global'));
 app.use('/api/v1/admin/*', rateLimiter('admin'));

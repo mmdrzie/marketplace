@@ -29,6 +29,29 @@ afterEach(() => {
 });
 
 describe('POST /api/v1/voice/transcribe', () => {
+  it('reports whether the STT sidecar is reachable', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        new Response(
+          JSON.stringify({
+            ok: true,
+            model: 'vosk-model-small-fa-0.42',
+            sampleRate: 16000,
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        ),
+      ),
+    );
+
+    const res = await app.request('/api/v1/voice/health');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      success: true,
+      data: { ok: true, sampleRate: 16000 },
+    });
+  });
+
   it('forwards a WAV body to the local Vosk service', async () => {
     const fetchMock = vi.fn(async () =>
       new Response(JSON.stringify({ text: 'سلام، یه ماشین می‌خوام' }), {
@@ -98,6 +121,28 @@ describe('POST /api/v1/voice/transcribe', () => {
     expect(await res.json()).toMatchObject({
       success: false,
       error: { code: 'STT_UNAVAILABLE' },
+    });
+  });
+
+  it('accepts clips larger than the global 1 MB JSON limit', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        new Response(JSON.stringify({ text: 'ماشین' }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        }),
+      ),
+    );
+
+    // ~37 seconds of 16 kHz mono PCM16. The browser cap is 55 seconds, so the
+    // global JSON body limit must not reject voice clips.
+    const longClip = new Uint8Array(1_200_000).fill(1);
+    const res = await post(longClip, 'audio/wav', '10.20.0.8');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({
+      success: true,
+      data: { text: 'ماشین' },
     });
   });
 

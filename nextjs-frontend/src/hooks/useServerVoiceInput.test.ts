@@ -201,6 +201,22 @@ describe('useServerVoiceInput', () => {
     expect(result.current.status).toBe('waiting');
   });
 
+  it('explains a too-large clip instead of blaming the service', async () => {
+    transcribeVoice.mockRejectedValueOnce(
+      Object.assign(new Error('too large'), {
+        code: 'VALIDATION_ERROR',
+        status: 413,
+      }),
+    );
+    const { result, context } = await startHook();
+
+    speakUtterance(context);
+    await act(async () => {});
+
+    expect(result.current.status).toBe('listening');
+    expect(result.current.error?.code).toBe('stt-too-long');
+  });
+
   it('maps a denied microphone to a clear error', async () => {
     getUserMedia.mockRejectedValueOnce(
       Object.assign(new Error('denied'), { name: 'NotAllowedError' }),

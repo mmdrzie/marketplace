@@ -232,6 +232,13 @@ browser getUserMedia + ScriptProcessor
 
 - Limits: 60 seconds per clip (the browser submits at 55 s), 8 MB,
   20 requests/minute per IP by default.
+- Voice uploads use their own 8 MB body limit; the global 1 MB JSON limit does
+  not apply to `/api/v1/voice/*`.
+- `GET /api/v1/voice/health` reports whether the API host can reach the STT
+  sidecar. A deployed API without the sidecar returns 503 here.
+- When `NEXT_PUBLIC_API_URL` is a loopback URL but the page is opened from a
+  phone, tunnel or deployed host, the browser uses the same-origin Next proxy
+  instead of calling its own `localhost`.
 - The Vosk model is `vosk-model-small-fa-0.42` (53 MB, Apache-2.0, ~300 MB RAM).
 - Audio and transcript text are not logged.
 - A failed transcription is reported inline and the loop keeps listening, so

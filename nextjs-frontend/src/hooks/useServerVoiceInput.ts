@@ -58,7 +58,14 @@ const ERROR_MESSAGES = {
     'برای مکالمه صوتی، صفحه باید با HTTPS یا localhost باز شود.',
   unsupported: 'این مرورگر امکان ضبط صدا را ندارد.',
   'stt-unavailable':
-    'سرویس تشخیص صدای فارسی در دسترس نیست. کمی بعد دوباره تلاش کنید.',
+    'سرویس تشخیص صدا در دسترس نیست. اگر نسخهٔ آنلاین را باز کرده‌اید، سرویس تشخیص صدا باید روی همان سرور اجرا شود.',
+  'stt-network':
+    'اتصال به سرویس صدا برقرار نشد؛ اتصال اینترنت یا آدرس API را بررسی کنید.',
+  'stt-timeout': 'سرویس صدا دیر پاسخ داد؛ دوباره تلاش کنید.',
+  'stt-busy': 'تعداد درخواست‌های صوتی زیاد است؛ چند لحظه صبر کنید.',
+  'stt-too-long': 'جمله خیلی طولانی شد؛ آن را کوتاه‌تر بگویید.',
+  'stt-forbidden':
+    'درخواست صوتی از این دامنه مجاز نیست. تنظیم دامنهٔ فرانت‌اند را بررسی کنید.',
   'stt-invalid': 'صدا به‌درستی ضبط نشد؛ دوباره صحبت کنید.',
   'stt-empty': 'صدایی شنیده نشد؛ دوباره صحبت کنید.',
 } as const;
@@ -116,9 +123,17 @@ function mapCaptureError(error: unknown): ErrorCode {
 }
 
 function mapApiError(error: unknown): ErrorCode {
-  const code = (error as VoiceApiError | null)?.code ?? '';
+  const failure = error as VoiceApiError | null;
+  const code = failure?.code ?? '';
+  const status = failure?.status;
+  if (status === 403) return 'stt-forbidden';
+  if (code === 'RATE_LIMITED' || status === 429) return 'stt-busy';
+  if (status === 413) return 'stt-too-long';
+  if (code === 'STT_NETWORK') return 'stt-network';
+  if (code === 'STT_TIMEOUT') return 'stt-timeout';
   if (code === 'STT_EMPTY') return 'stt-empty';
   if (code === 'STT_INVALID_AUDIO') return 'stt-invalid';
+  if (status !== undefined && status >= 500) return 'stt-unavailable';
   return 'stt-unavailable';
 }
 
