@@ -51,9 +51,10 @@ class FakeAudioContext {
 }
 
 const track = { stop: vi.fn() };
-const getUserMedia = vi.fn(async () => ({
-  getTracks: () => [track],
-}));
+const getUserMedia = vi.fn(async (constraints?: MediaStreamConstraints) => {
+  void constraints;
+  return { getTracks: () => [track] };
+});
 
 let clock = 0;
 
@@ -215,6 +216,21 @@ describe('useServerVoiceInput', () => {
 
     expect(result.current.status).toBe('listening');
     expect(result.current.error?.code).toBe('stt-too-long');
+  });
+
+  it('retries with plain audio constraints when the browser rejects advanced ones', async () => {
+    getUserMedia.mockRejectedValueOnce(
+      Object.assign(new Error('constraints'), { name: 'OverconstrainedError' }),
+    );
+    const { result } = await startHook();
+
+    expect(getUserMedia).toHaveBeenCalledTimes(2);
+    expect(getUserMedia.mock.calls[1]?.[0]).toEqual({ audio: true });
+    expect(result.current.status).toBe('listening');
+
+    await act(async () => {
+      await result.current.stop();
+    });
   });
 
   it('maps a denied microphone to a clear error', async () => {

@@ -12,6 +12,12 @@ import type {
   ServerVoiceStatus,
 } from '@/hooks/useServerVoiceInput';
 import { CILLA_VOICE_LABELS, CILLA_VOICES, type CillaVoiceId } from '@/lib/cillaVoice';
+import {
+  VOICE_INPUT_ENGINE_LABELS,
+  VOICE_INPUT_ENGINE_TITLES,
+  VOICE_INPUT_ENGINES,
+  type VoiceInputEngine,
+} from '@/lib/voiceEngine';
 import { DUR, EASE } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { LiveBorder } from '@/components/common/LiveBorder';
@@ -39,6 +45,9 @@ export interface ChatInputProps {
   serverVoiceError?: ServerVoiceError | null;
   serverVoiceHint?: string | null;
   onServerVoiceToggle?: () => void | Promise<void>;
+  /** Preferred speech-recognition path: server (consistent), auto or browser. */
+  voiceEngine?: VoiceInputEngine;
+  onVoiceEngineChange?: (engine: VoiceInputEngine) => void;
   liveMode?: boolean;
   /** Hands-free server conversation; answers use the local Persian voice. */
   handsFree?: boolean;
@@ -71,6 +80,8 @@ export function ChatInput({
   serverVoiceError = null,
   serverVoiceHint = null,
   onServerVoiceToggle,
+  voiceEngine = 'server',
+  onVoiceEngineChange,
   liveMode = false,
   handsFree = false,
   onLiveToggle,
@@ -313,30 +324,56 @@ export function ChatInput({
           </AnimatePresence>
         </div>
 
-        <div className="mt-1 flex items-center gap-1.5 px-1.5 text-[10px] text-muted-foreground/70">
+        <div className="mt-1 flex flex-wrap items-center gap-1.5 px-1.5 text-[10px] text-muted-foreground/70">
           <kbd className="rounded-md border border-border-subtle bg-surface-2/60 px-1.5 py-0.5 font-sans text-[9px] text-muted-foreground">
             Enter
           </kbd>
           <span>برای ارسال</span>
           <span aria-hidden="true">·</span>
           <span>Shift+Enter خط جدید</span>
-          {showSpeechControls ? (
-            <label className="mr-auto flex items-center gap-1">
-              <span>صوت</span>
+          <div className="mr-auto flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-1">
+              <span>ورودی</span>
               <select
-                aria-label="صوت دستیار"
-                value={voiceId}
-                onChange={(event) => onVoiceChange?.(event.target.value as CillaVoiceId)}
+                aria-label="موتور ورودی صدا"
+                title={VOICE_INPUT_ENGINE_TITLES[voiceEngine]}
+                value={voiceEngine}
+                onChange={(event) =>
+                  onVoiceEngineChange?.(event.target.value as VoiceInputEngine)
+                }
                 className="rounded-md border border-border-subtle bg-surface-2/60 px-1.5 py-0.5 text-[10px] text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber"
               >
-                {CILLA_VOICES.map((id) => (
-                  <option key={id} value={id}>
-                    {CILLA_VOICE_LABELS[id]}
+                {VOICE_INPUT_ENGINES.map((engine) => (
+                  <option
+                    key={engine}
+                    value={engine}
+                    title={VOICE_INPUT_ENGINE_TITLES[engine]}
+                  >
+                    {VOICE_INPUT_ENGINE_LABELS[engine]}
                   </option>
                 ))}
               </select>
             </label>
-          ) : null}
+            {showSpeechControls ? (
+              <label className="flex items-center gap-1">
+                <span>صوت</span>
+                <select
+                  aria-label="صوت دستیار"
+                  value={voiceId}
+                  onChange={(event) =>
+                    onVoiceChange?.(event.target.value as CillaVoiceId)
+                  }
+                  className="rounded-md border border-border-subtle bg-surface-2/60 px-1.5 py-0.5 text-[10px] text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber"
+                >
+                  {CILLA_VOICES.map((id) => (
+                    <option key={id} value={id}>
+                      {CILLA_VOICE_LABELS[id]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+          </div>
         </div>
 
         {showSpeechControls &&

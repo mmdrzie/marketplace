@@ -82,20 +82,19 @@ The persona prompt also tells the model that a transcript may be incomplete or
 misspelled, to use the marketplace vocabulary, and to confirm uncertain
 brand/model/city names instead of guessing.
 
-## Voice input fallback
+## Voice input
 
-When Web Speech is unavailable or errors, the assistant switches to a continuous
-hands-free server mode: a local VAD closes each utterance after a short silence
-and the free local Vosk Persian model (`voice-stt/`, Apache-2.0, CPU-only)
-transcribes it. The loop pauses while the assistant thinks/speaks and resumes
-after the answer; one tap starts the conversation and one tap ends it. The
-transcript enters the same `onTranscript` boundary, so AI tools, domain repair
-and Cilla speech are unchanged. Answers are spoken through the local Cilla Mini
-voice (browser `speechSynthesis` as a fallback), so a browser without
-`SpeechRecognition` is not reduced to text-only replies. The first activation
-shows a generic preparation dialog with the real download percentage; it closes
-automatically when the voice is ready. See `docs/voice-input-architecture.md`
-for setup, limits and the half-duplex limitation.
+The default voice input is the continuous server path on every browser: a local
+VAD closes each utterance after a short silence and the free local Vosk Persian
+model (`voice-stt/`, Apache-2.0, CPU-only) transcribes it. One tap starts the
+conversation and one tap ends it; the loop pauses while the assistant
+thinks/speaks and resumes after the answer. The transcript enters the same
+`onTranscript` boundary, so AI tools, domain repair and Cilla speech are
+unchanged. A persisted composer selector can switch to `خودکار` (Web Speech when
+usable) or `مرورگر` (Web Speech only, for the continuous live call). Answers are
+spoken through the local Cilla Mini voice (browser `speechSynthesis` as a
+fallback). See `docs/voice-input-architecture.md` for setup, limits and the
+half-duplex limitation.
 
 ## Voice pacing
 

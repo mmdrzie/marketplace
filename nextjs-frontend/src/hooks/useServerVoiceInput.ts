@@ -315,14 +315,25 @@ export function useServerVoiceInput({
     try {
       context = new Ctor();
       void context.resume().catch(() => {});
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          channelCount: 1,
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-        },
-      });
+      const audioConstraints = {
+        channelCount: 1,
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+      } as const;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: audioConstraints,
+        });
+      } catch (constraintError) {
+        const name = (constraintError as { name?: string } | null)?.name ?? '';
+        // Safari and some embedded browsers reject advanced constraints;
+        // retrying with plain audio keeps the server path usable there.
+        if (name === 'NotAllowedError' || name === 'SecurityError') {
+          throw constraintError;
+        }
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      }
       if (!mountedRef.current || startAttemptRef.current !== attempt) {
         stream.getTracks().forEach((track) => track.stop());
         await context.close();

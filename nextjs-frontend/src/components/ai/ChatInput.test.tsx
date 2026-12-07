@@ -73,4 +73,14 @@ describe('ChatInput continuous server voice fallback', () => {
     expect(screen.getByLabelText('صوت دستیار')).toBeTruthy();
     expect(screen.getByText(/آماده.*سازی صدای فارسی/)).toBeTruthy();
   });
+
+  it('lets the user prefer the server input path on every browser', () => {
+    const onVoiceEngineChange = vi.fn();
+    renderInput({ voiceEngine: 'server', onVoiceEngineChange });
+
+    const select = screen.getByLabelText('موتور ورودی صدا');
+    expect((select as HTMLSelectElement).value).toBe('server');
+    fireEvent.change(select, { target: { value: 'browser' } });
+    expect(onVoiceEngineChange).toHaveBeenCalledWith('browser');
+  });
 });

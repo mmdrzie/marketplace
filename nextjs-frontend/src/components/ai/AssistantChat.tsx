@@ -17,6 +17,11 @@ import {
   writeCillaVoice,
   type CillaVoiceId,
 } from '@/lib/cillaVoice';
+import {
+  readVoiceInputEngine,
+  writeVoiceInputEngine,
+  type VoiceInputEngine,
+} from '@/lib/voiceEngine';
 import { speechTail } from '@/lib/assistantSpeech';
 import { findSpeechBoundary, speechChunk } from '@/lib/speechChunker';
 import type { VoiceCallState } from '@/lib/voiceCallState';
@@ -107,6 +112,8 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
   const [pageHidden, setPageHidden] = useState(false);
   /** Hands-free server mode uses the local Persian voice for answers. */
   const [handsFreeSpeech, setHandsFreeSpeech] = useState(false);
+  /** Server-first by default so every browser gets the same input path. */
+  const [voiceEngine, setVoiceEngine] = useState<VoiceInputEngine>('server');
   const [voiceId, setVoiceId] = useState<CillaVoiceId>(() => readCillaVoice());
 
   const {
@@ -195,6 +202,18 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
     }
   }, [conversations, hydrated]);
 
+  // Read the persisted engine after mount so SSR and the first client render
+  // agree. The default is the server path, which behaves the same everywhere.
+  useEffect(() => {
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) setVoiceEngine(readVoiceInputEngine());
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const handleVoiceChange = useCallback((next: CillaVoiceId) => {
     setVoiceId(next);
     writeCillaVoice(next);
@@ -243,12 +262,18 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
       voice.error?.code === 'network' ||
       voice.error?.code === 'start-failed' ||
       voice.error?.code === 'recognition-ended');
+  const serverVoiceEnabled =
+    voiceEngine === 'server' ||
+    (voiceEngine === 'auto' && browserVoiceUnusable);
   const serverVoice = useServerVoiceInput({
     onTranscript: handleTranscript,
-    enabled: browserVoiceUnusable,
+    enabled: serverVoiceEnabled,
   });
-  const serverVoiceActive = serverVoice.supported && browserVoiceUnusable;
-  const inputVoiceSupported = voice.supported && !serverVoiceActive;
+  const serverVoiceActive = serverVoice.supported && serverVoiceEnabled;
+  const inputVoiceSupported =
+    voiceEngine === 'browser'
+      ? voice.supported
+      : voice.supported && !serverVoiceActive;
 
   const busy = BUSY_STATUSES.includes(status);
   // Stable primitives/callbacks: the `voice` object itself is recreated on
@@ -703,6 +728,23 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
     }
   };
 
+  const handleVoiceEngineChange = (next: VoiceInputEngine) => {
+    if (next === voiceEngine) return;
+    // Never leave two microphones capturing while the path changes.
+    if (serverVoice.status !== 'idle') void serverVoice.stop();
+    if (liveMode) {
+      setLiveMode(false);
+      setCallChatRevealed(false);
+      voice.stop();
+    } else if (voice.status !== 'idle' && voice.status !== 'unsupported') {
+      voice.stop();
+    }
+    setHandsFreeSpeech(false);
+    voiceRef.current?.cancelSpeech();
+    setVoiceEngine(next);
+    writeVoiceInputEngine(next);
+  };
+
   const handleRetry = () => {
     const prompt = lastPromptRef.current;
     setStatus('idle');
@@ -924,6 +966,8 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
             serverVoiceError={serverVoice.error}
             serverVoiceHint={serverVoice.hint}
             onServerVoiceToggle={handleServerVoiceToggle}
+            voiceEngine={voiceEngine}
+            onVoiceEngineChange={handleVoiceEngineChange}
             liveMode={liveMode}
             handsFree={handsFreeSpeech}
             onLiveToggle={handleLiveToggle}

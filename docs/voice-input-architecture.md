@@ -210,15 +210,28 @@ NEXT_PUBLIC_CILLA_TRACE_TEXT=1
   each piece Cilla speaks. Use this to find a word that is split or replaced.
 - All flags are development-only. They must never be enabled in production.
 
-## Free server STT fallback (Vosk)
+## Free server STT (Vosk) — default on every browser
 
-When Web Speech is missing or unusable, the browser switches to a continuous,
-hands-free server mode. One tap opens the microphone and the local VAD closes
-each utterance after about 0.8 s of silence; the clip is transcribed by the free
-local Vosk Persian model and enters the existing AI pipeline. There is no
-press-and-hold step: the loop pauses while the assistant thinks/speaks and
-re-arms automatically when the answer is delivered. A second tap ends the
-conversation and closes the microphone.
+The server path is the **default on every browser**, so Chrome, Firefox, Safari
+and mobile share the same continuous, hands-free flow. One tap opens the
+microphone and the local VAD closes each utterance after about 0.8 s of silence;
+the clip is transcribed by the free local Vosk Persian model and enters the
+existing AI pipeline. There is no press-and-hold step: the loop pauses while the
+assistant thinks/speaks and re-arms automatically when the answer is delivered.
+A second tap ends the conversation and closes the microphone.
+
+The input selector in the composer offers three persisted modes:
+
+- **سرور** (default): the server loop on every browser.
+- **خودکار**: Web Speech when it is usable, server otherwise.
+- **مرورگر**: Web Speech only; this is the mode that exposes the continuous
+  live call and full barge-in, where the browser supports it.
+
+In server mode the assistant reads answers with the local Cilla voice, with
+browser `speechSynthesis` as the fallback. `getUserMedia` is retried with plain
+`{ audio: true }` when Safari or an embedded browser rejects advanced
+constraints. In-app browsers that block the microphone entirely still require
+opening the page in Chrome/Safari.
 
 ```text
 browser getUserMedia + ScriptProcessor
