@@ -290,6 +290,11 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
   const serverVoiceStatus = serverVoice.status;
   const serverVoicePause = serverVoice.pause;
   const serverVoiceResume = serverVoice.resume;
+  const serverCallActive =
+    handsFreeSpeech &&
+    serverVoice.status !== 'idle' &&
+    serverVoice.status !== 'error';
+  const callActive = liveMode || serverCallActive;
 
   // Applied whenever the persisted selection changes (including after
   // hydration), without touching playback already in progress.
@@ -745,6 +750,23 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
     writeVoiceInputEngine(next);
   };
 
+  /**
+   * One call button for both engines: server mode runs the continuous Vosk
+   * loop, browser mode runs the Web Speech live call. Browsers without Web
+   * Speech still get a working call button through the server path.
+   */
+  const handleCallToggle = () => {
+    if (serverVoiceActive) {
+      handleServerVoiceToggle();
+      return;
+    }
+    if (!voice.supported && serverVoice.supported) {
+      handleServerVoiceToggle();
+      return;
+    }
+    handleLiveToggle();
+  };
+
   const handleRetry = () => {
     const prompt = lastPromptRef.current;
     setStatus('idle');
@@ -969,8 +991,9 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
             voiceEngine={voiceEngine}
             onVoiceEngineChange={handleVoiceEngineChange}
             liveMode={liveMode}
+            callActive={callActive}
             handsFree={handsFreeSpeech}
-            onLiveToggle={handleLiveToggle}
+            onLiveToggle={handleCallToggle}
             ttsStatus={liveMode || handsFreeSpeech ? voice.cillaStatus : 'idle'}
             voiceId={voiceId}
             onVoiceChange={handleVoiceChange}

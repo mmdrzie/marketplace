@@ -51,6 +51,8 @@ export interface ChatInputProps {
   liveMode?: boolean;
   /** Hands-free server conversation; answers use the local Persian voice. */
   handsFree?: boolean;
+  /** True while either the server or browser continuous call is active. */
+  callActive?: boolean;
   onLiveToggle?: () => void | Promise<void>;
   /** Local TTS readiness, shown as a short unobtrusive hint during a live call. */
   ttsStatus?: CillaStatus;
@@ -84,6 +86,7 @@ export function ChatInput({
   onVoiceEngineChange,
   liveMode = false,
   handsFree = false,
+  callActive = liveMode,
   onLiveToggle,
   ttsStatus = 'idle',
   voiceId = 'parisa',
@@ -106,6 +109,13 @@ export function ChatInput({
   const micActive = voiceSupported ? browserVoice : serverSessionActive;
   const micAvailable = voiceSupported || serverVoiceSupported;
   const showSpeechControls = liveMode || handsFree;
+  // When the server is the active input path, the continuous call button is
+  // the voice control; the small one-shot mic would duplicate it.
+  const callIsServer = !voiceSupported && serverVoiceSupported;
+  const showMic = !callIsServer;
+  const callAvailable = voiceSupported || serverVoiceSupported;
+  const callMode = callIsServer ? 'مکالمه پیوسته' : 'مکالمه زنده';
+  const callLabel = callActive ? `پایان ${callMode}` : `شروع ${callMode}`;
   const canSend = value.trim().length > 0 && !busy;
 
   const submit = async () => {
@@ -208,61 +218,64 @@ export function ChatInput({
               aria-busy={busy}
               placeholder="پرسش خود را بنویسید…"
               className={cn(
-                'max-h-40 min-h-[46px] w-full resize-none bg-transparent px-3 py-3.5 pl-12 text-sm leading-relaxed text-foreground',
+                'max-h-40 min-h-[46px] w-full resize-none bg-transparent px-3 py-3.5 text-sm leading-relaxed text-foreground',
+                showMic ? 'pl-12' : 'pl-3',
                 'placeholder:text-muted-foreground/70 focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0',
                 'disabled:cursor-not-allowed disabled:opacity-50',
               )}
             />
-            <m.button
-              type="button"
-              onClick={() =>
-                void (voiceSupported ? onVoiceToggle() : onServerVoiceToggle?.())
-              }
-              disabled={!micAvailable}
-              aria-busy={serverTranscribing}
-              whileHover={reducedMotion || !micAvailable ? undefined : { scale: 1.07 }}
-              whileTap={reducedMotion ? undefined : { scale: 0.92 }}
-              aria-label={micLabel}
-              title={micLabel}
-              className={cn(
-                'absolute bottom-2 left-2 flex h-9 w-9 items-center justify-center rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber',
-                micActive
-                  ? 'border-amber/50 bg-amber/15 text-amber'
-                  : 'border-border-subtle bg-surface-2/60 text-muted-foreground hover:border-amber/40 hover:text-amber',
-                !micAvailable && 'cursor-not-allowed opacity-40',
-              )}
-            >
-              {!micAvailable ? (
-                <MicOff className="h-4 w-4" aria-hidden="true" />
-              ) : serverTranscribing ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              ) : micActive ? (
-                <AudioLines className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <Mic className="h-4 w-4" aria-hidden="true" />
-              )}
-            </m.button>
+            {showMic ? (
+              <m.button
+                type="button"
+                onClick={() =>
+                  void (voiceSupported ? onVoiceToggle() : onServerVoiceToggle?.())
+                }
+                disabled={!micAvailable}
+                aria-busy={serverTranscribing}
+                whileHover={reducedMotion || !micAvailable ? undefined : { scale: 1.07 }}
+                whileTap={reducedMotion ? undefined : { scale: 0.92 }}
+                aria-label={micLabel}
+                title={micLabel}
+                className={cn(
+                  'absolute bottom-2 left-2 flex h-9 w-9 items-center justify-center rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber',
+                  micActive
+                    ? 'border-amber/50 bg-amber/15 text-amber'
+                    : 'border-border-subtle bg-surface-2/60 text-muted-foreground hover:border-amber/40 hover:text-amber',
+                  !micAvailable && 'cursor-not-allowed opacity-40',
+                )}
+              >
+                {!micAvailable ? (
+                  <MicOff className="h-4 w-4" aria-hidden="true" />
+                ) : serverTranscribing ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : micActive ? (
+                  <AudioLines className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Mic className="h-4 w-4" aria-hidden="true" />
+                )}
+              </m.button>
+            ) : null}
           </div>
 
-          {onLiveToggle && voiceSupported ? (
+          {onLiveToggle && callAvailable ? (
             <m.button
               type="button"
               onClick={() => void onLiveToggle()}
               whileHover={reducedMotion ? undefined : { scale: 1.04 }}
               whileTap={reducedMotion ? undefined : { scale: 0.94 }}
-              aria-label={liveMode ? 'پایان مکالمه زنده' : 'شروع مکالمه زنده'}
-              title={liveMode ? 'پایان مکالمه زنده' : 'شروع مکالمه زنده'}
+              aria-label={callLabel}
+              title={callLabel}
               className={cn(
                 'relative flex h-12 w-12 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-2xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber',
-                liveMode
+                callActive
                   ? 'border-destructive/40 bg-destructive/10 text-destructive'
                   : 'border-amber/30 bg-amber/5 text-amber hover:border-amber/50 hover:bg-amber/10',
               )}
             >
-              {liveMode && !reducedMotion ? (
+              {callActive && !reducedMotion ? (
                 <span className="absolute inset-0 animate-pulse bg-destructive/10" aria-hidden="true" />
               ) : null}
-              {liveMode ? (
+              {callActive ? (
                 <>
                   <span className="relative flex h-2 w-2" aria-hidden="true">
                     <span className="absolute inset-0 animate-ping rounded-full bg-destructive/70" />

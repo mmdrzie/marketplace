@@ -16,29 +16,34 @@ function renderInput(overrides: Partial<ComponentProps<typeof ChatInput>> = {}) 
     serverVoiceSupported: true,
     serverVoiceStatus: 'idle',
     onServerVoiceToggle: vi.fn(),
+    onLiveToggle: vi.fn(),
     reducedMotion: true,
     ...overrides,
   };
   return render(<ChatInput {...props} />);
 }
 
-describe('ChatInput continuous server voice fallback', () => {
-  it('starts a hands-free conversation with one tap', () => {
-    const onServerVoiceToggle = vi.fn();
-    renderInput({ onServerVoiceToggle });
+describe('ChatInput server-first voice controls', () => {
+  it('starts the server call from the call button and hides the duplicate mic', () => {
+    const onLiveToggle = vi.fn();
+    renderInput({ onLiveToggle });
+
+    expect(
+      screen.queryByRole('button', { name: 'شروع مکالمه صوتی' }),
+    ).toBeNull();
 
     const button = screen.getByRole('button', {
-      name: 'شروع مکالمه صوتی',
+      name: 'شروع مکالمه پیوسته',
     });
     fireEvent.click(button);
-    expect(onServerVoiceToggle).toHaveBeenCalledTimes(1);
+    expect(onLiveToggle).toHaveBeenCalledTimes(1);
   });
 
   it('shows that listening continues until silence and can be stopped', () => {
-    renderInput({ serverVoiceStatus: 'listening' });
+    renderInput({ serverVoiceStatus: 'listening', callActive: true });
 
     expect(
-      screen.getByRole('button', { name: 'پایان مکالمه صوتی' }),
+      screen.getByRole('button', { name: 'پایان مکالمه پیوسته' }),
     ).toBeTruthy();
     expect(
       screen.getByText('گوش می‌دهم… با کمی سکوت خودکار ارسال می‌شود'),
@@ -46,25 +51,49 @@ describe('ChatInput continuous server voice fallback', () => {
   });
 
   it('shows the transcription state and still allows stopping', () => {
-    const onServerVoiceToggle = vi.fn();
-    renderInput({ serverVoiceStatus: 'transcribing', onServerVoiceToggle });
-
-    const button = screen.getByRole('button', {
-      name: 'در حال تبدیل صدا…',
+    const onLiveToggle = vi.fn();
+    renderInput({
+      serverVoiceStatus: 'transcribing',
+      callActive: true,
+      onLiveToggle,
     });
-    expect(button.hasAttribute('disabled')).toBe(false);
-    expect(button.getAttribute('aria-busy')).toBe('true');
 
+    expect(screen.getByText('در حال تبدیل صدا…')).toBeTruthy();
+    const button = screen.getByRole('button', {
+      name: 'پایان مکالمه پیوسته',
+    });
     fireEvent.click(button);
-    expect(onServerVoiceToggle).toHaveBeenCalledTimes(1);
+    expect(onLiveToggle).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the session active and stoppable while the assistant answers', () => {
-    renderInput({ serverVoiceStatus: 'waiting' });
+  it('keeps the call active and stoppable while the assistant answers', () => {
+    renderInput({ serverVoiceStatus: 'waiting', callActive: true });
 
     expect(
-      screen.getByRole('button', { name: 'پایان مکالمه صوتی' }),
+      screen.getByRole('button', { name: 'پایان مکالمه پیوسته' }),
     ).toBeTruthy();
+  });
+
+  it('exposes the one-shot mic and live call in browser mode', () => {
+    const onVoiceToggle = vi.fn();
+    const onLiveToggle = vi.fn();
+    renderInput({
+      voiceEngine: 'browser',
+      voiceSupported: true,
+      serverVoiceSupported: false,
+      onVoiceToggle,
+      onLiveToggle,
+    });
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'شروع صحبت با دستیار' }),
+    );
+    expect(onVoiceToggle).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'شروع مکالمه زنده' }),
+    );
+    expect(onLiveToggle).toHaveBeenCalledTimes(1);
   });
 
   it('shows the local Persian voice controls in hands-free mode', () => {

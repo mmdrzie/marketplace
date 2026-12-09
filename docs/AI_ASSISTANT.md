@@ -91,10 +91,13 @@ conversation and one tap ends it; the loop pauses while the assistant
 thinks/speaks and resumes after the answer. The transcript enters the same
 `onTranscript` boundary, so AI tools, domain repair and Cilla speech are
 unchanged. A persisted composer selector can switch to `خودکار` (Web Speech when
-usable) or `مرورگر` (Web Speech only, for the continuous live call). Answers are
-spoken through the local Cilla Mini voice (browser `speechSynthesis` as a
-fallback). See `docs/voice-input-architecture.md` for setup, limits and the
-half-duplex limitation.
+usable) or `مرورگر` (Web Speech only, for the continuous live call). The
+waveform call button always starts the active continuous conversation: the
+server loop in server mode, or the Web Speech live call in browser mode; it
+falls back to the server when Web Speech is unavailable. Answers are spoken
+through the local Cilla Mini voice (browser `speechSynthesis` as a fallback).
+See `docs/voice-input-architecture.md` for setup, limits and the half-duplex
+limitation.
 
 ## Voice pacing
 

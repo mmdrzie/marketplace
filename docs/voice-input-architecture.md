@@ -227,6 +227,13 @@ The input selector in the composer offers three persisted modes:
 - **مرورگر**: Web Speech only; this is the mode that exposes the continuous
   live call and full barge-in, where the browser supports it.
 
+The waveform **call button** is the continuous conversation control in every
+mode. In server mode it starts/stops the server loop and the small one-shot mic
+is hidden, so there is no duplicate control. In auto/browser mode it starts the
+Web Speech live call while the mic remains for one-shot dictation. On a browser
+without Web Speech the call button still works by falling back to the server
+loop.
+
 In server mode the assistant reads answers with the local Cilla voice, with
 browser `speechSynthesis` as the fallback. `getUserMedia` is retried with plain
 `{ audio: true }` when Safari or an embedded browser rejects advanced

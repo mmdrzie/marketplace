@@ -104,13 +104,21 @@ vi.mock('./ChatInput', () => ({
   ChatInput: (props: {
     serverVoiceStatus?: string;
     onServerVoiceToggle?: () => void;
+    onLiveToggle?: () => void;
+    callActive?: boolean;
   }) => (
     <div>
       <span data-testid="server-status">{props.serverVoiceStatus}</span>
+      <span data-testid="call-active">{String(props.callActive ?? false)}</span>
       <button
         type="button"
         data-testid="server-toggle"
         onClick={() => props.onServerVoiceToggle?.()}
+      />
+      <button
+        type="button"
+        data-testid="call-toggle"
+        onClick={() => props.onLiveToggle?.()}
       />
     </div>
   ),
@@ -273,6 +281,17 @@ describe('AssistantChat continuous server voice', () => {
     expect(screen.getByTestId('preparation').getAttribute('data-open')).toBe(
       'false',
     );
+  });
+
+  it('routes the call button to the server engine by default', () => {
+    const screen = render(<AssistantChat />);
+    act(() => {
+      screen.getByTestId('call-toggle').click();
+    });
+
+    expect(serverState.toggle).toHaveBeenCalledTimes(1);
+    expect(voiceState.prepareSpeech).toHaveBeenCalledTimes(1);
+    expect(voiceState.beginCall).not.toHaveBeenCalled();
   });
 
   it('starts and stops the hands-free conversation from one button', () => {
