@@ -210,29 +210,31 @@ NEXT_PUBLIC_CILLA_TRACE_TEXT=1
   each piece Cilla speaks. Use this to find a word that is split or replaced.
 - All flags are development-only. They must never be enabled in production.
 
-## Free server STT (Vosk) — default on every browser
+## Free server STT (Vosk)
 
-The server path is the **default on every browser**, so Chrome, Firefox, Safari
-and mobile share the same continuous, hands-free flow. One tap opens the
-microphone and the local VAD closes each utterance after about 0.8 s of silence;
-the clip is transcribed by the free local Vosk Persian model and enters the
-existing AI pipeline. There is no press-and-hold step: the loop pauses while the
-assistant thinks/speaks and re-arms automatically when the answer is delivered.
-A second tap ends the conversation and closes the microphone.
+The default input mode is **auto**: Web Speech when the browser supports it,
+the free Vosk server loop otherwise. The server path is available on every
+browser, so Chrome, Firefox, Safari and mobile share the same continuous,
+hands-free flow whenever the browser path is unavailable or not preferred. One
+tap opens the microphone and the local VAD closes each utterance after about
+0.8 s of silence; the clip is transcribed by the free local Vosk Persian model
+and enters the existing AI pipeline. There is no press-and-hold step: the loop
+pauses while the assistant thinks/speaks and re-arms automatically when the
+answer is delivered. A second tap ends the conversation and closes the
+microphone.
 
 The input selector in the composer offers three persisted modes:
 
-- **سرور** (default): the server loop on every browser.
-- **خودکار**: Web Speech when it is usable, server otherwise.
+- **خودکار** (default): Web Speech when it is usable, server otherwise.
+- **سرور**: the server loop on every browser.
 - **مرورگر**: Web Speech only; this is the mode that exposes the continuous
   live call and full barge-in, where the browser supports it.
 
 The waveform **call button** is the continuous conversation control in every
-mode. In server mode it starts/stops the server loop and the small one-shot mic
-is hidden, so there is no duplicate control. In auto/browser mode it starts the
-Web Speech live call while the mic remains for one-shot dictation. On a browser
-without Web Speech the call button still works by falling back to the server
-loop.
+mode. It follows the active path: the server loop in server/auto-server mode and
+the Web Speech live call in browser mode. In server mode the small one-shot mic
+is hidden to avoid a duplicate control; in browser mode the mic remains for
+one-shot dictation and the call button starts the live call.
 
 In server mode the assistant reads answers with the local Cilla voice, with
 browser `speechSynthesis` as the fallback. `getUserMedia` is retried with plain

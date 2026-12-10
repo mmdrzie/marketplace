@@ -84,19 +84,19 @@ brand/model/city names instead of guessing.
 
 ## Voice input
 
-The default voice input is the continuous server path on every browser: a local
-VAD closes each utterance after a short silence and the free local Vosk Persian
-model (`voice-stt/`, Apache-2.0, CPU-only) transcribes it. One tap starts the
+The default voice input mode is `خودکار`: Web Speech when the browser supports
+it, the continuous server path otherwise. In server mode a local VAD closes each
+utterance after a short silence and the free local Vosk Persian model
+(`voice-stt/`, Apache-2.0, CPU-only) transcribes it. One tap starts the
 conversation and one tap ends it; the loop pauses while the assistant
 thinks/speaks and resumes after the answer. The transcript enters the same
 `onTranscript` boundary, so AI tools, domain repair and Cilla speech are
-unchanged. A persisted composer selector can switch to `خودکار` (Web Speech when
-usable) or `مرورگر` (Web Speech only, for the continuous live call). The
-waveform call button always starts the active continuous conversation: the
-server loop in server mode, or the Web Speech live call in browser mode; it
-falls back to the server when Web Speech is unavailable. Answers are spoken
-through the local Cilla Mini voice (browser `speechSynthesis` as a fallback).
-See `docs/voice-input-architecture.md` for setup, limits and the half-duplex
+unchanged. A persisted composer selector can force `سرور` or `مرورگر` (Web
+Speech only, for the continuous live call). The waveform call button follows the
+active path and works as a start/stop toggle. Answers are spoken through the
+local Cilla Mini voice, with `voice1` as the default and Parisa disabled in the
+selector; `speechSynthesis` remains the fallback. See
+`docs/voice-input-architecture.md` for setup, limits and the half-duplex
 limitation.
 
 ## Voice pacing

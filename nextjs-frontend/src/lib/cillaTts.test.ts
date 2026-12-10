@@ -280,9 +280,9 @@ describe('cillaTts engine', () => {
     await Promise.resolve();
   });
 
-  it('defaults to parisa and passes each selected voice to the inference engine', async () => {
+  it('defaults to voice1 and passes each selected voice to the inference engine', async () => {
     const engine = createCillaEngine(undefined, async () => ({ PhononTTS: FakePhononTTS }));
-    expect(engine.getVoice()).toBe('parisa');
+    expect(engine.getVoice()).toBe('voice1');
     engine.unlock();
     await engine.load();
 
@@ -296,7 +296,7 @@ describe('cillaTts engine', () => {
     await vi.runAllTimersAsync();
 
     const model = FakePhononTTS.instances[0];
-    expect(model.spoken.map((s) => s.voice)).toEqual(['parisa', 'voice1', 'voice2']);
+    expect(model.spoken.map((s) => s.voice)).toEqual(['voice1', 'voice1', 'voice2']);
     expect(model.spoken.map((s) => s.text)).toEqual(['پاسخ اول', 'پاسخ دوم', 'پاسخ سوم']);
   });
 
@@ -323,7 +323,7 @@ describe('cillaTts engine', () => {
     await vi.runAllTimersAsync();
 
     expect(FakePhononTTS.instances[0].spoken[0].voice).toBe('voice2');
-    expect(engine.getVoice()).toBe('parisa');
+    expect(engine.getVoice()).toBe('voice1');
   });
 
   it('speaks only finalized text, in order, without overlapping audio', async () => {

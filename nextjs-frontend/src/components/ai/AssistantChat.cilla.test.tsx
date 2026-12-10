@@ -64,6 +64,7 @@ vi.mock('framer-motion', () => ({
 vi.mock('lucide-react', () => ({
   CircleAlert: () => null,
   Menu: () => null,
+  Orbit: () => null,
   PhoneOff: () => null,
   RotateCcw: () => null,
   Search: () => null,
@@ -77,7 +78,7 @@ vi.mock('./ChatInput', () => ({
   }: {
     onLiveToggle?: () => void;
     voiceId?: string;
-    onVoiceChange?: (voice: 'parisa' | 'voice1' | 'voice2') => void;
+    onVoiceChange?: (voice: 'voice1' | 'voice2') => void;
     voiceHint?: string | null;
   }) => (
     <div>
@@ -89,9 +90,8 @@ vi.mock('./ChatInput', () => ({
         aria-label="صوت دستیار"
         data-testid="voice-select"
         value={voiceId}
-        onChange={(event) => onVoiceChange?.(event.target.value as 'parisa' | 'voice1' | 'voice2')}
+        onChange={(event) => onVoiceChange?.(event.target.value as 'voice1' | 'voice2')}
       >
-        <option value="parisa">پریسا</option>
         <option value="voice1">صدای ۲</option>
         <option value="voice2">صدای ۳</option>
       </select>
@@ -260,18 +260,11 @@ describe('AssistantChat voice-call playback', () => {
     expect(voiceState.speak).not.toHaveBeenCalled();
   });
 
-  it('defaults to parisa, applies selected voices to the engine and persists them', () => {
+  it('defaults to voice1, applies the selected voice to the engine and persists it', () => {
     const screen = render(<AssistantChat />);
     const select = screen.getByTestId('voice-select') as HTMLSelectElement;
-    expect(select.value).toBe('parisa');
-    expect((capturedVoiceOptions.current as { voice: string }).voice).toBe('parisa');
-
-    act(() => {
-      select.value = 'voice1';
-      select.dispatchEvent(new Event('change', { bubbles: true }));
-    });
-    expect(voiceState.setVoice).toHaveBeenCalledWith('voice1');
-    expect(window.localStorage.getItem(CILLA_VOICE_STORAGE_KEY)).toBe('voice1');
+    expect(select.value).toBe('voice1');
+    expect((capturedVoiceOptions.current as { voice: string }).voice).toBe('voice1');
 
     act(() => {
       select.value = 'voice2';

@@ -294,6 +294,37 @@ describe('AssistantChat continuous server voice', () => {
     expect(voiceState.beginCall).not.toHaveBeenCalled();
   });
 
+  it('toggles the orb above and below the chat at any time', () => {
+    const screen = render(<AssistantChat />);
+
+    expect(
+      document
+        .querySelector('[data-orb-stage="true"]')
+        ?.getAttribute('data-orb-layer'),
+    ).toBe('below-chat');
+
+    act(() => {
+      screen.getByRole('button', { name: 'نمایش اورب' }).click();
+    });
+    expect(
+      document
+        .querySelector('[data-orb-stage="true"]')
+        ?.getAttribute('data-orb-layer'),
+    ).toBe('above-chat');
+    expect(
+      screen.getAllByRole('button', { name: 'نمایش چت' }).length,
+    ).toBeGreaterThan(0);
+
+    act(() => {
+      screen.getAllByRole('button', { name: 'نمایش چت' })[0].click();
+    });
+    expect(
+      document
+        .querySelector('[data-orb-stage="true"]')
+        ?.getAttribute('data-orb-layer'),
+    ).toBe('below-chat');
+  });
+
   it('starts and stops the hands-free conversation from one button', () => {
     const screen = render(<AssistantChat />);
     expect(capturedVoiceOptions.current?.cilla).toBe(false);

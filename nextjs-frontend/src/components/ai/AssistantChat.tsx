@@ -108,12 +108,12 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const [liveMode, setLiveMode] = useState(false);
-  const [callChatRevealed, setCallChatRevealed] = useState(false);
+  const [orbOnTop, setOrbOnTop] = useState(false);
   const [pageHidden, setPageHidden] = useState(false);
   /** Hands-free server mode uses the local Persian voice for answers. */
   const [handsFreeSpeech, setHandsFreeSpeech] = useState(false);
-  /** Server-first by default so every browser gets the same input path. */
-  const [voiceEngine, setVoiceEngine] = useState<VoiceInputEngine>('server');
+  /** Auto by default: browser Web Speech when usable, server otherwise. */
+  const [voiceEngine, setVoiceEngine] = useState<VoiceInputEngine>('auto');
   const [voiceId, setVoiceId] = useState<CillaVoiceId>(() => readCillaVoice());
 
   const {
@@ -715,7 +715,7 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
   const handleLiveToggle = () => {
     if (!voice.supported) return;
     if (liveMode) {
-      setCallChatRevealed(false);
+      setOrbOnTop(false);
       setLiveMode(false);
       voice.stop();
     } else {
@@ -726,7 +726,7 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
       // synchronously from this gesture, before React re-renders with the new
       // `continuous` value.
       voice.beginCall();
-      setCallChatRevealed(false);
+      setOrbOnTop(true);
       setLiveMode(true);
       setSidebarOpen(false);
       voiceUsedRef.current = true;
@@ -739,7 +739,7 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
     if (serverVoice.status !== 'idle') void serverVoice.stop();
     if (liveMode) {
       setLiveMode(false);
-      setCallChatRevealed(false);
+      setOrbOnTop(false);
       voice.stop();
     } else if (voice.status !== 'idle' && voice.status !== 'unsupported') {
       voice.stop();
@@ -795,12 +795,12 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
         <div
           className={cn(
             'pointer-events-none absolute inset-x-0 top-0 flex justify-center pt-11 sm:pt-14',
-            liveMode && !callChatRevealed ? 'z-40' : 'z-20',
+            orbOnTop ? 'z-40' : 'z-20',
           )}
         >
           <m.div
             data-orb-stage="true"
-            data-orb-layer={liveMode && !callChatRevealed ? 'above-chat' : 'below-chat'}
+            data-orb-layer={orbOnTop ? 'above-chat' : 'below-chat'}
             className="pointer-events-auto relative h-80 w-80 sm:h-96 sm:w-96"
             animate={reducedMotion ? undefined : { y: [0, -8, 0] }}
             transition={
@@ -824,8 +824,8 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
         <div
           className={cn(
             'relative z-30 flex min-h-0 flex-1 flex-col transition-[filter] duration-300 ease-out',
-            liveMode && !callChatRevealed && 'blur-[2px]',
-            hasMessages || liveMode ? 'pointer-events-auto' : 'pointer-events-none',
+            orbOnTop && 'blur-[2px]',
+            hasMessages || orbOnTop ? 'pointer-events-auto' : 'pointer-events-none',
           )}
         >
         <button
@@ -946,28 +946,26 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
 
         </div>
 
-        {liveMode && !callChatRevealed ? (
+        {orbOnTop ? (
           <button
             type="button"
-            onClick={() => setCallChatRevealed(true)}
+            onClick={() => setOrbOnTop(false)}
             aria-label="نمایش چت"
             className="absolute inset-0 z-[35] h-full w-full cursor-pointer bg-transparent"
           />
         ) : null}
 
-        {liveMode && callChatRevealed ? (
-          <div className="relative z-50 flex justify-center pb-2">
-            <button
-              type="button"
-              onClick={() => setCallChatRevealed(false)}
-              aria-label="نمایش اورب"
-              title="نمایش اورب"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-amber/30 text-amber transition-colors hover:border-amber/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber"
-            >
-              <Orbit className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
-        ) : null}
+        <div className="relative z-50 flex justify-center pb-2">
+          <button
+            type="button"
+            onClick={() => setOrbOnTop((value) => !value)}
+            aria-label={orbOnTop ? 'نمایش چت' : 'نمایش اورب'}
+            title={orbOnTop ? 'نمایش چت' : 'نمایش اورب'}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-amber/30 text-amber transition-colors hover:border-amber/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber"
+          >
+            <Orbit className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
 
         <div className="relative z-50">
           <ChatInput

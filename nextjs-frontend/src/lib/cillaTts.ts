@@ -79,7 +79,7 @@ const SAMPLE_RATE = 24_000;
 const MODEL_BASE = '/model';
 const VENDOR_BASE = '/vendor/phonon-tts';
 const VOICES = ['parisa', 'voice1', 'voice2'] as const;
-const DEFAULT_VOICE = 'parisa';
+const DEFAULT_VOICE = 'voice1';
 const MODEL_CACHE = 'phonon-tts-v1';
 /** Opt-in dev trace of the exact text handed to the model. */
 const TRACE_PIECES =

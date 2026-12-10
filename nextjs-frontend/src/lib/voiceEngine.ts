@@ -3,16 +3,16 @@
 /**
  * Which speech-recognition path the assistant should prefer.
  *
- * - `server`: the free Vosk hands-free loop on every browser (default, so the
- *   experience is the same on Chrome, Firefox, Safari and mobile).
- * - `auto`: browser Web Speech when it is usable, server otherwise.
+ * - `auto` (default): browser Web Speech when it is usable, the free Vosk
+ *   server loop otherwise. This is the best cross-browser default.
+ * - `server`: always use the Vosk hands-free loop.
  * - `browser`: Web Speech only (needed for the continuous live call).
  */
 export const VOICE_INPUT_ENGINES = ['server', 'auto', 'browser'] as const;
 export type VoiceInputEngine = (typeof VOICE_INPUT_ENGINES)[number];
 
 export const VOICE_INPUT_ENGINE_STORAGE_KEY = 'td-ai-assistant:voice-engine';
-export const DEFAULT_VOICE_INPUT_ENGINE: VoiceInputEngine = 'server';
+export const DEFAULT_VOICE_INPUT_ENGINE: VoiceInputEngine = 'auto';
 
 export const VOICE_INPUT_ENGINE_LABELS: Record<VoiceInputEngine, string> = {
   server: 'سرور',

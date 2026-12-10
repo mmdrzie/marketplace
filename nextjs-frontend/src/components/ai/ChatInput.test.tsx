@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ComponentProps } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { ChatInput } from './ChatInput';
 
 function renderInput(overrides: Partial<ComponentProps<typeof ChatInput>> = {}) {
@@ -99,8 +99,14 @@ describe('ChatInput server-first voice controls', () => {
   it('shows the local Persian voice controls in hands-free mode', () => {
     renderInput({ handsFree: true, ttsStatus: 'loading' });
 
-    expect(screen.getByLabelText('صوت دستیار')).toBeTruthy();
+    const voiceSelect = screen.getByLabelText('صوت دستیار');
     expect(screen.getByText(/آماده.*سازی صدای فارسی/)).toBeTruthy();
+    expect(within(voiceSelect).queryByRole('option', { name: 'پریسا' })).toBeNull();
+    expect(
+      Array.from(voiceSelect.querySelectorAll('option')).map(
+        (option) => option.value,
+      ),
+    ).toEqual(['voice1', 'voice2']);
   });
 
   it('lets the user prefer the server input path on every browser', () => {

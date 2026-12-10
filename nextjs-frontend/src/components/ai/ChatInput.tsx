@@ -11,7 +11,11 @@ import type {
   ServerVoiceError,
   ServerVoiceStatus,
 } from '@/hooks/useServerVoiceInput';
-import { CILLA_VOICE_LABELS, CILLA_VOICES, type CillaVoiceId } from '@/lib/cillaVoice';
+import {
+  CILLA_SELECTABLE_VOICES,
+  CILLA_VOICE_LABELS,
+  type CillaVoiceId,
+} from '@/lib/cillaVoice';
 import {
   VOICE_INPUT_ENGINE_LABELS,
   VOICE_INPUT_ENGINE_TITLES,
@@ -89,7 +93,7 @@ export function ChatInput({
   callActive = liveMode,
   onLiveToggle,
   ttsStatus = 'idle',
-  voiceId = 'parisa',
+  voiceId = 'voice1',
   onVoiceChange,
   textareaRef,
   reducedMotion = false,
@@ -378,7 +382,7 @@ export function ChatInput({
                   }
                   className="rounded-md border border-border-subtle bg-surface-2/60 px-1.5 py-0.5 text-[10px] text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber"
                 >
-                  {CILLA_VOICES.map((id) => (
+                  {CILLA_SELECTABLE_VOICES.map((id) => (
                     <option key={id} value={id}>
                       {CILLA_VOICE_LABELS[id]}
                     </option>

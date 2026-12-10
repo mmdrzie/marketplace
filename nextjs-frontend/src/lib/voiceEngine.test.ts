@@ -16,9 +16,9 @@ afterEach(() => {
 });
 
 describe('voice input engine preference', () => {
-  it('defaults to the server path for a consistent experience', () => {
-    expect(DEFAULT_VOICE_INPUT_ENGINE).toBe('server');
-    expect(readVoiceInputEngine()).toBe('server');
+  it('defaults to the auto path', () => {
+    expect(DEFAULT_VOICE_INPUT_ENGINE).toBe('auto');
+    expect(readVoiceInputEngine()).toBe('auto');
   });
 
   it('persists and restores a valid engine', () => {
@@ -31,7 +31,7 @@ describe('voice input engine preference', () => {
 
   it('ignores unknown stored values', () => {
     window.localStorage.setItem(VOICE_INPUT_ENGINE_STORAGE_KEY, 'whisper');
-    expect(readVoiceInputEngine()).toBe('server');
+    expect(readVoiceInputEngine()).toBe('auto');
     expect(isVoiceInputEngine('whisper')).toBe(false);
     expect(isVoiceInputEngine('auto')).toBe(true);
   });
