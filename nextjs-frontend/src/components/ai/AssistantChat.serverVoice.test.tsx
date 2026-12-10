@@ -289,7 +289,7 @@ describe('AssistantChat continuous server voice', () => {
       screen.getByTestId('call-toggle').click();
     });
 
-    expect(serverState.toggle).toHaveBeenCalledTimes(1);
+    expect(serverState.start).toHaveBeenCalledTimes(1);
     expect(voiceState.prepareSpeech).toHaveBeenCalledTimes(1);
     expect(voiceState.beginCall).not.toHaveBeenCalled();
   });
@@ -332,7 +332,7 @@ describe('AssistantChat continuous server voice', () => {
     act(() => {
       screen.getByTestId('server-toggle').click();
     });
-    expect(serverState.toggle).toHaveBeenCalledTimes(1);
+    expect(serverState.start).toHaveBeenCalledTimes(1);
     expect(voiceState.prepareSpeech).toHaveBeenCalledTimes(1);
     // Answers use the local Persian voice even when the browser has no
     // SpeechRecognition.
@@ -344,7 +344,7 @@ describe('AssistantChat continuous server voice', () => {
     act(() => {
       screen.getByTestId('server-toggle').click();
     });
-    expect(serverState.toggle).toHaveBeenCalledTimes(2);
+    expect(serverState.stop).toHaveBeenCalledTimes(1);
     expect(capturedVoiceOptions.current?.cilla).toBe(false);
     expect(voiceState.cancelSpeech).toHaveBeenCalled();
   });

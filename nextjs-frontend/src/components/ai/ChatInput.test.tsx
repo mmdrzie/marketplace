@@ -96,6 +96,23 @@ describe('ChatInput server-first voice controls', () => {
     expect(onLiveToggle).toHaveBeenCalledTimes(1);
   });
 
+  it('hides the one-shot mic while a browser live call is active', () => {
+    renderInput({
+      voiceEngine: 'browser',
+      voiceSupported: true,
+      serverVoiceSupported: false,
+      callActive: true,
+      onLiveToggle: vi.fn(),
+    });
+
+    expect(
+      screen.queryByRole('button', { name: 'شروع صحبت با دستیار' }),
+    ).toBeNull();
+    expect(
+      screen.getByRole('button', { name: 'پایان مکالمه زنده' }),
+    ).toBeTruthy();
+  });
+
   it('shows the local Persian voice controls in hands-free mode', () => {
     renderInput({ handsFree: true, ttsStatus: 'loading' });
 

@@ -116,7 +116,10 @@ export function ChatInput({
   // When the server is the active input path, the continuous call button is
   // the voice control; the small one-shot mic would duplicate it.
   const callIsServer = !voiceSupported && serverVoiceSupported;
-  const showMic = !callIsServer;
+  // During a call the red call button is the only voice control; hiding the
+  // one-shot mic prevents it from pausing/stopping recognition without ending
+  // the call.
+  const showMic = !callIsServer && !callActive;
   const callAvailable = voiceSupported || serverVoiceSupported;
   const callMode = callIsServer ? 'مکالمه پیوسته' : 'مکالمه زنده';
   const callLabel = callActive ? `پایان ${callMode}` : `شروع ${callMode}`;

@@ -291,9 +291,7 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
   const serverVoicePause = serverVoice.pause;
   const serverVoiceResume = serverVoice.resume;
   const serverCallActive =
-    handsFreeSpeech &&
-    serverVoice.status !== 'idle' &&
-    serverVoice.status !== 'error';
+    handsFreeSpeech && serverVoice.status !== 'error';
   const callActive = liveMode || serverCallActive;
 
   // Applied whenever the persisted selection changes (including after
@@ -696,20 +694,26 @@ export function AssistantChat({ city, className }: AssistantChatProps) {
 
   const handleServerVoiceToggle = () => {
     if (!serverVoice.supported) return;
-    const starting = serverVoice.status === 'idle' || serverVoice.status === 'error';
-    if (starting) {
-      voiceUsedRef.current = true;
-      // A new hands-free conversation starts quietly.
-      voiceRef.current?.cancelSpeech();
-      setHandsFreeSpeech(true);
-      // Must run inside the click gesture: unlocks output audio and starts
-      // loading the local Persian voice for the answers.
-      voice.prepareSpeech();
-    } else {
+    // `handsFreeSpeech` turns true on the first tap, so a second tap cancels a
+    // pending getUserMedia instead of starting a second stream. `start()` and
+    // `stop()` are used directly because `toggle()` would start again while
+    // the status is still idle during the permission prompt.
+    const active =
+      handsFreeSpeech && serverVoice.status !== 'error';
+    if (active) {
       setHandsFreeSpeech(false);
       voiceRef.current?.cancelSpeech();
+      void serverVoice.stop();
+      return;
     }
-    serverVoice.toggle();
+    voiceUsedRef.current = true;
+    // A new hands-free conversation starts quietly.
+    voiceRef.current?.cancelSpeech();
+    setHandsFreeSpeech(true);
+    // Must run inside the click gesture: unlocks output audio and starts
+    // loading the local Persian voice for the answers.
+    voice.prepareSpeech();
+    void serverVoice.start();
   };
 
   const handleLiveToggle = () => {

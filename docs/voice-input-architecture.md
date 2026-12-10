@@ -234,7 +234,11 @@ The waveform **call button** is the continuous conversation control in every
 mode. It follows the active path: the server loop in server/auto-server mode and
 the Web Speech live call in browser mode. In server mode the small one-shot mic
 is hidden to avoid a duplicate control; in browser mode the mic remains for
-one-shot dictation and the call button starts the live call.
+one-shot dictation. A call is a single toggle: the first tap starts the call and
+asks for microphone permission; once granted the microphone is active
+automatically, with no second activation tap. While a call is active the red
+button is the only voice control, and tapping it ends the call rather than just
+muting the microphone.
 
 In server mode the assistant reads answers with the local Cilla voice, with
 browser `speechSynthesis` as the fallback. `getUserMedia` is retried with plain
