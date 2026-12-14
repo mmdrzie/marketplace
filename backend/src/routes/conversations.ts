@@ -111,7 +111,26 @@ router.get('/:id', auth(), async (c) => {
   }
 
   const result = await msgRepo.findByConversation(id);
-  const full = { ...row, messages: result.messages.map(m => m.snapshot()) };
+  const messageIds = result.messages.map((message) => message.id).filter((value): value is number => typeof value === 'number');
+  const attachmentRows = messageIds.length
+    ? await (await (await import('../config/database.js')).getDb()).query(
+        'SELECT message_id, file_url, file_type, file_size FROM message_attachments WHERE message_id = ANY($1::bigint[])',
+        [messageIds],
+      )
+    : { rows: [] as Array<Record<string, unknown>> };
+  const attachmentsByMessage = new Map<number, Array<{ url: string; type: string; size: number }>>();
+  for (const attachment of attachmentRows.rows as Array<{ message_id: number; file_url: string; file_type: string; file_size: number }>) {
+    const list = attachmentsByMessage.get(Number(attachment.message_id)) ?? [];
+    list.push({ url: attachment.file_url, type: attachment.file_type, size: Number(attachment.file_size) });
+    attachmentsByMessage.set(Number(attachment.message_id), list);
+  }
+  const full = {
+    ...row,
+    messages: result.messages.map((m) => ({
+      ...m.snapshot(),
+      attachments: attachmentsByMessage.get(m.id) ?? [],
+    })),
+  };
   return c.json({ success: true, data: full });
 });
 

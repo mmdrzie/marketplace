@@ -58,6 +58,9 @@ export default function FleetPage() {
           <div className="mb-6">
             <h1 className="text-2xl md:text-3xl font-black text-foreground">مدیریت ناوگان</h1>
             <p className="text-sm text-muted-foreground mt-1">مشاهده و مدیریت تمام ماشین‌آلات</p>
+            <div className="mt-3 rounded-xl border border-warning/20 bg-warning/5 px-4 py-3 text-xs text-warning">
+              ثبت و ویرایش ناوگان هنوز فعال نشده است؛ این صفحه فعلاً فقط خواندنی است.
+            </div>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">

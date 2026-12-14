@@ -3,6 +3,7 @@
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { AnimatePresence, motion, LayoutGroup } from 'framer-motion';
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import api from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 import { cn } from '@/lib/utils';
@@ -53,9 +54,6 @@ const BASE_PLANS = [
 
 const ADDONS = [
   { id: 'extra_listings', label: '+۵۰ آگهی اضافه', price: 80000, icon: ICONS.plus },
-  { id: 'priority_support', label: 'پشتیبانی Priority', price: 120000, icon: ICONS.headset },
-  { id: 'analytics_pro', label: 'گزارش‌های پرو', price: 150000, icon: ICONS.chart },
-  { id: 'featured_showcase', label: 'ویترین ویژه', price: 200000, icon: ICONS.gem },
 ];
 
 function formatPrice(amount: number) {

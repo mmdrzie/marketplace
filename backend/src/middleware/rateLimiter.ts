@@ -17,11 +17,16 @@ function getKey(name: string, identifier: string): string {
 }
 
 function extractClientIp(c: Context): string {
-  const forwarded = c.req.header('x-forwarded-for');
-  if (forwarded) {
-    const firstIp = forwarded.split(',')[0]?.trim();
-    if (firstIp && /^\d{1,3}(\.\d{1,3}){3}$/.test(firstIp)) {
-      return firstIp;
+  // Only trust X-Forwarded-For when the deployment explicitly says a trusted
+  // proxy overwrites/appends it; otherwise a client can spoof the first entry
+  // and bypass every IP-based limit.
+  if (process.env.TRUST_PROXY === 'true') {
+    const forwarded = c.req.header('x-forwarded-for');
+    if (forwarded) {
+      const firstIp = forwarded.split(',')[0]?.trim();
+      if (firstIp && /^\d{1,3}(\.\d{1,3}){3}$/.test(firstIp)) {
+        return firstIp;
+      }
     }
   }
   return c.req.header('x-real-ip') || c.req.header('cf-connecting-ip') || 'unknown';

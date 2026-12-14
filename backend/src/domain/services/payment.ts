@@ -97,7 +97,8 @@ export class PaymentService {
     const plan = options.plan && SUBSCRIPTION_PRICES_TOMAN[options.plan] ? options.plan : 'professional';
     const cycle = options.cycle === 'yearly' ? 'yearly' : 'monthly';
     const baseToman = SUBSCRIPTION_PRICES_TOMAN[plan][cycle];
-    const addonsToman = (options.addons ?? []).reduce(
+    const allowedAddons = new Set(['extra_listings']);
+    const addonsToman = (options.addons ?? []).filter((id) => allowedAddons.has(id)).reduce(
       (sum, addon) => sum + (ADDON_PRICES_TOMAN[addon] ?? 0),
       0,
     );
@@ -106,7 +107,10 @@ export class PaymentService {
     const payment = await this.createPaymentRecord({
       userId: user.id,
       amount,
-      metadata: { type: 'subscription', plan, cycle, addons: options.addons ?? [] },
+      metadata: {
+        type: 'subscription', plan, cycle,
+        addons: (options.addons ?? []).filter((id) => allowedAddons.has(id)),
+      },
     });
 
     const provider = await createPaymentProvider();
@@ -214,7 +218,9 @@ export class PaymentService {
     if (type === 'subscription') {
       const plan = typeof metadata?.plan === 'string' ? metadata.plan : 'professional';
       const months = metadata?.cycle === 'yearly' ? 12 : 1;
-      const addons = Array.isArray(metadata?.addons) ? (metadata.addons as string[]) : [];
+      const addons = Array.isArray(metadata?.addons)
+      ? (metadata.addons as string[]).filter((id) => id === 'extra_listings')
+      : [];
       const expiresAt = new Date();
       expiresAt.setMonth(expiresAt.getMonth() + months);
       const baseLimit = plan === 'enterprise' ? 999999 : plan === 'professional' ? 200 : 50;

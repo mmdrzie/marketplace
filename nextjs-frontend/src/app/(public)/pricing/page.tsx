@@ -116,7 +116,8 @@ export default function PricingPage() {
   const [selectedPlan, setSelectedPlan] = useState('professional');
   const [selectedAddons, setSelectedAddons] = useState<string[]>([]);
 
-  const buyHref = isAuthenticated ? '/dealer/subscription' : '/login?redirect=/dealer/subscription';
+  const target = `/dealer/subscription?plan=${selectedPlan}&cycle=${billingCycle}${selectedAddons.length ? `&addons=${selectedAddons.join(',')}` : ''}`;
+  const buyHref = isAuthenticated ? target : `/login?redirect=${encodeURIComponent(target)}`;
 
   const plan = PLANS.find((p) => p.id === selectedPlan)!;
   const basePrice = billingCycle === 'monthly' ? plan.monthlyPrice : plan.yearlyPrice;

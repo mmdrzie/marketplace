@@ -99,7 +99,18 @@ export class DealerService {
            WHERE l.user_id = $1 AND c.created_at >= CURRENT_DATE) AS today_contacts,
          (SELECT COUNT(*)::int FROM conversations c
             JOIN listings l ON l.id = c.listing_id
-           WHERE l.user_id = $1) AS contacts`,
+           WHERE l.user_id = $1) AS contacts,
+         (SELECT COUNT(*)::int FROM messages m
+            JOIN conversations c ON c.id = m.conversation_id
+           WHERE c.seller_id = $1 AND m.sender_id <> $1 AND m.is_read = false) AS unread_messages,
+         (SELECT COALESCE(json_agg(x), '[]'::json) FROM (
+            SELECT m.body AS description, m.created_at AS created_at, m.conversation_id AS conversation_id
+              FROM messages m
+              JOIN conversations c ON c.id = m.conversation_id
+             WHERE c.seller_id = $1
+             ORDER BY m.created_at DESC
+             LIMIT 5
+          ) x) AS recent_activities`,
       [userId],
     );
     const row = rows[0] as Record<string, unknown>;
@@ -109,8 +120,8 @@ export class DealerService {
       today_views: row.today_views ?? 0,
       contacts: row.contacts ?? 0,
       today_contacts: row.today_contacts ?? 0,
-      unread_messages: 0,
-      recent_activities: [],
+      unread_messages: row.unread_messages ?? 0,
+      recent_activities: row.recent_activities ?? [],
     };
   }
 
