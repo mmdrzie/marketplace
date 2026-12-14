@@ -16,7 +16,8 @@ export function useNotifications() {
       const res = await api.get('/notifications');
       return res.data;
     },
-    staleTime: 60000,
+    staleTime: 30000,
+    refetchInterval: 30000,
     retry: 0,
   });
 }

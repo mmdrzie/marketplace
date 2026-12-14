@@ -1,4 +1,3 @@
-import { getDb } from '../config/database.js';
 import { ProvinceRepositoryImpl } from '../domain/infrastructure/province/ProvinceRepository.impl.js';
 
 export interface ProvinceRow {

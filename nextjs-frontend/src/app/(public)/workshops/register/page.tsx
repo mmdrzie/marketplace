@@ -108,7 +108,7 @@ export default function RegisterWorkshopPage() {
   const router = useRouter();
   const isAuthenticated = useIsAuthenticated();
   const [editing, setEditing] = useState(false);
-  const { data: profile, refetch } = useMyWorkshop();
+  const { data: profile, refetch } = useMyWorkshop(isAuthenticated);
 
   if (!isAuthenticated) {
     return <LoginGate />;

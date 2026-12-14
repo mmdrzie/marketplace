@@ -4,16 +4,46 @@ import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
 import api from '@/lib/api';
+import { useAuthStore } from '@/store/authStore';
 import { Button } from '@/components/ui/Button';
 
 type Status = 'loading' | 'success' | 'error';
 
 function VerifyEmailContent() {
   const router = useRouter();
+  const userEmail = useAuthStore((s) => s.user?.email);
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
   const [status, setStatus] = useState<Status>(token ? 'loading' : 'error');
-  const [message, setMessage] = useState(token ? 'در حال تأیید ایمیل...' : 'لینک تأیید نامعتبر است');
+  const [message, setMessage] = useState(
+    token ? 'در حال تأیید ایمیل...' : 'لینک تأیید معتبر نیست؛ می‌توانید لینک جدید دریافت کنید.',
+  );
+  const [resending, setResending] = useState(false);
+  const [resent, setResent] = useState(false);
+
+  const resend = async () => {
+    setResending(true);
+    setResent(false);
+    if (!userEmail) {
+      setMessage('برای ارسال لینک تأیید ابتدا وارد حساب کاربری خود شوید.');
+      setResending(false);
+      return;
+    }
+    try {
+      await api.post('/email/send-verify', { email: userEmail });
+      setResent(true);
+      setMessage('لینک تأیید جدید به ایمیل شما ارسال شد.');
+    } catch (err: unknown) {
+      const statusCode = (err as { response?: { status?: number } })?.response?.status;
+      setMessage(
+        statusCode === 401
+          ? 'برای ارسال لینک ابتدا وارد حساب خود شوید.'
+          : 'ارسال لینک با خطا مواجه شد. لطفاً کمی بعد دوباره تلاش کنید.',
+      );
+    } finally {
+      setResending(false);
+    }
+  };
 
   useEffect(() => {
     if (!token) return;
@@ -73,7 +103,12 @@ function VerifyEmailContent() {
           <p className="text-sm text-muted-foreground" role="status">
             {message}
           </p>
-          <Button variant="glass" size="lg" className="w-full mt-2" onClick={() => router.push('/')}>
+          {!token && (
+            <Button size="lg" className="w-full" onClick={resend} disabled={resending || resent}>
+              {resending ? 'در حال ارسال...' : resent ? 'لینک ارسال شد' : 'ارسال دوباره لینک تأیید'}
+            </Button>
+          )}
+          <Button variant="glass" size="lg" className="w-full" onClick={() => router.push('/')}>
             بازگشت به صفحه اصلی
           </Button>
         </div>

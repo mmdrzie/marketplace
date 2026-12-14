@@ -49,7 +49,8 @@ export default function DealerEditListingPage() {
     category_id: listing.category_id ?? 0,
     title: listing.title,
     description: listing.description,
-    price: listing.price,
+    // DB stores IRR; the edit form asks for Toman.
+    price: listing.price ? Math.floor(listing.price / 10) : null,
     price_type: listing.price_type,
     province_id: listing.province_id ?? 0,
     city_id: listing.city_id ?? 0,

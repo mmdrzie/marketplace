@@ -9,6 +9,8 @@ import { ThemeToggle } from '@/components/common/ThemeToggle';
 import Link from 'next/link';
 import { PanelSidebar, type NavItem, type NavSection } from '@/components/layout/panel-sidebar';
 import { useSidebarState } from '@/hooks/useSidebarState';
+import { useAuthReady } from '@/hooks/useAuthReady';
+import { FullScreenLoader } from '@/components/auth/AuthGuard';
 import {
   StoreIcon,
   OrdersIcon,
@@ -42,11 +44,13 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
   const isAuthenticated = useIsAuthenticated();
   const router = useRouter();
   const { isOpen, open, close } = useSidebarState();
+  const ready = useAuthReady();
 
   useEffect(() => {
-    if (!isAuthenticated || user?.role !== 'store') router.push('/login');
-  }, [isAuthenticated, user, router]);
+    if (ready && (!isAuthenticated || user?.role !== 'store')) router.push('/login');
+  }, [ready, isAuthenticated, user, router]);
 
+  if (!ready) return <FullScreenLoader />;
   if (!isAuthenticated || user?.role !== 'store') return null;
 
   return (

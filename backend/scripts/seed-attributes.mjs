@@ -1,10 +1,11 @@
+import 'dotenv/config';
 // seed-attributes.mjs
 // Seed category-aware attribute definitions (no brand/model/year/mileage - those are direct columns)
 
 import pg from 'pg';
 
 const pool = new pg.Pool({
-  connectionString: 'postgresql://postgres.jgxwphavposyclrrxeub:DXgSLath3y0uPlOH@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres',
+  connectionString: process.env.DATABASE_URL,
   ssl: { rejectUnauthorized: false },
   max: 5,
 });

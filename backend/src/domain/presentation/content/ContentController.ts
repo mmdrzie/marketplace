@@ -10,11 +10,15 @@ export class ContentController {
 
   async list(c: Context, typeFilter?: string): Promise<Response> {
     const type = typeFilter ?? c.req.query('type');
-    const categorySlug = c.req.query('category');
     const tag = c.req.query('tag');
-    const status = c.req.query('status');
+    const requestedStatus = c.req.query('status');
+    const user = c.get('user') as { role?: string } | undefined;
+    if (requestedStatus && requestedStatus !== 'published' && user?.role !== 'admin') {
+      return c.json({ error: 'Forbidden' }, 403);
+    }
+    const status = user?.role === 'admin' ? requestedStatus : 'published';
     const search = c.req.query('search');
-    const limit = c.req.query('limit') ? parseInt(c.req.query('limit')!, 10) : undefined;
+    const limit = c.req.query('limit') ? Math.min(parseInt(c.req.query('limit')!, 10), 100) : undefined;
     const offset = c.req.query('offset') ? parseInt(c.req.query('offset')!, 10) : undefined;
 
     const contents = await this.repo.findAll({
@@ -33,11 +37,16 @@ export class ContentController {
     if (!slug) return c.json({ error: 'Not found' }, 404);
     const content = await this.repo.findBySlug(slug);
     if (!content) return c.json({ error: 'Not found' }, 404);
-    return c.json({ data: content.snapshot() });
+    const snapshot = content.snapshot();
+    const user = c.get('user') as { role?: string } | undefined;
+    if (snapshot.status !== 'published' && user?.role !== 'admin') {
+      return c.json({ error: 'Not found' }, 404);
+    }
+    return c.json({ data: snapshot });
   }
 
   async getById(c: Context): Promise<Response> {
-    const id = parseInt(c.req.param('id')!!, 10);
+    const id = parseInt(c.req.param('id')!, 10);
     if (!id) return c.json({ error: 'Invalid id' }, 400);
     const content = await this.repo.findById(id);
     if (!content) return c.json({ error: 'Not found' }, 404);
@@ -48,6 +57,7 @@ export class ContentController {
     const body = await c.req.json();
     const slug = body.slug || body.title.toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g, '-').replace(/^-|-$/g, '');
     const readingTime = body.readingTime ?? this.service.calculateReadingTime(body.body ?? '');
+    const user = c.get('user') as { id?: string } | undefined;
 
     const data = {
       title: body.title,
@@ -57,7 +67,7 @@ export class ContentController {
       coverImage: body.coverImage,
       contentTypeId: body.contentTypeId,
       categoryId: body.categoryId,
-      authorId: body.authorId,
+      authorId: user?.id ?? body.authorId,
       status: body.status ?? 'draft',
       isPinned: body.isPinned,
       readingTime,
@@ -178,7 +188,7 @@ export class ContentController {
 
   async bookmark(c: Context): Promise<Response> {
     const id = parseInt(c.req.param('id')!, 10);
-    const userId = c.get('userId');
+    const userId = (c.get('user') as { id?: string } | undefined)?.id;
     if (!id || !userId) return c.json({ error: 'Unauthorized' }, 401);
     await this.repo.addBookmark(userId, id);
     return c.json({ success: true });
@@ -186,14 +196,14 @@ export class ContentController {
 
   async unbookmark(c: Context): Promise<Response> {
     const id = parseInt(c.req.param('id')!, 10);
-    const userId = c.get('userId');
+    const userId = (c.get('user') as { id?: string } | undefined)?.id;
     if (!id || !userId) return c.json({ error: 'Unauthorized' }, 401);
     await this.repo.removeBookmark(userId, id);
     return c.json({ success: true });
   }
 
   async getBookmarks(c: Context): Promise<Response> {
-    const userId = c.get('userId');
+    const userId = (c.get('user') as { id?: string } | undefined)?.id;
     if (!userId) return c.json({ error: 'Unauthorized' }, 401);
     const contents = await this.repo.getBookmarks(userId);
     return c.json({ data: contents.map(a => a.snapshot()) });

@@ -11,6 +11,7 @@ import { ShareButton } from '@/components/listing/ShareButton';
 import { FavoriteButton } from '@/components/listing/FavoriteButton';
 import { CompareButton } from '@/components/listing/CompareButton';
 import { ListingSpecs } from '@/components/listing/ListingSpecs';
+import { SubmitListingAction } from '@/components/listing/SubmitListingAction';
 import Image from 'next/image';
 import { use3DTilt } from '@/hooks/use3DTilt';
 
@@ -213,6 +214,7 @@ export const ListingCard = memo(function ListingCard({ listing, showStatus = fal
           {/* نوار ابزار پایین (اکشن‌ها) */}
           <div className="flex items-center justify-between p-3 border-t border-border-subtle bg-surface/20 backdrop-blur-sm">
             <div className="flex items-center gap-1">
+              {showStatus && listing.status === 'draft' && <SubmitListingAction listingId={listing.id} />}
               <FavoriteButton listingId={listing.id} />
               <CompareButton listing={listing} />
               <ShareButton title={listing.title} url={`/listings/${listing.slug}`} />

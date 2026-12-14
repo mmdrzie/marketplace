@@ -4,7 +4,7 @@ import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useContents, useDeleteContent, useContentTypes } from '@/hooks/useContents';
 import { EmptyState } from '@/components/common/EmptyState';
-import { Skeleton, SkeletonText } from '@/components/common/Skeleton';
+import { Skeleton } from '@/components/common/Skeleton';
 import { Modal } from '@/components/common/Modal';
 import { PersianDate } from '@/components/common/PersianDate';
 import { toast } from '@/components/common/Toast';

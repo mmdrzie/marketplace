@@ -46,7 +46,6 @@ export class MessageRepositoryImpl implements MessageRepository {
     before = true,
   ): Promise<MessageCursorResult> {
     const db = await getDb();
-    const dir = before ? 'DESC' : 'ASC';
     const cmp = before ? '<' : '>';
     const order = before ? 'DESC' : 'ASC';
 

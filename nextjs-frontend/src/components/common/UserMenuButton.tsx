@@ -45,10 +45,10 @@ export function UserMenuButton({ className }: { className?: string }) {
       const res = await api.get('/conversations/unread-count');
       return res.data.data?.count || 0;
     },
+    refetchInterval: 30000,
     enabled: isAuthenticated,
     staleTime: 15000,
     retry: 0,
-    refetchInterval: 30000,
   });
 
   const { data: notifData } = useQuery({

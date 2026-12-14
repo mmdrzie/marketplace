@@ -27,7 +27,7 @@ export default function StoreSubscriptionPage() {
       popular: false, href: '/store/subscription',
     },
     {
-      name: 'حرفه‌ای', price: '۲۹۹,۰۰۰', desc: 'برای فروشگاه‌های فعال', features: ['قطعات نامحدود', 'آمار پیشرفته', 'اولویت در نمایش', 'پشتیبانی اختصاصی', 'گزارش‌گیری'],
+      name: 'حرفه‌ای', price: '۵۰۰,۰۰۰', desc: 'برای فروشگاه‌های فعال', features: ['قطعات نامحدود', 'آمار پیشرفته', 'اولویت در نمایش', 'پشتیبانی اختصاصی', 'گزارش‌گیری'],
       popular: true, href: '/dealer/subscription',
     },
   ];
@@ -78,7 +78,7 @@ export default function StoreSubscriptionPage() {
                 plan.popular ? 'btn btn-primary' : 'btn btn-ghost border border-border'
               }`}
             >
-              {plan.price === '۰' ? 'شروع کنید' : 'خرید اشتراک'}
+              {plan.price === '۰' ? 'طرح فعلی' : 'خرید اشتراک'}
             </Link>
           </div>
         ))}

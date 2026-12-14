@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { StarRating } from './StarRating';
 import { cn, formatRelativeTime } from '@/lib/utils';
@@ -18,18 +18,18 @@ interface Review {
 }
 
 interface DealerReviewsProps {
-  dealerId: number;
+  dealerId: string;
   className?: string;
 }
 
 export function DealerReviews({ dealerId, className }: DealerReviewsProps) {
+  const queryClient = useQueryClient();
   const { data: reviewsData } = useQuery({
     queryKey: ['dealer-reviews', dealerId],
     queryFn: async () => { const res = await api.get(`/dealers/${dealerId}/reviews`); return res.data.data as Review[]; },
     enabled: !!dealerId,
   });
-  const [localReviews, setLocalReviews] = useState<Review[]>([]);
-  const reviews = reviewsData ?? localReviews;
+  const reviews = reviewsData ?? [];
   const [showForm, setShowForm] = useState(false);
   const [newRating, setNewRating] = useState(0);
   const [newText, setNewText] = useState('');
@@ -40,6 +40,7 @@ export function DealerReviews({ dealerId, className }: DealerReviewsProps) {
     mutationFn: (data: { rating: number; text: string }) =>
       api.post(`/dealers/${dealerId}/reviews`, data),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['dealer-reviews', dealerId] });
       toast({ type: 'success', title: 'نظر شما ثبت شد' });
     },
     onError: () => {
@@ -49,19 +50,13 @@ export function DealerReviews({ dealerId, className }: DealerReviewsProps) {
 
   const handleSubmit = () => {
     if (newRating === 0 || !newText.trim()) return;
-    const review: Review = {
-      id: Date.now(),
-      author: 'شما',
-      avatar: null,
-      rating: newRating,
-      text: newText.trim(),
-      created_at: new Date().toISOString(),
-    };
-    setLocalReviews((prev) => [review, ...prev]);
-    setShowForm(false);
-    setNewRating(0);
-    setNewText('');
-    submitMutation.mutate({ rating: newRating, text: newText.trim() });
+    submitMutation.mutate({ rating: newRating, text: newText.trim() }, {
+      onSuccess: () => {
+        setShowForm(false);
+        setNewRating(0);
+        setNewText('');
+      },
+    });
   };
 
   return (

@@ -1,12 +1,14 @@
 'use client';
 
 import { useBookmarks } from '@/hooks/useContents';
+import { useIsAuthenticated } from '@/store/authStore';
 import { ContentCard } from '@/components/content/ContentCard';
 import { FadeIn } from '@/components/common/MotionDiv';
 import { SkeletonCard } from '@/components/common/Skeleton';
 
 export default function BookmarksPage() {
-  const { data: bookmarks, isFetching } = useBookmarks();
+  const isAuthenticated = useIsAuthenticated();
+  const { data: bookmarks, isFetching } = useBookmarks(isAuthenticated);
 
   return (
     <FadeIn>

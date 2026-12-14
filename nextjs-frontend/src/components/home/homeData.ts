@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query';
 import { apiGet } from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
 import { ICON_PATHS } from '@/lib/icons';
-import { QUICK_LINKS } from '@/config/nav';
 
 export { QUICK_LINKS } from '@/config/nav';
 
@@ -13,10 +12,27 @@ export interface PublicStats {
   approvedDealers: number;
 }
 
+/** Shape returned by GET /stats/public. */
+export interface PublicStatsResponse {
+  generatedAt: string;
+  cacheFor: number;
+  counters: PublicStats & { activeUsers: number };
+  latest: Record<string, unknown>;
+}
+
+export function toPublicStats(response: PublicStatsResponse | undefined): PublicStats {
+  return {
+    activeListings: response?.counters?.activeListings ?? 0,
+    totalUsers: response?.counters?.totalUsers ?? 0,
+    totalProvinces: response?.counters?.totalProvinces ?? 0,
+    approvedDealers: response?.counters?.approvedDealers ?? 0,
+  };
+}
+
 export function usePublicStats() {
   return useQuery<PublicStats>({
     queryKey: queryKeys.stats,
-    queryFn: () => apiGet<PublicStats>('/stats/public'),
+    queryFn: async () => toPublicStats(await apiGet<PublicStatsResponse>('/stats/public')),
   });
 }
 
@@ -28,9 +44,7 @@ export const FEATURES = [
 ];
 
 export const STEPS = [
-  { icon: ICON_PATHS.user, title: 'ثبت\u200cنام سریع', desc: 'در کمتر از یک دقیقه حساب کاربری خود را بسازید و وارد بازار شوید.' },
-  { icon: ICON_PATHS.camera, title: 'ثبت آگهی حرفه\u200cای', desc: 'تصاویر و مشخصات فنی را وارد کنید؛ کارشناسان ما آگهی را تأیید می\u200cکنند.' },
-  { icon: ICON_PATHS.message, title: 'معامله امن', desc: 'با خریداران واقعی از طریق پیام\u200cرسان داخلی مذاکره و معامله کنید.' },
+  { icon: ICON_PATHS.user, title: 'ثبت‌نام سریع', desc: 'در کمتر از یک دقیقه حساب کاربری خود را بسازید و وارد بازار شوید.' },
+  { icon: ICON_PATHS.camera, title: 'ثبت آگهی حرفه‌ای', desc: 'تصاویر و مشخصات فنی را وارد کنید؛ کارشناسان ما آگهی را تأیید می‌کنند.' },
+  { icon: ICON_PATHS.message, title: 'معامله امن', desc: 'با خریداران واقعی از طریق پیام‌رسان داخلی مذاکره و معامله کنید.' },
 ];
-
-

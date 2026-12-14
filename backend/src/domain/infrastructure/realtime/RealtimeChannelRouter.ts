@@ -15,7 +15,7 @@ interface BroadcastTarget {
 export function routeOutboxEvent(row: OutboxRow): BroadcastTarget | null {
   switch (row.event_type) {
     case 'conversation.started': {
-      const { conversationId, buyerId, sellerId } = row.payload;
+      const { conversationId } = row.payload;
       return {
         channel: `conversation:${conversationId}`,
         event: 'conversation.started',

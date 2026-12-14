@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
-import { useCreateListing, useUpdateListing } from '@/hooks/useListings';
+import { useCreateListing, useSubmitListing, useUpdateListing } from '@/hooks/useListings';
 import { useAutoSave } from '@/hooks/useAutoSave';
 import { toast } from '@/components/common/Toast';
 import { Step1Category } from './Step1Category';
@@ -44,6 +44,7 @@ export function ListingForm({ listingId, initialData, redirectPath }: ListingFor
   const router = useRouter();
   const createListing = useCreateListing();
   const updateListing = useUpdateListing();
+  const submitListing = useSubmitListing();
 
   const isEditMode = !!listingId;
 
@@ -179,7 +180,8 @@ export function ListingForm({ listingId, initialData, redirectPath }: ListingFor
       mileage: brandModel.mileage ? parseInt(brandModel.mileage) : undefined,
       title: basicData.title.trim(),
       description: basicData.description.trim(),
-      price: basicData.price ? Number(basicData.price) : null,
+      // The form asks for Toman; the database stores IRR (Rial).
+      price: basicData.price ? Math.round(Number(basicData.price) * 10) : null,
       price_type: basicData.price_type,
       province_id: Number(basicData.province_id),
       city_id: Number(basicData.city_id),
@@ -187,16 +189,26 @@ export function ListingForm({ listingId, initialData, redirectPath }: ListingFor
     };
 
     try {
+      if (objectKeys.length > 0) {
+        Object.assign(payload, { images: objectKeys.map((key, i) => ({ url: key, is_primary: i === 0, sort_order: i })) });
+      }
       if (isEditMode && listingId) {
         await updateListing.mutateAsync({ id: listingId, data: payload });
         toast({ type: 'success', title: 'آگهی ویرایش شد', message: 'تغییرات با موفقیت ذخیره شد.' });
         router.push(redirectPath || '/dealer/listings');
       } else {
-        if (objectKeys.length > 0) {
-          Object.assign(payload, { images: objectKeys.map((key, i) => ({ url: key, is_primary: i === 0, sort_order: i })) });
+        const created = await createListing.mutateAsync(payload);
+        // A newly created listing is a draft. Submit it for moderation so the
+        // user does not have to find a separate hidden action.
+        if (created?.id) {
+          await submitListing.mutateAsync(String(created.id));
         }
-        await createListing.mutateAsync(payload);
         clearDraft();
+        toast({
+          type: 'success',
+          title: 'آگهی ثبت شد',
+          message: 'آگهی برای بررسی کارشناسان ارسال شد و پس از تأیید منتشر می‌شود.',
+        });
         router.push(redirectPath || '/dashboard/listings');
       }
     } catch {
@@ -267,7 +279,6 @@ export function ListingForm({ listingId, initialData, redirectPath }: ListingFor
             cityName={cityName}
             provinceName={provinceName}
             attributeLabels={attributeLabels}
-            brandModel={brandModel}
           />
         )}
       </div>

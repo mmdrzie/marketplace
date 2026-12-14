@@ -1,7 +1,8 @@
+import 'dotenv/config';
 import pg from 'pg';
 
 const client = new pg.Client({
-  connectionString: 'postgresql://postgres.jgxwphavposyclrrxeub:DXgSLath3y0uPlOH@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres'
+  connectionString: process.env.DATABASE_URL
 });
 await client.connect();
 try {

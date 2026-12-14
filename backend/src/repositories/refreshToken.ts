@@ -1,4 +1,3 @@
-import { getDb } from '../config/database.js';
 import { RefreshTokenRepositoryImpl } from '../domain/infrastructure/refreshToken/RefreshTokenRepository.impl.js';
 
 export interface RefreshTokenRow {

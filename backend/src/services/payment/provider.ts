@@ -7,7 +7,7 @@ export interface PaymentResult {
 
 export interface PaymentInterface {
   createPayment(amount: number, currency: string, metadata: Record<string, unknown>): Promise<PaymentResult>;
-  verifyPayment(providerPaymentId: string): Promise<PaymentResult>;
+  verifyPayment(providerPaymentId: string, amount?: number): Promise<PaymentResult>;
   refund(providerPaymentId: string, amount?: number): Promise<PaymentResult>;
 }
 
@@ -21,6 +21,16 @@ export async function createPaymentProvider(): Promise<PaymentInterface> {
     return new ZarinpalProvider();
   }
 
-  // Default: NoopPaymentProvider
+  if (providerName !== 'noop') {
+    throw new Error(`Unsupported PAYMENT_PROVIDER: ${providerName}`);
+  }
+
+  // Noop is a development/test provider only. Production is rejected by
+  // assertProductionConfig at startup; this second guard prevents a typo from
+  // silently falling back to a free-payment provider.
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('PAYMENT_PROVIDER=noop is not allowed in production');
+  }
+
   return new NoopPaymentProvider();
 }

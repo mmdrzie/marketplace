@@ -20,7 +20,7 @@ import { OptionCard } from '@/components/ui/OptionCard';
 import { Stepper } from '@/components/ui/Stepper';
 import { StatusCard } from '@/components/ui/StatusCard';
 import { Alert } from '@/components/ui/Alert';
-import { cn } from '@/lib/utils';
+import { cn, safeRedirectPath } from '@/lib/utils';
 import type { AuthRole, BusinessProfileInput, ProfileStatus, WorkshopType } from '@/types';
 
 const inputClass = 'text-left';
@@ -121,7 +121,7 @@ export default function RegisterPage() {
 function RegisterInner() {
   const router = useRouter();
   const sp = useSearchParams();
-  const redirectTo = sp.get('redirect');
+  const redirectTo = safeRedirectPath(sp.get('redirect'));
   const { sendRegisterOtp, registerWithOtp, loading, error } = useAuth();
   const [accountRole, setAccountRole] = useState<AuthRole>('user');
   const [method, setMethod] = useState<RegisterMethod>('email');
@@ -144,7 +144,7 @@ function RegisterInner() {
     getValues,
     formState: { errors, isSubmitting },
   } = useForm<RegisterValues>({
-    resolver: zodResolver(schema as ZodType<RegisterValues>),
+    resolver: zodResolver(schema as ZodType<RegisterValues, RegisterValues>),
     mode: 'onTouched',
   });
 

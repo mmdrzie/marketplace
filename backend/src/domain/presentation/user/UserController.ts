@@ -127,7 +127,7 @@ export class UserController {
         },
       });
     }
-    const profile = await authService.getMe(user.id);
+    const profile = await authService.getMe(user.id, true);
     return c.json({ success: true, data: profile });
   }
 

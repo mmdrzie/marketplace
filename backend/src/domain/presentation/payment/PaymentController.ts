@@ -6,9 +6,15 @@ export class PaymentController {
   constructor(private readonly repo: PaymentRepository) {}
 
   async get(c: Context): Promise<Response> {
+    const user = c.get('user') as { id: string; role?: string };
     const payment = await this.repo.findById(Number(c.req.param('id')));
-    if (!payment) return c.json({ error: 'Not found' }, 404);
-    return c.json({ data: payment.snapshot() });
+    const snapshot = payment?.snapshot();
+    // Ownership check: numeric IDs are guessable; never expose another user's
+    // amount/metadata. Admins may inspect any payment.
+    if (!snapshot || (snapshot.userId !== user.id && user.role !== 'admin')) {
+      return c.json({ error: 'Not found' }, 404);
+    }
+    return c.json({ data: snapshot });
   }
 
   async listByUser(c: Context): Promise<Response> {
@@ -19,21 +25,26 @@ export class PaymentController {
 
   async createFeatured(c: Context): Promise<Response> {
     const user = c.get('user');
-    const { listing_id } = await c.req.json();
-    const result = await paymentService.createFeaturedPayment(listing_id, user);
+    const { listing_id, tier } = await c.req.json();
+    const result = await paymentService.createFeaturedPayment(listing_id, user, typeof tier === 'string' ? tier : 'gold');
     return c.json({ success: true, data: result }, 201);
   }
 
   async createSubscription(c: Context): Promise<Response> {
     const user = c.get('user');
-    const result = await paymentService.createSubscriptionPayment(user);
+    const body = await c.req.json().catch(() => ({}));
+    const result = await paymentService.createSubscriptionPayment(user, {
+      plan: typeof body.plan === 'string' ? body.plan : undefined,
+      cycle: typeof body.cycle === 'string' ? body.cycle : undefined,
+      addons: Array.isArray(body.addons) ? body.addons.filter((a: unknown): a is string => typeof a === 'string') : undefined,
+    });
     return c.json({ success: true, data: result }, 201);
   }
 
   async createDeposit(c: Context): Promise<Response> {
     const user = c.get('user');
     const { amount } = await c.req.json();
-    const result = await paymentService.createDeposit(user, amount);
+    const result = await paymentService.createDeposit(user, Number(amount));
     return c.json({ success: true, data: result }, 201);
   }
 }

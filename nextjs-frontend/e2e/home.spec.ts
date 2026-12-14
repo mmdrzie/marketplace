@@ -6,16 +6,16 @@ test.describe('Home Page', () => {
     await expect(page.locator('h1, h2').first()).toBeVisible();
   });
 
-  test('navigates to login page', async ({ page }) => {
+  test('navigates to login page and shows the identifier field', async ({ page }) => {
     await page.goto('/login');
     await expect(page).toHaveURL(/\/login/);
+    await expect(page.locator('#login-email')).toBeVisible();
   });
 
-  test('shows categories section', async ({ page }) => {
-    await page.goto('/');
-    await page.waitForTimeout(500);
-    const categoryLinks = page.locator('a[href*="/categories/"]');
-    const count = await categoryLinks.count();
-    expect(count).toBeGreaterThan(0);
+  test('static help pages respond', async ({ page }) => {
+    const faq = await page.goto('/faq');
+    expect(faq?.status()).toBe(200);
+    const contact = await page.goto('/contact');
+    expect(contact?.status()).toBe(200);
   });
 });

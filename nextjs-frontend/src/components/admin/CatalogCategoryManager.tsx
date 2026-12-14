@@ -143,7 +143,7 @@ export function CatalogCategoryManager() {
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
 
-  const tree = (categories ?? []) as any[];
+  const tree = useMemo(() => (categories ?? []) as any[], [categories]);
   const isEditing = !!editingCategory;
 
   const parentOptions = useMemo(() => {

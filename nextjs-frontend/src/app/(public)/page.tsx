@@ -3,7 +3,7 @@ import { AiOrbButton } from '@/components/ai/AiOrbButton';
 import api, { apiGet } from '@/lib/api';
 import type { Category, Listing } from '@/types';
 import type { Content } from '@/types/content';
-import type { PublicStats } from '@/components/home/homeData';
+import { toPublicStats, type PublicStatsResponse } from '@/components/home/homeData';
 
 async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
   try {
@@ -22,10 +22,11 @@ export default async function HomePage() {
     ),
     safe(async () => (await api.get('/v2/contents')).data.data as Content[], [] as Content[]),
     safe(
-      () => apiGet<PublicStats>('/stats/public'),
-      { activeListings: 0, totalUsers: 0, totalProvinces: 0, approvedDealers: 0 } as PublicStats,
+      () => apiGet<PublicStatsResponse>('/stats/public'),
+      undefined,
     ),
   ]);
+  const publicStats = toPublicStats(stats);
 
   return (
     <>
@@ -33,7 +34,7 @@ export default async function HomePage() {
         initialCategories={categories}
         initialListings={listings}
         initialContents={contents}
-        initialStats={stats}
+        initialStats={publicStats}
       />
       <AiOrbButton />
     </>

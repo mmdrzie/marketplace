@@ -2,12 +2,14 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '@/lib/api';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { queryKeys } from '@/lib/queryKeys';
 
 export default function AdminSettingsPage() {
   const queryClient = useQueryClient();
-  const [settings, setSettings] = useState<Record<string, string>>({});
+  // `null` until the admin edits something, so the fetched values are the
+  // source of truth without copying them into state in an effect.
+  const [draft, setDraft] = useState<Record<string, string> | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: queryKeys.admin.settings,
@@ -15,20 +17,24 @@ export default function AdminSettingsPage() {
     staleTime: 60000,
   });
 
-  if (data && Object.keys(settings).length === 0) {
+  const settings = useMemo(() => {
+    if (draft) return draft;
     const initial: Record<string, string> = {};
-    for (const s of data as Array<{ key: string; value: string }>) {
+    for (const s of (data ?? []) as Array<{ key: string; value: string }>) {
       initial[s.key] = String(s.value);
     }
-    if (Object.keys(initial).length > 0) setSettings(initial);
-  }
+    return initial;
+  }, [data, draft]);
 
   const saveMutation = useMutation({
     mutationFn: async () => {
       const settingsArray = Object.entries(settings).map(([key, value]) => ({ key, value }));
       await api.put('/admin/settings', { settings: settingsArray });
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.admin.settings }),
+    onSuccess: () => {
+      setDraft(null);
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.settings });
+    },
   });
 
   if (isLoading) {
@@ -47,7 +53,7 @@ export default function AdminSettingsPage() {
               <input
                 type={setting.type === 'integer' ? 'number' : 'text'}
                 value={settings[setting.key] || ''}
-                onChange={(e) => setSettings((prev) => ({ ...prev, [setting.key]: e.target.value }))}
+                onChange={(e) => setDraft((prev) => ({ ...(prev ?? settings), [setting.key]: e.target.value }))}
                 className="w-full px-4 py-2.5 bg-surface-2 border border-border-subtle rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-foreground"
               />
             </div>

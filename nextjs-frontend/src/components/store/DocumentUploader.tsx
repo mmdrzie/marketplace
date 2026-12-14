@@ -3,12 +3,24 @@
 import { useState, useRef, useCallback } from 'react';
 import { toast } from '@/components/common/Toast';
 import { cn } from '@/lib/utils';
+import api from '@/lib/api';
 
 interface Props {
   documents: string[];
   onChange: (urls: string[]) => void;
   maxFiles?: number;
   accept?: string;
+}
+
+interface PresignedUpload {
+  upload_url: string;
+  object_key: string;
+  public_url: string;
+  method?: string;
+}
+
+function isPdf(url: string): boolean {
+  return /\.pdf(?:$|\?)/i.test(url);
 }
 
 export function DocumentUploader({
@@ -31,14 +43,26 @@ export function DocumentUploader({
       setUploadingFiles((prev) => new Set(prev).add(file.name));
 
       try {
-        const formData = new FormData();
-        formData.append('file', file);
-        const res = await fetch('/api/upload', { method: 'POST', body: formData });
-        if (!res.ok) throw new Error(`Upload failed: ${res.status}`);
-        const data = await res.json();
-        if (!data.url) throw new Error('No URL returned');
-        return data.url;
-      } catch (err) {
+        const ext = file.name.split('.').pop()?.toLowerCase() || 'bin';
+        const safeName = `document-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const contentType = file.type || (ext === 'pdf' ? 'application/pdf' : 'image/jpeg');
+
+        const presign = await api.post('/upload/presigned', {
+          filename: safeName,
+          content_type: contentType,
+          size: file.size,
+        });
+        const data = presign.data.data as PresignedUpload;
+
+        const put = await fetch(data.upload_url, {
+          method: data.method || 'PUT',
+          headers: { 'Content-Type': contentType },
+          body: file,
+        });
+        if (!put.ok) throw new Error(`Upload failed: ${put.status}`);
+
+        return data.public_url || data.object_key;
+      } catch {
         toast({ type: 'error', title: `آپلود "${file.name}" ناموفق بود` });
         return null;
       } finally {
@@ -117,12 +141,26 @@ export function DocumentUploader({
       <div className="flex flex-wrap gap-3">
         {documents.map((doc, i) => (
           <div key={i} className="relative">
-            <div className="w-24 h-24 rounded-xl border border-border bg-surface-2 overflow-hidden">
-              <img src={doc} alt={`مدرک ${i + 1}`} className="w-full h-full object-cover" />
+            <div className="w-24 h-24 rounded-xl border border-border bg-surface-2 overflow-hidden flex items-center justify-center">
+              {isPdf(doc) ? (
+                <div className="flex flex-col items-center gap-1 text-muted-foreground">
+                  <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                    <path d="M14 2v6h6M9 15h6M9 11h2" />
+                  </svg>
+                  <span className="text-[10px]">PDF</span>
+                </div>
+              ) : (
+                // Documents are arbitrary user-provided URLs; next/image would
+                // require every storage host in remotePatterns.
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={doc} alt={`مدرک ${i + 1}`} className="w-full h-full object-cover" />
+              )}
             </div>
             <button
               type="button"
               onClick={() => removeDoc(i)}
+              aria-label={`حذف مدرک ${i + 1}`}
               className={cn(
                 'absolute -top-2 -right-2',
                 'w-5 h-5 rounded-full',
@@ -193,7 +231,7 @@ export function DocumentUploader({
         <div className="text-xs text-muted-foreground">
           {Array.from(uploadingFiles).map((name) => (
             <div key={name} className="flex items-center gap-2">
-              <span className="animate-pulse">⏳</span>
+              <span className="animate-pulse" aria-hidden="true">⏳</span>
               <span>{name}: در حال آپلود...</span>
             </div>
           ))}

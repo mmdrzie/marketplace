@@ -14,7 +14,7 @@ import Image from 'next/image';
 import type { Listing } from '@/types';
 
 export default function AnalyticsPage() {
-  const [selectedId, setSelectedId] = useState<number>(1);
+  const [selectedId, setSelectedId] = useState<number>(0);
   const [period, setPeriod] = useState<'7d' | '30d' | '90d'>('30d');
 
   const { data } = useQuery({
@@ -28,16 +28,17 @@ export default function AnalyticsPage() {
   });
 
   const listings: Listing[] = data?.data ?? [];
-  const selectedIdStr = String(selectedId);
-  const selected = listings.find((l) => l.id === selectedIdStr) || listings[0];
+  const activeId = selectedId || Number(listings[0]?.id) || 0;
+  const activeIdStr = String(activeId);
+  const selected = listings.find((l) => l.id === activeIdStr) || listings[0];
 
   const { data: stats } = useQuery({
-    queryKey: ['listing-stats', selectedId],
+    queryKey: ['listing-stats', activeId],
     queryFn: async () => {
-      const res = await api.get(`/listings/${selectedId}/stats`);
+      const res = await api.get(`/listings/${activeId}/stats`);
       return res.data.data;
     },
-    enabled: !!selectedId && listings.length > 0,
+    enabled: !!activeId && listings.length > 0,
     staleTime: 30000,
     retry: 2,
   });
@@ -45,7 +46,7 @@ export default function AnalyticsPage() {
   const days = period === '7d' ? 7 : period === '30d' ? 30 : 90;
   const dailyViews = stats?.daily_views as Array<{ date: string; views: number }> | undefined;
   const views = Array.from({ length: days }, (_, i) => {
-    if (!dailyViews) return 1;
+    if (!dailyViews) return 0;
     const d = new Date();
     d.setDate(d.getDate() - (days - 1 - i));
     const key = d.toISOString().slice(0, 10);
@@ -53,7 +54,7 @@ export default function AnalyticsPage() {
     return match ? match.views : 0;
   });
   const hasRealData = views.some((v) => v > 0);
-  const chartViews = hasRealData ? views : Array.from({ length: days }, () => 1);
+  const chartViews = views;
 
   const totalViews = chartViews.reduce((a, b) => a + b, 0);
   const totalMessages = stats?.total_messages || 0;
@@ -125,9 +126,9 @@ export default function AnalyticsPage() {
 
         {/* Stat cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-          <StatChartCard title="بازدید کل" value={totalViews.toLocaleString('fa-IR')} trend={15} chartData={chartViews} color="var(--color-accent-blue)" />
-          <StatChartCard title="پیام دریافتی" value={totalMessages.toLocaleString('fa-IR')} trend={8} chartData={chartViews} color="var(--color-success)" />
-          <StatChartCard title="نرخ تبدیل" value={`${convRate}%`} trend={-2} color="var(--color-warning)" />
+          <StatChartCard title="بازدید کل" value={totalViews.toLocaleString('fa-IR')} chartData={chartViews} color="var(--color-accent-blue)" />
+          <StatChartCard title="پیام دریافتی" value={totalMessages.toLocaleString('fa-IR')} chartData={chartViews} color="var(--color-success)" />
+          <StatChartCard title="نرخ تبدیل" value={`${convRate}%`} color="var(--color-warning)" />
           <StatChartCard title="میانگین روزانه" value={Math.round(totalViews / (period === '7d' ? 7 : period === '30d' ? 30 : 90)).toLocaleString('fa-IR')} color="var(--color-accent-indigo)" />
         </div>
 
@@ -137,7 +138,7 @@ export default function AnalyticsPage() {
             <h3 className="text-sm font-bold text-foreground mb-4">روند بازدید</h3>
             <div className="h-44 flex items-end gap-1.5">
               {chartViews.map((v, i) => {
-                const max = Math.max(...chartViews);
+                const max = Math.max(...chartViews, 1);
                 return (
                   <div key={i} className="flex-1 flex flex-col items-center gap-1">
                     <div
@@ -159,10 +160,10 @@ export default function AnalyticsPage() {
             <h3 className="text-sm font-bold text-foreground mb-4">تجزیه و تحلیل</h3>
             <div className="space-y-4">
               {[
-                { label: 'نرخ کلیک', value: '۱۲٪', desc: 'از نمایش تا کلیک' },
-                { label: 'نرخ پاسخگویی', value: '۸۵٪', desc: 'پیام‌های پاسخ داده شده' },
-                { label: 'مدت زمان پاسخ', value: '۱.۵ ساعت', desc: 'میانگین زمان پاسخ' },
-                { label: 'ذخیره در علاقه‌مندی', value: '۳۴ بار', desc: 'تعداد کل ذخیره‌ها' },
+                { label: 'نرخ کلیک', value: '—', desc: 'پس از اتصال ردیابی رویداد' },
+                { label: 'نرخ پاسخ‌دهی', value: '—', desc: 'پس از اتصال ردیابی پیام' },
+                { label: 'مدت زمان پاسخ', value: '—', desc: 'پس از اتصال ردیابی پیام' },
+                { label: 'ذخیره در علاقه‌مندی‌ها', value: '—', desc: 'پس از اتصال ردیابی علاقه‌مندی' },
               ].map((item) => (
                 <div key={item.label} className="flex items-center justify-between py-2 border-b border-border-subtle last:border-0">
                   <div>
@@ -182,9 +183,15 @@ export default function AnalyticsPage() {
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2a4 4 0 0 1 4 4v2a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4z" /><path d="M20 12v2a8 8 0 0 1-16 0v-2" /></svg>
             <h4 className="text-sm font-bold text-foreground">بینش هوشمند</h4>
           </div>
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            آگهی <strong className="text-foreground">{selected?.title}</strong> نسبت به آگهی‌های مشابه <strong className="text-success">۲۵٪ بازدید بیشتر</strong> داشته. بهترین زمان انتشار برای این دسته‌بندی <strong className="text-primary">ساعت ۱۰ تا ۱۴</strong> بوده. پیشنهاد می‌کنیم برای افزایش بازدید، تصاویر جدید آپلود کنید.
-          </p>
+          {hasRealData ? (
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              داده‌های این آگهی در بازه انتخاب‌شده در دسترس است. برای تحلیل دقیق‌تر، بازه را تغییر دهید یا چند آگهی دیگر را مقایسه کنید.
+            </p>
+          ) : (
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              هنوز داده کافی برای تحلیل این آگهی ثبت نشده است. پس از دریافت بازدید و پیام، بینش‌ها اینجا نمایش داده می‌شوند.
+            </p>
+          )}
         </div>
       </div>
     </FadeIn>

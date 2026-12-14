@@ -2,8 +2,15 @@ import { Hono } from 'hono';
 import { auth } from '../middleware/auth.js';
 import { getDb } from '../config/database.js';
 import { AppError } from '../errors.js';
+import { getVapidPublicKey } from '../services/push/index.js';
 
 const router = new Hono();
+
+// Public: the browser needs the VAPID public key before subscribing.
+router.get('/vapid-public-key', (c) => c.json({
+  success: true,
+  data: { publicKey: getVapidPublicKey() },
+}));
 
 router.use('*', auth());
 
@@ -68,6 +75,12 @@ router.post('/push-subscribe', async (c) => {
     [c.get('user').id, subscription],
   );
 
+  return c.json({ success: true, data: null });
+});
+
+router.delete('/push-subscribe', async (c) => {
+  const db = await getDb();
+  await db.query('DELETE FROM push_subscriptions WHERE user_id = $1', [c.get('user').id]);
   return c.json({ success: true, data: null });
 });
 

@@ -10,6 +10,7 @@ import { AuthHeader } from '@/components/auth/AuthHeader';
 import { OtpField } from '@/components/auth/OtpField';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
+import { safeRedirectPath } from '@/lib/utils';
 
 const REASON_MESSAGES: Record<string, string> = {
   not_configured: 'ورود با گوگل فعلاً در دسترس نیست.',
@@ -39,7 +40,7 @@ function GoogleCompleteInner() {
   const token = sp.get('t');
   const email = sp.get('email') || '';
   const reason = sp.get('reason') || 'invalid_state';
-  const redirectTo = sp.get('redirect');
+  const redirectTo = safeRedirectPath(sp.get('redirect'));
 
   const { googleFinalize, googleVerify, googleResend, loading, error } = useAuth();
   const [code, setCode] = useState(['', '', '', '', '', '']);
@@ -72,8 +73,10 @@ function GoogleCompleteInner() {
       finalizedRef.current = true;
       googleFinalize(token)
         .then(() => {
-          const target = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('redirect') : null;
-          router.replace(target || '/');
+          const target = typeof window !== 'undefined'
+            ? safeRedirectPath(new URLSearchParams(window.location.search).get('redirect'))
+            : '/';
+          router.replace(target);
         })
         .catch(() => {
           // handled by hook error

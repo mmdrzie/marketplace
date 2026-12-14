@@ -1,7 +1,5 @@
 'use client';
 
-import Link from 'next/link';
-
 interface Store {
   store_name: string;
   store_slug: string;

@@ -24,8 +24,18 @@ export function getApiErrorMessage(error: AxiosError): string {
   return msg || (status === 404 ? 'منبع مورد نظر یافت نشد' : 'خطایی در ارتباط با سرور رخ داد');
 }
 
+// Server components need an absolute URL. The browser uses the public URL (or
+// an empty base for the same-origin dev proxy); SSR uses the internal URL.
+const SERVER_API_BASE =
+  process.env.API_INTERNAL_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  'http://127.0.0.1:4000';
+const apiBaseURL = typeof window === 'undefined'
+  ? `${SERVER_API_BASE.replace(/\/$/, '')}/api/v1`
+  : `${process.env.NEXT_PUBLIC_API_URL || ''}/api/v1`;
+
 const api = axios.create({
-  baseURL: `${process.env.NEXT_PUBLIC_API_URL || ''}/api/v1`,
+  baseURL: apiBaseURL,
   headers: {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
@@ -52,13 +62,13 @@ let refreshPromise: RefreshPromise = null;
 let refreshAttempts = 0;
 const MAX_REFRESH_ATTEMPTS = 3;
 
-async function refreshToken(): Promise<string | null> {
+async function requestNewAccessToken(): Promise<string | null> {
   try {
     const store = useAuthStore.getState();
-    const refreshTokenValue = store.refreshToken;
+    // The refresh token lives in an HttpOnly cookie. Never read it from JS.
     const res = await axios.post(
       `${api.defaults.baseURL}/auth/refresh`,
-      refreshTokenValue ? { refreshToken: refreshTokenValue } : {},
+      {},
       { withCredentials: true },
     );
     const newToken: string = res.data.data?.token || res.data.token;
@@ -83,8 +93,19 @@ async function refreshToken(): Promise<string | null> {
   }
 }
 
+/**
+ * Restore a session from the HttpOnly refresh cookie. Exposed so the auth
+ * store can restore the access token on page reload (persist hydration) using
+ * the exact same flow as the 401 interceptor.
+ */
+export const refreshSession = requestNewAccessToken;
+
 api.interceptors.request.use((config) => {
-  const token = useAuthStore.getState().token;
+  // Server Components share this axios instance but have no browser auth store
+  // (and importing it during SSR creates a circular-module initialization
+  // trap). They call public endpoints only, so skip Authorization there.
+  if (typeof window === 'undefined') return config;
+  const token = useAuthStore.getState?.()?.token;
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -98,12 +119,14 @@ api.interceptors.response.use(
     const url = error.config?.url || '';
 
     if (status === 401) {
+      // No refresh flow on the server; a 401 there is a real error.
+      if (typeof window === 'undefined') return Promise.reject(error);
       const skipRefresh = ['/auth/me', '/auth/refresh', '/auth/login', '/auth/register'];
       if (skipRefresh.some((p) => url.includes(p))) {
         return Promise.reject(error);
       }
       if (!refreshPromise) {
-        refreshPromise = refreshToken();
+        refreshPromise = requestNewAccessToken();
       }
       const newToken = await refreshPromise;
       refreshPromise = null;

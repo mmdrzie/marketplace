@@ -6,6 +6,7 @@ import { useListing } from '@/hooks/useListings';
 import { ListingGallery } from '@/components/listing/ListingGallery';
 import { RelatedListings } from '@/components/listing/RelatedListings';
 import { FavoriteButton } from '@/components/listing/FavoriteButton';
+import { StartConversationButton } from '@/components/listing/StartConversationButton';
 import { ShareButton } from '@/components/listing/ShareButton';
 import { FadeIn } from '@/components/common/MotionDiv';
 import { Skeleton } from '@/components/common/Skeleton';
@@ -231,6 +232,13 @@ export default function ListingDetailPage() {
                       <p className="font-bold text-foreground">{listing.seller_name}</p>
                       <p className="text-xs text-muted-foreground mt-0.5">فروشنده</p>
                     </div>
+                  </div>
+                  <div className="mt-4">
+                    <StartConversationButton
+                      listingId={listing.id}
+                      listingTitle={listing.title}
+                      sellerName={listing.seller_name}
+                    />
                   </div>
                 </div>
               )}

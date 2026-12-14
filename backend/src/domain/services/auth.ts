@@ -443,12 +443,44 @@ export class AuthService implements AuthCore {
     }
   }
 
-  async getMe(userId: string) {
+  async getMe(userId: string, includeCounters = false) {
     const user = await this.userRepo.findById(userId);
     if (!user) {
       throw AppError.notFound('User not found');
     }
-    return sanitizeUser(user);
+    const base = sanitizeUser(user);
+    if (!includeCounters) return base;
+    try {
+      const { getDb } = await import('../../config/database.js');
+      const db = await getDb();
+      const { rows } = await db.query(
+        `SELECT
+           (SELECT COALESCE(SUM(amount), 0)::int FROM wallet_transactions WHERE user_id = $1) AS wallet_balance,
+           (SELECT COUNT(*)::int FROM listings WHERE user_id = $1 AND status = 'published' AND deleted_at IS NULL) AS listings_count,
+           (SELECT COALESCE(SUM(views), 0)::int FROM listings WHERE user_id = $1 AND deleted_at IS NULL) AS views_count,
+           (SELECT COUNT(*)::int FROM favorites WHERE user_id = $1) AS favorites_count,
+           (SELECT COUNT(*)::int FROM notifications WHERE user_id = $1 AND is_read = false) AS unread_messages`,
+        [userId],
+      );
+      const row = (rows[0] ?? {}) as Record<string, unknown>;
+      const dealer = await db.query(
+        `SELECT business_name, dealer_code, address, description, subscription_plan, is_verified, status
+           FROM dealer_profiles WHERE user_id = $1`,
+        [userId],
+      );
+      return {
+        ...base,
+        wallet_balance: row.wallet_balance ?? 0,
+        listings_count: row.listings_count ?? 0,
+        views_count: row.views_count ?? 0,
+        favorites_count: row.favorites_count ?? 0,
+        unread_messages: row.unread_messages ?? 0,
+        dealer_profile: dealer.rows[0] ?? null,
+      };
+    } catch {
+      // Counters are a convenience; never fail /me because of them.
+      return base;
+    }
   }
 
   async updateProfile(
@@ -470,7 +502,11 @@ export class AuthService implements AuthCore {
 
     if (data.name !== undefined) existing.name = data.name;
     if (data.avatar !== undefined) existing.avatar = data.avatar;
-    if (data.phone !== undefined) existing.phone = data.phone;
+    if (data.phone !== undefined && data.phone !== existing.phone) {
+      // A new number is unverified until the OTP flow confirms it.
+      existing.phone = data.phone;
+      existing.phoneVerified = false;
+    }
     if (data.city !== undefined) existing.city = data.city;
     if (data.email !== undefined && data.email !== existing.email) {
       existing.email = data.email;

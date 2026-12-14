@@ -4,7 +4,6 @@ import { useAuthStore } from '@/store/authStore';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
-import { queryKeys } from '@/lib/queryKeys';
 
 function SvgIcon({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
@@ -62,7 +61,7 @@ export default function StoreDashboardPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {[
           { href: '/store/inventory', label: 'مدیریت قطعات', desc: 'قطعات یدکی خود را مدیریت کنید', icon: <><circle cx="12" cy="12" r="3" /><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" /></> },
-          { href: '/store/orders', label: 'سفارشات', desc: 'سفارشات و درخواست‌های قطعات', icon: <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /> },
+          { href: '/store/orders', label: 'سفارشات', desc: 'مدیریت سفارش‌های خریداران', icon: <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /> },
           { href: '/store/subscription', label: 'اشتراک', desc: 'برنامه و وضعیت اشتراک فروشگاه', icon: <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" /> },
         ].map((item) => (
           <Link key={item.href} href={item.href} className="glass rounded-2xl p-5 border border-border-subtle hover:border-primary/20 transition-all group">

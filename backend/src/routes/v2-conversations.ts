@@ -4,30 +4,25 @@ import { z } from 'zod';
 import { auth } from '../middleware/auth.js';
 import { rateLimiter } from '../middleware/rateLimiter.js';
 import { AppError } from '../errors.js';
+import { permissionService } from '../services/permission/index.js';
 import { di } from '../container.js';
 import { CreateConversationUseCase } from '../domain/application/conversation/CreateConversationUseCase.js';
 import { SendMessageUseCase } from '../domain/application/conversation/SendMessageUseCase.js';
 import { MarkReadUseCase } from '../domain/application/conversation/MarkReadUseCase.js';
-import { GetConversationsUseCase } from '../domain/application/conversation/GetConversationsUseCase.js';
-import { GetMessagesUseCase } from '../domain/application/conversation/GetMessagesUseCase.js';
 import { CreateConversationCommand } from '../domain/application/conversation/commands/CreateConversationCommand.js';
 import { SendMessageCommand } from '../domain/application/conversation/commands/SendMessageCommand.js';
 import { MarkReadCommand } from '../domain/application/conversation/commands/MarkReadCommand.js';
-import { GetConversationsCommand } from '../domain/application/conversation/commands/GetConversationsCommand.js';
-import { GetMessagesCommand } from '../domain/application/conversation/commands/GetMessagesCommand.js';
 import { getDb } from '../config/database.js';
 import { UnitOfWorkImpl } from '../domain/infrastructure/persistence/UnitOfWork.impl.js';
 
 const router = new Hono();
 
-const { conversation: convRepo, message: msgRepo } = di.repos;
+const { message: msgRepo } = di.repos;
 const uow = new UnitOfWorkImpl();
 
 const createConversation = new CreateConversationUseCase(uow);
 const sendMessage = new SendMessageUseCase(uow);
 const markRead = new MarkReadUseCase(uow);
-const getConversations = new GetConversationsUseCase(convRepo);
-const getMessages = new GetMessagesUseCase(convRepo, msgRepo);
 
 const startSchema = z.object({
   listing_id: z.number().int().positive(),
@@ -110,6 +105,7 @@ router.get('/:id', auth(), async (c) => {
 router.post('/', auth(), rateLimiter('conversation:create'), zValidator('json', startSchema), async (c) => {
   const user = c.get('user');
   const body = c.req.valid('json');
+  permissionService.requireCapability('conversation:start', user);
   const db = await getDb();
   const listing = (await db.query('SELECT * FROM listings WHERE id = $1', [body.listing_id])).rows[0] as Record<string, unknown> | undefined;
   if (!listing) throw AppError.notFound('Listing not found');

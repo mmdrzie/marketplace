@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { ConversationList } from '@/components/chat/ConversationList';
 import { ChatRoom } from '@/components/chat/ChatRoom';
 
@@ -36,10 +37,10 @@ export default function MessagesPage() {
             <h1 className="text-3xl md:text-4xl font-bold tracking-tighter text-foreground">صندوق پیام‌ها</h1>
             <p className="text-muted-foreground mt-2 text-sm md:text-base font-light">مکالمات خود را به صورت امن مدیریت کنید.</p>
           </div>
-          <button className="flex items-center gap-2 px-4 py-2.5 btn btn-primary rounded-xl text-xs font-medium shrink-0">
+          <Link href="/listings" className="flex items-center gap-2 px-4 py-2.5 btn btn-primary rounded-xl text-xs font-medium shrink-0">
             <Icon d={ICON_PATHS.edit} className="w-4 h-4" />
-            پیام جدید
-          </button>
+            شروع گفتگو از آگهی
+          </Link>
         </div>
 
         {/* بدنه چت دو ستونه (Split View) */}

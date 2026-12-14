@@ -1,21 +1,58 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import api from '@/lib/api';
 import { useListing } from '@/hooks/useListings';
-import { useServiceLogStore, calcHealthScore } from '@/store/serviceLogStore';
+import { useAuthStore } from '@/store/authStore';
+import type { ServiceRecord } from '@/store/serviceLogStore';
 import { HealthScoreBadge } from '@/components/listing/HealthScoreBadge';
 import { ServiceLogTimeline } from '@/components/listing/ServiceLogTimeline';
+import { ServiceLogForm } from '@/components/listing/ServiceLogForm';
 import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import { FadeIn } from '@/components/common/MotionDiv';
+import { toast } from '@/components/common/Toast';
+import { Button } from '@/components/ui/Button';
+
+interface HealthResponse {
+  records: ServiceRecord[];
+  score: number;
+}
 
 export default function ListingHealthPage() {
   const { slug } = useParams<{ slug: string }>();
   const { data: listing, isLoading } = useListing(slug);
-  const allServiceRecords = useServiceLogStore((s) => s.records);
-  const records = useMemo(() => allServiceRecords.filter((r) => r.listingId === (listing?.id || 0)), [allServiceRecords, listing?.id]);
-  const score = useMemo(() => calcHealthScore(records), [records]);
+  const user = useAuthStore((s) => s.user);
+  const queryClient = useQueryClient();
+  const [showForm, setShowForm] = useState(false);
+  const listingId = listing?.id;
+
+  const { data: health } = useQuery({
+    queryKey: ['listing-health', listingId],
+    queryFn: async () => {
+      const res = await api.get(`/listings/${listingId}/health`);
+      return res.data.data as HealthResponse;
+    },
+    enabled: !!listingId,
+  });
+
+  const addRecord = useMutation({
+    mutationFn: async (data: Omit<ServiceRecord, 'id' | 'createdAt' | 'listingId'>) => {
+      await api.post(`/listings/${listingId}/health`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['listing-health', listingId] });
+      setShowForm(false);
+      toast({ type: 'success', title: 'ثبت شد', message: 'سابقه سرویس به سلامت خودرو اضافه شد.' });
+    },
+    onError: () => toast({ type: 'error', title: 'خطا', message: 'ثبت سابقه سرویس انجام نشد.' }),
+  });
+
+  const records = health?.records ?? [];
+  const score = health?.score ?? 0;
+  const isOwner = !!user?.id && listing?.seller_id === user.id;
 
   if (isLoading) {
     return (
@@ -44,10 +81,7 @@ export default function ListingHealthPage() {
           <Breadcrumbs />
 
           <div className="flex items-center gap-3 mb-6">
-            <Link
-              href={`/listings/${slug}`}
-              className="btn btn-ghost btn-sm"
-            >
+            <Link href={`/listings/${slug}`} className="btn btn-ghost btn-sm">
               <svg className="h-4 w-4 -scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="15 18 9 12 15 6" /></svg>
               بازگشت
             </Link>
@@ -84,7 +118,22 @@ export default function ListingHealthPage() {
           )}
 
           <div className="glass rounded-2xl p-5 border border-border-subtle">
-            <h3 className="text-sm font-bold text-foreground mb-4">تاریخچه خدمات</h3>
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h3 className="text-sm font-bold text-foreground">تاریخچه خدمات</h3>
+              {isOwner && !showForm && (
+                <Button size="sm" onClick={() => setShowForm(true)}>افزودن سابقه سرویس</Button>
+              )}
+            </div>
+
+            {showForm && (
+              <div className="mb-6 rounded-2xl border border-border-subtle bg-surface-2/40 p-4">
+                <ServiceLogForm
+                  onSubmit={(data) => addRecord.mutate(data)}
+                  onCancel={() => setShowForm(false)}
+                />
+              </div>
+            )}
+
             <ServiceLogTimeline records={records} />
           </div>
         </div>

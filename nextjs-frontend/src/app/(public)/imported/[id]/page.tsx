@@ -5,14 +5,36 @@ import { ImportedBadge } from '@/components/imported/ImportedBadge';
 import { CustomsStatusCard } from '@/components/imported/CustomsStatusCard';
 import { BrandOriginTag } from '@/components/imported/BrandOriginTag';
 import { PriceHistoryChart } from '@/components/common/Charts';
+import { formatPrice } from '@/lib/utils';
+
+function apiBase(): string {
+  return (
+    process.env.API_INTERNAL_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    'http://127.0.0.1:4000'
+  ).replace(/\/$/, '');
+}
 
 async function fetchListing(id: string) {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/v1/listings/${id}`, {
+  const res = await fetch(`${apiBase()}/api/v1/listings/${id}`, {
     next: { revalidate: 60 },
   });
   if (!res.ok) return null;
   const json = await res.json();
   return json.data;
+}
+
+async function fetchPriceHistory(listingId: number): Promise<{ date: string; price: number }[]> {
+  try {
+    const res = await fetch(`${apiBase()}/api/v1/listings/${listingId}/price-history`, {
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) return [];
+    const json = await res.json();
+    return Array.isArray(json.data) ? json.data : [];
+  } catch {
+    return [];
+  }
 }
 
 export default async function ImportedDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -51,7 +73,7 @@ export default async function ImportedDetailPage({ params }: { params: Promise<{
   const engineCc = getAttr(210);
   const color = getAttr(211);
   const warranty = getAttr(212);
-  const chartData: { date: string; price: number }[] = [];
+  const chartData = await fetchPriceHistory(Number(listing.id));
 
   return (
     <div className="relative min-h-screen text-foreground overflow-hidden">
@@ -93,8 +115,7 @@ export default async function ImportedDetailPage({ params }: { params: Promise<{
               <h1 className="text-2xl md:text-3xl font-bold tracking-tighter text-foreground mb-2">{listing.title}</h1>
               <p className="text-sm text-muted-foreground mb-6 font-light">{listing.province} — {listing.city} · {listing.published_at}</p>
               <div className="text-3xl font-bold text-foreground tracking-tighter">
-                {typeof listing.price === 'number' ? listing.price.toLocaleString('fa-IR') : '—'}
-                <span className="text-sm text-muted-foreground font-normal mr-2">تومان</span>
+                {typeof listing.price === 'number' ? formatPrice(listing.price) : '—'}
               </div>
             </div>
 

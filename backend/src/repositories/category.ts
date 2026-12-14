@@ -1,4 +1,3 @@
-import { getDb } from '../config/database.js';
 import { CategoryRepositoryImpl } from '../domain/infrastructure/category/CategoryRepository.impl.js';
 
 export interface CategoryRow {

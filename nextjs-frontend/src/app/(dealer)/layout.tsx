@@ -9,6 +9,8 @@ import { ThemeToggle } from '@/components/common/ThemeToggle';
 import Link from 'next/link';
 import { PanelSidebar, type NavItem, type NavSection } from '@/components/layout/panel-sidebar';
 import { useSidebarState } from '@/hooks/useSidebarState';
+import { useAuthReady } from '@/hooks/useAuthReady';
+import { FullScreenLoader } from '@/components/auth/AuthGuard';
 import {
   ListingsIcon,
   StatsIcon,
@@ -27,6 +29,7 @@ export default function DealerLayout({ children }: { children: React.ReactNode }
   const router = useRouter();
   const pathname = usePathname();
   const { isOpen, open, close } = useSidebarState();
+  const ready = useAuthReady();
 
   // The subscription/buy page is open to every authenticated user (any user
   // may purchase a professional plan). The rest of the dealer panel stays
@@ -40,9 +43,12 @@ export default function DealerLayout({ children }: { children: React.ReactNode }
   const accentColor = isAgency ? 'bg-warning' : 'bg-success';
 
   useEffect(() => {
-    if (!isAllowed) router.push('/login');
-  }, [isAllowed, router]);
+    // Wait for persist hydration + the refresh-cookie exchange before deciding
+    // that the user is really signed out.
+    if (ready && !isAllowed) router.push('/login');
+  }, [ready, isAllowed, router]);
 
+  if (!ready) return <FullScreenLoader />;
   if (!isAllowed) return null;
 
   const NAV_LINKS: NavItem[] = [

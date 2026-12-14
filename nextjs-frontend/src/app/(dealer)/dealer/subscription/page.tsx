@@ -72,7 +72,7 @@ export default function DealerSubscriptionPage() {
 
   const { data, isLoading } = useQuery({
     queryKey: queryKeys.dealers.subscription,
-    queryFn: async () => { const res = await api.get('/dealer/subscription'); return res.data; },
+    queryFn: async () => { const res = await api.get('/dealer/subscription'); return res.data.data as { plan?: string; expiresAt?: string | null }; },
   });
 
   const initPayment = useMutation({
@@ -80,10 +80,17 @@ export default function DealerSubscriptionPage() {
       const res = await api.post('/payments/dealer-subscription', payload);
       return res.data.data;
     },
-    onSuccess: (data) => { window.location.href = data.payment_url; },
+    onSuccess: (data) => {
+      if (data?.payment_url) {
+        window.location.href = data.payment_url;
+        return;
+      }
+      // Local/noop provider completes the payment immediately.
+      window.location.reload();
+    },
   });
 
-  const subscription = data?.data;
+  const subscription = data;
 
   const plan = BASE_PLANS.find((p) => p.id === selectedPlan)!;
   const basePrice = billingCycle === 'monthly' ? plan.monthlyPrice : plan.yearlyPrice;
@@ -115,9 +122,9 @@ export default function DealerSubscriptionPage() {
               <Icon d={ICONS.star} />
             </div>
             <div>
-              <p className="text-sm font-medium text-foreground">اشتراک فعلی: <span className="font-bold">{subscription.plan_name || 'پایه'}</span></p>
-              {subscription.subscription_expires_at && (
-                <p className="text-xs text-muted-foreground mt-0.5">اعتبار تا {new Date(subscription.subscription_expires_at).toLocaleDateString('fa-IR')}</p>
+              <p className="text-sm font-medium text-foreground">اشتراک فعلی: <span className="font-bold">{subscription.plan ? (BASE_PLANS.find((p) => p.id === subscription.plan)?.name || subscription.plan) : 'پایه'}</span></p>
+              {subscription.expiresAt && (
+                <p className="text-xs text-muted-foreground mt-0.5">اعتبار تا {new Date(subscription.expiresAt).toLocaleDateString('fa-IR')}</p>
               )}
             </div>
           </div>
@@ -160,7 +167,7 @@ export default function DealerSubscriptionPage() {
           <motion.div layout className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {BASE_PLANS.map((p) => {
               const isSelected = selectedPlan === p.id;
-              const isCurrent = subscription?.subscription_plan === p.id;
+              const isCurrent = subscription?.plan === p.id;
               const price = billingCycle === 'monthly' ? p.monthlyPrice : p.yearlyPrice;
               const period = billingCycle === 'monthly' ? 'ماه' : 'سال';
 

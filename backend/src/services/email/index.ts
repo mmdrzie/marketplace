@@ -30,7 +30,7 @@ export class EmailService {
   }
 
   async sendVerificationEmail(to: string, token: string): Promise<void> {
-    const url = `${config.frontendUrl}/email/verify/${token}`;
+    const url = `${config.frontendUrl}/verify-email?token=${encodeURIComponent(token)}`;
     await this.send({
       to,
       subject: 'Verify your email address',

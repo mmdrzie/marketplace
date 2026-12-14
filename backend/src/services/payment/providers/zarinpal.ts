@@ -47,13 +47,15 @@ export class ZarinpalProvider implements PaymentInterface {
     };
   }
 
-  async verifyPayment(providerPaymentId: string): Promise<PaymentResult> {
+  async verifyPayment(providerPaymentId: string, amount?: number): Promise<PaymentResult> {
     const res = await fetch(`${ZARINPAL_API}/verify.json`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         merchant_id: this.merchantId,
         authority: providerPaymentId,
+        // Zarinpal v4 requires the original amount on verify.
+        amount,
       }),
     });
 

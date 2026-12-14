@@ -1,4 +1,3 @@
-import { getDb } from '../config/database.js';
 import { AttributeRepositoryImpl } from '../domain/infrastructure/attribute/AttributeRepository.impl.js';
 
 export interface AttributeRow {

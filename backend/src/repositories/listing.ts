@@ -72,7 +72,7 @@ export type CreateListingData = {
   title: string;
   slug: string;
   description?: string;
-  price?: number;
+  price?: number | null;
   price_type?: PriceType;
   province_id?: number | null;
   city_id?: number | null;
@@ -82,7 +82,7 @@ export type CreateListingData = {
 export interface UpdateListingData {
   title?: string;
   description?: string;
-  price?: number;
+  price?: number | null;
   price_type?: PriceType;
   category_id?: number;
   vehicle_model_id?: number;
@@ -107,8 +107,10 @@ export interface UpdateListingData {
 export interface ListingFilters {
   scope?: 'me';
   userId?: string;
+  seller_id?: string;
   category?: string;
   province?: string;
+  q?: string;
   city_id?: string;
   status?: string;
   min_price?: number;
@@ -190,6 +192,11 @@ export class ListingRepository {
       wheres.push(`l.category_id IN (SELECT id FROM categories WHERE slug = ANY(string_to_array($${p++}, ',')))`);
       params.push(filters.category);
     }
+    if (filters.q) {
+      wheres.push(`(l.title ILIKE $${p} OR l.description ILIKE $${p})`);
+      params.push(`%${filters.q}%`);
+      p++;
+    }
     if (filters.province) {
       wheres.push(`l.province_id = (SELECT id FROM provinces WHERE slug = $${p++} OR id::text = $${p++})`);
       params.push(filters.province);
@@ -198,6 +205,10 @@ export class ListingRepository {
     if (filters.status) {
       wheres.push(`l.status = $${p++}`);
       params.push(filters.status);
+    }
+    if (filters.seller_id) {
+      wheres.push(`l.user_id = $${p++}`);
+      params.push(filters.seller_id);
     }
     if (filters.min_price !== undefined) {
       wheres.push(`l.price >= $${p++}`);
@@ -212,8 +223,16 @@ export class ListingRepository {
       params.push(parseInt(filters.city_id, 10));
     }
     if (filters.brand) {
-      wheres.push(`EXISTS (SELECT 1 FROM vehicle_models vm_b JOIN brands b_b ON b_b.id = vm_b.brand_id WHERE vm_b.id = l.vehicle_model_id AND b_b.slug = $${p++})`);
-      params.push(filters.brand);
+      // The public filter UI still uses display names from the static taxonomy;
+      // newer clients may send a slug. Accept both.
+      wheres.push(`EXISTS (
+        SELECT 1 FROM vehicle_models vm_b
+        JOIN brands b_b ON b_b.id = vm_b.brand_id
+        WHERE vm_b.id = l.vehicle_model_id
+          AND (b_b.slug = $${p} OR b_b.name ILIKE $${p + 1})
+      )`);
+      params.push(filters.brand, filters.brand);
+      p += 2;
     }
     if (filters.model) {
       wheres.push(`EXISTS (SELECT 1 FROM vehicle_models vm_m WHERE vm_m.id = l.vehicle_model_id AND vm_m.name ILIKE $${p++})`);
@@ -360,6 +379,36 @@ export class ListingRepository {
     return rows as { id: number; listing_id: number; url: string; thumbnail_url: string | null; medium_url: string | null; is_primary: boolean; sort_order: number; created_at: string }[];
   }
 
+  async replaceImages(
+    listingId: number,
+    images: { url: string; thumbnail_url?: string; medium_url?: string; is_primary?: boolean; sort_order?: number }[],
+  ) {
+    const db = await getDb();
+    try {
+      await db.query('BEGIN');
+      await db.query('DELETE FROM listing_images WHERE listing_id = $1', [listingId]);
+      if (images.length) {
+        const vals: string[] = [];
+        const params: unknown[] = [];
+        let p = 1;
+        for (const img of images) {
+          vals.push(`($${p++}, $${p++}, $${p++}, $${p++}, $${p++}, $${p++})`);
+          params.push(listingId, img.url, img.thumbnail_url ?? null, img.medium_url ?? null, img.is_primary ?? false, img.sort_order ?? 0);
+        }
+        await db.query(
+          `INSERT INTO listing_images (listing_id, url, thumbnail_url, medium_url, is_primary, sort_order) VALUES ${vals.join(', ')}`,
+          params,
+        );
+      }
+      const primary = images.find((img) => img.is_primary)?.url ?? images[0]?.url ?? null;
+      await db.query('UPDATE listings SET primary_image = $1 WHERE id = $2', [primary, listingId]);
+      await db.query('COMMIT');
+    } catch (err) {
+      await db.query('ROLLBACK');
+      throw err;
+    }
+  }
+
   async create(data: CreateListingData) {
     const db = await getDb();
     const { rows } = await db.query(
@@ -425,6 +474,14 @@ export class ListingRepository {
           `INSERT INTO listing_images (listing_id, url, thumbnail_url, medium_url, is_primary, sort_order) VALUES ${vals.join(', ')}`,
           params,
         );
+
+        // The list/search projections read listings.primary_image; without this
+        // a newly created listing never shows its cover on cards.
+        const primary = images.find((img) => img.is_primary)?.url ?? images[0]?.url;
+        if (primary) {
+          await db.query('UPDATE listings SET primary_image = $1 WHERE id = $2', [primary, listing.id]);
+          listing.primary_image = primary;
+        }
       }
 
       await db.query('COMMIT');
@@ -620,9 +677,18 @@ export class ListingRepository {
     const params: unknown[] = ['published', term, term];
     let p = 4;
 
+    if (filters.seller_id) {
+      wheres.push(`l.user_id = $${p++}`);
+      params.push(filters.seller_id);
+    }
     if (filters.category) {
       wheres.push(`l.category_id IN (SELECT id FROM categories WHERE slug = ANY(string_to_array($${p++}, ',')))`);
       params.push(filters.category);
+    }
+    if (filters.q) {
+      wheres.push(`(l.title ILIKE $${p} OR l.description ILIKE $${p})`);
+      params.push(`%${filters.q}%`);
+      p++;
     }
     if (filters.province) {
       wheres.push(`l.province_id = (SELECT id FROM provinces WHERE slug = $${p++} OR id::text = $${p++})`);
@@ -642,8 +708,16 @@ export class ListingRepository {
       params.push(parseInt(filters.city_id, 10));
     }
     if (filters.brand) {
-      wheres.push(`EXISTS (SELECT 1 FROM vehicle_models vm_b JOIN brands b_b ON b_b.id = vm_b.brand_id WHERE vm_b.id = l.vehicle_model_id AND b_b.slug = $${p++})`);
-      params.push(filters.brand);
+      // The public filter UI still uses display names from the static taxonomy;
+      // newer clients may send a slug. Accept both.
+      wheres.push(`EXISTS (
+        SELECT 1 FROM vehicle_models vm_b
+        JOIN brands b_b ON b_b.id = vm_b.brand_id
+        WHERE vm_b.id = l.vehicle_model_id
+          AND (b_b.slug = $${p} OR b_b.name ILIKE $${p + 1})
+      )`);
+      params.push(filters.brand, filters.brand);
+      p += 2;
     }
     if (filters.model) {
       wheres.push(`EXISTS (SELECT 1 FROM vehicle_models vm_m WHERE vm_m.id = l.vehicle_model_id AND vm_m.name ILIKE $${p++})`);

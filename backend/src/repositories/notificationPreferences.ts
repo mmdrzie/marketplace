@@ -1,4 +1,3 @@
-import { getDb } from '../config/database.js';
 import { NotificationPreferencesRepositoryImpl } from '../domain/infrastructure/notificationPreferences/NotificationPreferencesRepository.impl.js';
 
 export interface NotificationPreferencesRow {

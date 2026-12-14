@@ -10,6 +10,8 @@ import { ThemeToggle } from '@/components/common/ThemeToggle';
 import Link from 'next/link';
 import { PanelSidebar, type NavItem, type NavSection } from '@/components/layout/panel-sidebar';
 import { useSidebarState } from '@/hooks/useSidebarState';
+import { useAuthReady } from '@/hooks/useAuthReady';
+import { FullScreenLoader } from '@/components/auth/AuthGuard';
 import {
   HomeIcon,
   StoreIcon,
@@ -61,11 +63,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const isAuthenticated = useIsAuthenticated();
   const router = useRouter();
   const { isOpen, open, close } = useSidebarState();
+  const ready = useAuthReady();
 
   useEffect(() => {
-    if (!isAuthenticated || user?.role !== 'admin') router.push('/login');
-  }, [isAuthenticated, user, router]);
+    if (ready && (!isAuthenticated || user?.role !== 'admin')) router.push('/login');
+  }, [ready, isAuthenticated, user, router]);
 
+  if (!ready) return <FullScreenLoader />;
   if (!isAuthenticated || user?.role !== 'admin') return null;
 
   return (

@@ -35,13 +35,13 @@ export function SkeuomorphicSpotlight({
     mouseY.set(py);
     rotY.set(((px / r.width) - 0.5) * -tiltIntensity);
     rotX.set(((py / r.height) - 0.5) * tiltIntensity);
-  }, [tiltIntensity]);
+  }, [tiltIntensity, mouseX, mouseY, rotX, rotY]);
 
   const handleLeave = useCallback(() => {
     rotX.set(0);
     rotY.set(0);
     setHovered(false);
-  }, []);
+  }, [rotX, rotY]);
 
   return (
     <motion.div

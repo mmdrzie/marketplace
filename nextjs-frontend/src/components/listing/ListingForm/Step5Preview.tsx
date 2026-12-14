@@ -20,13 +20,6 @@ const Icon = ({ path, className = "h-5 w-5" }: { path: JSX.Element; className?: 
 
 type AttributeEntry = { attributeId: number; value: string };
 
-interface BrandModelData {
-  vehicleModelId: number | null;
-  vehicleVariantId: number | null;
-  year: string;
-  mileage: string;
-}
-
 interface Step5PreviewProps {
   data: {
     category_id: number | null;
@@ -42,10 +35,9 @@ interface Step5PreviewProps {
   cityName?: string;
   provinceName?: string;
   attributeLabels?: Record<number, string>;
-  brandModel?: BrandModelData;
 }
 
-export function Step5Preview({ data, categoryName, cityName, provinceName, attributeLabels, brandModel }: Step5PreviewProps) {
+export function Step5Preview({ data, categoryName, cityName, provinceName, attributeLabels }: Step5PreviewProps) {
   const validAttributes = data.attributes.filter(a => a.value);
 
   return (
@@ -87,7 +79,7 @@ export function Step5Preview({ data, categoryName, cityName, provinceName, attri
           </span>
           <div className="text-xl font-bold text-primary tracking-tighter">
             <PriceDisplay
-              price={data.price ? Number(data.price) : null}
+              price={data.price ? Number(data.price) * 10 : null}
               priceType={data.price_type}
             />
           </div>

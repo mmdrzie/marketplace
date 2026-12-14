@@ -197,7 +197,10 @@ export class PasswordAuthProvider implements AuthProvider {
   /* ---- Login (email + password) ---- */
 
   async authenticate(input: { email: string; password: string }): Promise<AuthenticateResult> {
-    const user = await this.userRepo.findByEmail(input.email);
+    const identifier = input.email.trim();
+    const user = identifier.includes('@')
+      ? await this.userRepo.findByEmail(identifier.toLowerCase())
+      : await this.userRepo.findByPhone(identifier);
     if (!user) {
       throw AppError.invalidCredentials();
     }

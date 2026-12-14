@@ -146,7 +146,7 @@ function WizardContent({ slug }: { slug: string }) {
       <div className="max-w-4xl mx-auto">
         <TuningGroupSelector
           categories={categories || []}
-          onSelectGroup={(id, title) => go('results', { cat: String(id) })}
+          onSelectGroup={(id) => go('results', { cat: String(id) })}
           onSelectType={(id) => go('results', { cat: String(id) })}
         />
       </div>

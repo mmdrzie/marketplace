@@ -9,7 +9,7 @@ import { AUTH_ROLES, WORKSHOP_TYPES } from '../shared/auth.js';
  * HTTP 422 (AUTH_API.md §8) instead of zValidator's raw ZodError 400.
  */
 export function validationErrorHook(
-  result: { success: true; data: unknown } | { success: false; error: z.ZodError },
+  result: { success: true; data: unknown } | { success: false; error: { issues: ReadonlyArray<{ message?: string }> } },
   c: Context,
 ): Response | void {
   if (!result.success) {
@@ -90,7 +90,9 @@ export const sendRegisterOtpSchema = z.object({
 });
 
 export const loginSchema = z.object({
-  email: z.string().email('Invalid email format'),
+  // Email or Iranian mobile number. The service decides which repository lookup
+  // to use, so accounts created with only a phone number can log in again.
+  email: z.string().trim().min(3).max(255),
   password: z.string().min(1, 'Password is required').max(128, 'Password too long'),
 });
 

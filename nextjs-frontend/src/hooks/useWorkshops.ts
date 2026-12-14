@@ -45,13 +45,14 @@ export function useWorkshop(slug: string) {
 
 // --- Owner ---
 
-export function useMyWorkshop() {
+export function useMyWorkshop(enabled = true) {
   return useQuery({
     queryKey: ['workshops', 'my'],
     queryFn: async () => {
       const res = await api.get('/v2/workshops/my');
       return res.data.data;
     },
+    enabled,
     retry: false,
   });
 }

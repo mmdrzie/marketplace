@@ -8,6 +8,7 @@ import { securityHeaders } from './middleware/security.js';
 import { requestId } from './middleware/requestId.js';
 import { apiRouter } from './routes/index.js';
 import { docsRouter } from './routes/docs.js';
+import { localUploadRouter } from './routes/localUploads.js';
 import { config } from './config/index.js';
 import { ErrorCode } from './shared/index.js';
 import { registerEventHandlers } from './bootstrap/EventRegistration.js';
@@ -59,6 +60,15 @@ app.use('/api/*', async (c, next) => {
 });
 app.use('/api/v1/voice/*', voiceBodyLimit);
 app.use('/api/v1/upload/*', bodyLimit({ maxSize: 10 * 1024 * 1024, onError: (c) => c.json({ success: false, error: { code: 'VALIDATION_ERROR', message: 'File too large' } }, 413) }));
+// Local storage is a development fallback. Production must use S3; Vercel's
+// filesystem is ephemeral, so the route is not registered there.
+if (config.storage.provider === 'local' && process.env.VERCEL !== '1') {
+  app.use('/uploads/*', bodyLimit({
+    maxSize: 10 * 1024 * 1024,
+    onError: (c) => c.json({ success: false, error: { code: 'VALIDATION_ERROR', message: 'File too large' } }, 413),
+  }));
+  app.route('/uploads', localUploadRouter);
+}
 app.use('/api/*', rateLimiter('global'));
 app.use('/api/v1/admin/*', rateLimiter('admin'));
 

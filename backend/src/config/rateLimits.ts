@@ -22,4 +22,11 @@ export const rateLimits: Record<string, RateLimitEntry> = {
   'article:view': config.rateLimits.articleView,
   ai: config.rateLimits.ai,
   admin: config.rateLimits.admin,
+  // Legacy names still used by some routes. Keep them as aliases instead of
+  // silently skipping the limit (the middleware warns and allows if missing).
+  publishListing: config.rateLimits.publishListing,
+  sendMessage: config.rateLimits.sendMessage,
+  businessProfile: config.rateLimits.businessProfile,
+  'dealer:upgrade': config.rateLimits.publishListing,
+  voice: config.rateLimits.voice,
 };

@@ -5,19 +5,25 @@ import type { WalletRepository, AddTransactionInput } from '../../entities/walle
 export class WalletRepositoryImpl implements WalletRepository {
   async addAtomicTransaction(input: AddTransactionInput): Promise<WalletTransaction | null> {
     const db = await getDb();
+    // CTE computes the balance once; the WHERE guard enforces idempotency by
+    // reference and prevents a negative balance. The original query used
+    // aggregate functions inside WHERE (invalid SQL) and failed every deposit.
     const { rows } = await db.query(
-      `INSERT INTO wallet_transactions (user_id, type, amount, balance_before, balance_after, description, reference_type, reference_id, created_at)
-       SELECT $1, $2, $3,
-              COALESCE(SUM(wt.amount), 0),
-              COALESCE(SUM(wt.amount), 0) + $3,
-              $4, $5, $6, NOW()
-       FROM wallet_transactions wt
-       WHERE wt.user_id = $1
-         AND NOT EXISTS (
-           SELECT 1 FROM wallet_transactions wt2
-           WHERE wt2.user_id = $1 AND wt2.reference_type = $5 AND wt2.reference_id = $6
-         )
-         AND (COALESCE(SUM(wt.amount), 0) + $3) >= 0
+      `WITH balance AS (
+         SELECT COALESCE(SUM(amount), 0)::bigint AS current
+           FROM wallet_transactions
+          WHERE user_id = $1
+       ), duplicate AS (
+         SELECT 1 FROM wallet_transactions
+          WHERE user_id = $1 AND reference_type = $5 AND reference_id = $6
+          LIMIT 1
+       )
+       INSERT INTO wallet_transactions
+         (user_id, type, amount, balance_before, balance_after, description, reference_type, reference_id, created_at)
+       SELECT $1, $2, $3, balance.current, balance.current + $3, $4, $5, $6, NOW()
+         FROM balance
+        WHERE NOT EXISTS (SELECT 1 FROM duplicate)
+          AND balance.current + $3 >= 0
        RETURNING *`,
       [input.userId, input.type, input.amount, input.description, input.referenceType, input.referenceId],
     );

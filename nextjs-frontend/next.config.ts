@@ -8,6 +8,20 @@ if (process.env.ANALYZE === 'true') {
   bundleAnalyzer = withBundleAnalyzer({ enabled: true });
 }
 
+const extraImageHosts = [
+  ...(process.env.NEXT_PUBLIC_IMAGE_HOSTS || '').split(','),
+  process.env.S3_PUBLIC_URL || '',
+]
+  .map((value) => value.trim())
+  .filter(Boolean)
+  .map((value) => {
+    try {
+      return new URL(value).hostname;
+    } catch {
+      return value;
+    }
+  });
+
 const nextConfig: NextConfig = bundleAnalyzer({
   images: {
     remotePatterns: [
@@ -17,6 +31,9 @@ const nextConfig: NextConfig = bundleAnalyzer({
       { protocol: 'http', hostname: '127.0.0.1' },
       { protocol: 'https', hostname: '*.supabase.co' },
       { protocol: 'https', hostname: '*.supabase.in' },
+      { protocol: 'https', hostname: '*.amazonaws.com' },
+      { protocol: 'https', hostname: '*.r2.cloudflarestorage.com' },
+      ...extraImageHosts.map((hostname) => ({ protocol: 'https' as const, hostname })),
     ],
     formats: ['image/avif', 'image/webp'],
     deviceSizes: [640, 768, 1024, 1280, 1536],
@@ -25,7 +42,20 @@ const nextConfig: NextConfig = bundleAnalyzer({
 
   experimental: {
     optimizePackageImports: ['@tanstack/react-query', 'react-icons', 'framer-motion'],
-    viewTransition: true,
+  },
+
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), geolocation=(self)' },
+        ],
+      },
+    ];
   },
   allowedDevOrigins: (process.env.NEXT_PUBLIC_DEV_ORIGINS || 'localhost').split(',').map(s => s.trim()),
 

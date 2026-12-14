@@ -27,35 +27,83 @@ function generateSlug(title: string): string {
   return baseGenerateSlug(title) || 'tender';
 }
 
+function mapTender(row: Record<string, unknown>, bids: Record<string, unknown>[] = []) {
+  const budget = Number(row.budget ?? 0);
+  const category = typeof row.category === 'string' ? row.category : '';
+  const type = ['rental', 'purchase', 'contract'].includes(category) ? category : 'contract';
+  return {
+    id: Number(row.id),
+    userId: row.user_id,
+    userName: row.user_name ?? '',
+    title: row.title,
+    description: row.description ?? '',
+    machineType: category || 'نامشخص',
+    quantity: 1,
+    duration: '',
+    budgetMin: budget,
+    budgetMax: budget,
+    provinceId: Number(row.province_id ?? 0),
+    provinceName: row.province_name ?? '',
+    status: row.status,
+    type,
+    createdAt: row.created_at,
+    deadline: row.deadline,
+    views: row.views ?? 0,
+    bids: bids.map((bid) => ({
+      id: Number(bid.id),
+      tenderId: Number(bid.tender_id),
+      dealerId: bid.user_id,
+      dealerName: bid.dealer_name ?? '',
+      dealerBusiness: '',
+      amount: Number(bid.amount ?? 0),
+      description: bid.description ?? '',
+      status: bid.status ?? 'pending',
+      createdAt: bid.created_at,
+    })),
+  };
+}
+
 // GET /tenders — open tenders
 router.get('/', async (c) => {
   const db = await getDb();
   const { rows } = await db.query(
-    `SELECT t.*, u.name as user_name
+    `SELECT t.*, u.name as user_name, p.name as province_name
      FROM tenders t
      LEFT JOIN users u ON u.id = t.user_id
+     LEFT JOIN provinces p ON p.id = t.province_id
      WHERE t.status = 'open' AND t.deadline > NOW()
      ORDER BY t.created_at DESC`,
   );
-  return c.json({ success: true, data: rows });
+  return c.json({ success: true, data: (rows as Record<string, unknown>[]).map((row) => mapTender(row)) });
 });
 
-// GET /tenders/:slug — tender detail
+// GET /tenders/:slug — tender detail (accepts numeric id too)
 router.get('/:slug', async (c) => {
   const db = await getDb();
+  const key = c.req.param('slug');
   const { rows } = await db.query(
-    `SELECT t.*, u.name as user_name
+    `SELECT t.*, u.name as user_name, p.name as province_name
      FROM tenders t
      LEFT JOIN users u ON u.id = t.user_id
-     WHERE t.slug = $1`,
-    [c.req.param('slug')],
+     LEFT JOIN provinces p ON p.id = t.province_id
+     WHERE t.slug = $1 OR t.id::text = $1`,
+    [key],
   );
-  const tender = rows[0];
+  const tender = rows[0] as Record<string, unknown> | undefined;
   if (!tender) throw AppError.notFound('Tender not found');
 
-  await db.query('UPDATE tenders SET views = views + 1 WHERE id = $1', [(tender as { id: number }).id]);
+  await db.query('UPDATE tenders SET views = views + 1 WHERE id = $1', [tender.id]);
 
-  return c.json({ success: true, data: tender });
+  const { rows: bids } = await db.query(
+    `SELECT b.*, u.name AS dealer_name
+       FROM tender_bids b
+       JOIN users u ON u.id = b.user_id
+      WHERE b.tender_id = $1
+      ORDER BY b.amount ASC`,
+    [tender.id],
+  );
+
+  return c.json({ success: true, data: mapTender(tender, bids as Record<string, unknown>[]) });
 });
 
 // POST /tenders — create tender (auth)
@@ -69,7 +117,7 @@ router.post('/', auth(), zValidator('json', createTenderSchema), async (c) => {
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
     [c.get('user').id, body.title, slug, body.description ?? '', body.category ?? null, body.province_id ?? null, body.city_id ?? null, body.budget ?? 0, body.deadline],
   );
-  return c.json({ success: true, data: rows[0] }, 201);
+  return c.json({ success: true, data: mapTender(rows[0] as Record<string, unknown>) }, 201);
 });
 
 // POST /tenders/:id/bid — place bid (auth)

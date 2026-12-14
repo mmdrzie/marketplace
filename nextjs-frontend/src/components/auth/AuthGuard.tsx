@@ -4,7 +4,7 @@ import { ReactNode, useEffect } from 'react';
 import { useAuthStore, useIsAuthenticated } from '@/store/authStore';
 import { useRouter } from 'next/navigation';
 
-function FullScreenLoader() {
+export function FullScreenLoader() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-background gap-4">
       <div className="follow-the-leader text-primary" aria-hidden="true">

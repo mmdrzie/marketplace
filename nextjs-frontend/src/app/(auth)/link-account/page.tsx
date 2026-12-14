@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/Button';
 import { FormField } from '@/components/ui/FormField';
 import { PasswordField } from '@/components/ui/PasswordField';
 import { Alert } from '@/components/ui/Alert';
+import { safeRedirectPath } from '@/lib/utils';
 
 const linkSchema = z.object({
   password: z.string().min(1, 'رمز عبور را وارد کنید'),
@@ -26,7 +27,7 @@ function LinkAccountInner() {
   const sp = useSearchParams();
   const token = sp.get('t') || '';
   const email = sp.get('email') || '';
-  const redirectTo = sp.get('redirect');
+  const redirectTo = safeRedirectPath(sp.get('redirect'));
   const { googleLink, loading, error } = useAuth();
   const [emailUnverified, setEmailUnverified] = useState(false);
   const {

@@ -6,7 +6,11 @@ import { FadeIn } from '@/components/common/MotionDiv';
 import { formatDate } from '@/lib/utils';
 import type { User, Listing } from '@/types';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
+const BASE_URL = (
+  process.env.API_INTERNAL_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  'http://127.0.0.1:4000'
+).replace(/\/$/, '');
 
 export default async function UserProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

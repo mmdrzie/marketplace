@@ -5,6 +5,7 @@ import { OutboxWorker } from './domain/infrastructure/outbox/OutboxWorker.js';
 import { closeDb } from './config/database.js';
 import { describeAiProvider } from './domain/ai/config.js';
 import { getAiProvider } from './domain/ai/provider/runtime.js';
+import { assertProductionConfig } from './config/validate.js';
 
 const REQUIRED_ENV = ['JWT_SECRET', 'DATABASE_URL'] as const;
 for (const key of REQUIRED_ENV) {
@@ -16,6 +17,13 @@ for (const key of REQUIRED_ENV) {
 
 if (process.env.JWT_SECRET && process.env.JWT_SECRET.length < 32) {
   console.error('[server] JWT_SECRET must be at least 32 characters long');
+  process.exit(1);
+}
+
+try {
+  assertProductionConfig();
+} catch (err) {
+  console.error(`[config] ${err instanceof Error ? err.message : err}`);
   process.exit(1);
 }
 

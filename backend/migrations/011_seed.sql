@@ -1,17 +1,11 @@
 -- 011_seed.sql
--- Seed data: categories, provinces, demo admin user
+-- Seed data: categories, provinces
+--
+-- SECURITY: demo users are intentionally NOT created here. Create the first
+-- production admin with `node scripts/create-admin.mjs` (see PRODUCTION READINESS
+-- AUDIT), and use `scripts/seed-dev-*` only in local development.
 
 BEGIN;
-
--- Demo admin (password: admin123456)
-INSERT INTO users (id, email, password_hash, name, role, status, email_verified_at)
-VALUES (gen_random_uuid(), 'admin@marketplace.com', '$2a$12$pBdqN.GXiUoP/yOnR/6CpubiDzPxAEyl8cApr93wwtl6qiZ0UjL56', 'مدیر سایت', 'admin', 'active', NOW())
-ON CONFLICT (email) DO NOTHING;
-
--- Demo user (password: demo123456) — برای حالت نمایشی لاگین
-INSERT INTO users (id, email, password_hash, name, phone, role, status, email_verified_at, phone_verified_at)
-VALUES (gen_random_uuid(), 'demo@marketplace.com', '$2a$12$85k7gxy1TMaWQs4VH8TMHuubjWXTPNujwN6JCWgOaYgudfFfrzvnO', 'کاربر آزمایشی', '09120000000', 'user', 'active', NOW(), NOW())
-ON CONFLICT (email) DO NOTHING;
 
 -- Provinces
 INSERT INTO provinces (name, slug, sort_order) VALUES

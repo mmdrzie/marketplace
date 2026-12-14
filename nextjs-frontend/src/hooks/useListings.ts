@@ -1,9 +1,15 @@
 'use client';
 
 import { useQuery, useMutation, useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
 import type { ListingDetail } from '@/types';
+
+function verifyPhonePath() {
+  const target = window.location.pathname + window.location.search;
+  return `/verify-phone?redirect=${encodeURIComponent(target)}`;
+}
 
 interface ListingsQueryData {
   data?: Array<{ id: string; status?: string }>;
@@ -66,6 +72,7 @@ export function useMyListings() {
 
 export function useCreateListing() {
   const queryClient = useQueryClient();
+  const router = useRouter();
   return useMutation({
     mutationFn: async (data: Record<string, unknown>) => {
       const res = await api.post('/listings', data);
@@ -78,7 +85,7 @@ export function useCreateListing() {
     onError: (err: unknown) => {
       const code = (err as { response?: { data?: { error?: { code?: string } } } })?.response?.data?.error?.code;
       if (code === 'PHONE_VERIFICATION_REQUIRED') {
-        window.location.href = `/verify-phone?redirect=${encodeURIComponent(window.location.pathname)}`;
+        router.push(verifyPhonePath());
       }
     },
   });
@@ -131,6 +138,7 @@ export function useDeleteListing() {
 
 export function useSubmitListing() {
   const queryClient = useQueryClient();
+  const router = useRouter();
   return useMutation({
     mutationFn: async (id: string) => {
       const res = await api.patch(`/listings/${id}`, { action: 'submit' });
@@ -142,7 +150,7 @@ export function useSubmitListing() {
     onError: (err: unknown) => {
       const code = (err as { response?: { data?: { error?: { code?: string } } } })?.response?.data?.error?.code;
       if (code === 'PHONE_VERIFICATION_REQUIRED') {
-        window.location.href = `/verify-phone?redirect=${encodeURIComponent(window.location.pathname)}`;
+        router.push(verifyPhonePath());
       }
     },
   });

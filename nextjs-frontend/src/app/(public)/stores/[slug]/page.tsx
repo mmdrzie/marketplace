@@ -6,8 +6,7 @@ import { useStore } from '@/hooks/usePartsV2';
 import { StoreHeader } from '@/components/store/StoreHeader';
 import { PartCard } from '@/components/parts/PartCard';
 import { EmptyState } from '@/components/common/EmptyState';
-import { Loading, LoadingPage } from '@/components/common/Loading';
-import { SkeletonListings } from '@/components/common/Skeleton';
+import { LoadingPage } from '@/components/common/Loading';
 
 export default function StorePage() {
   const params = useParams();

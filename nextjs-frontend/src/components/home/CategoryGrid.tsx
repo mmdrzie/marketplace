@@ -429,12 +429,19 @@ function AllCategoriesModal({ categories, onClose }: { categories: Category[]; o
 
 export function CategoryGrid({ categories, catLoading, catError, showAllTrigger }: { categories: Category[]; catLoading: boolean; catError: unknown; showAllTrigger?: number }) {
   const [selectedCat, setSelectedCat] = useState<Category | null>(null);
-  const [showAll, setShowAll] = useState(false);
+  const [showAllRequested, setShowAllRequested] = useState(false);
+  const [dismissedTrigger, setDismissedTrigger] = useState<number | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (showAllTrigger) setShowAll(true);
-  }, [showAllTrigger]);
+  // `showAllTrigger` comes from the hero CTA (an incrementing counter). Derive
+  // the visible state instead of syncing it in an effect, and remember which
+  // trigger value the user already dismissed so closing actually closes.
+  const showAll = showAllRequested || (!!showAllTrigger && showAllTrigger !== dismissedTrigger);
+
+  const closeShowAll = () => {
+    setShowAllRequested(false);
+    setDismissedTrigger(showAllTrigger ?? null);
+  };
 
   useEffect(() => {
     if ((selectedCat || showAll) && gridRef.current) {
@@ -477,7 +484,7 @@ export function CategoryGrid({ categories, catLoading, catError, showAllTrigger 
 
         <SlideUp delay={visibleCats.length * 0.05} rootMargin="-40px" className="h-full">
           <CategoryCard
-            onClick={() => setShowAll(true)}
+            onClick={() => setShowAllRequested(true)}
             icon={
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-6 h-6">
                 <rect x="3" y="3" width="7" height="7" rx="1" />
@@ -498,7 +505,7 @@ export function CategoryGrid({ categories, catLoading, catError, showAllTrigger 
       {showAll && (
         <AllCategoriesModal
           categories={categories as Category[]}
-          onClose={() => setShowAll(false)}
+          onClose={closeShowAll}
         />
       )}
     </>

@@ -170,7 +170,8 @@ export class PartsService {
   async getStoresForPart(partId: number) {
     const db = await getDb();
     const { rows } = await db.query(`
-      SELECT si.*, sp.store_name, sp.store_slug, sp.logo, sp.description AS store_description
+      SELECT si.id AS inventory_id, si.store_id AS store_user_id, si.price, si.stock_count,
+             sp.store_name, sp.store_slug, sp.logo, sp.description AS store_description
       FROM store_inventory si
       JOIN store_profiles sp ON sp.user_id = si.store_id
       WHERE si.part_id = $1 AND si.status = 'active' AND sp.status = 'approved'
@@ -211,7 +212,9 @@ export class PartsService {
     const db = await getDb();
     if (filters?.q) {
       const { rows } = await db.query(`
-        SELECT sp.*, u.name AS owner_name,
+        SELECT sp.user_id, sp.store_name, sp.store_slug, sp.description, sp.logo,
+          sp.cover_image, sp.address, sp.phone, sp.created_at,
+          u.name AS owner_name,
           (SELECT COUNT(*) FROM store_inventory WHERE store_id = sp.user_id AND status = 'active') AS part_count
         FROM store_profiles sp
         JOIN users u ON u.id = sp.user_id
@@ -221,7 +224,9 @@ export class PartsService {
       return rows;
     }
     const { rows } = await db.query(`
-      SELECT sp.*, u.name AS owner_name,
+      SELECT sp.user_id, sp.store_name, sp.store_slug, sp.description, sp.logo,
+        sp.cover_image, sp.address, sp.phone, sp.created_at,
+        u.name AS owner_name,
         (SELECT COUNT(*) FROM store_inventory WHERE store_id = sp.user_id AND status = 'active') AS part_count
       FROM store_profiles sp
       JOIN users u ON u.id = sp.user_id
@@ -234,7 +239,9 @@ export class PartsService {
   async getStoreBySlug(slug: string) {
     const db = await getDb();
     const { rows } = await db.query(`
-      SELECT sp.*, u.name AS owner_name, u.phone AS owner_phone
+      SELECT sp.user_id, sp.store_name, sp.store_slug, sp.description, sp.logo,
+             sp.cover_image, sp.address, sp.phone, sp.created_at,
+             u.name AS owner_name
       FROM store_profiles sp
       JOIN users u ON u.id = sp.user_id
       WHERE sp.store_slug = $1 AND sp.status = 'approved'
@@ -243,7 +250,8 @@ export class PartsService {
 
     const store = rows[0] as any;
     const { rows: inventory } = await db.query(`
-      SELECT si.*, p.name AS part_name, p.part_number, p.oem_number, p.images,
+      SELECT si.id, si.store_id, si.part_id, si.price, si.stock_count, si.status, si.created_at,
+             p.name AS part_name, p.part_number, p.oem_number, p.images,
              pc.name AS category_name, pc.slug AS category_slug
       FROM store_inventory si
       JOIN parts p ON p.id = si.part_id
@@ -309,16 +317,32 @@ export class PartsService {
     return rows[0] || null;
   }
 
-  async updateStoreProfile(userId: string, data: Record<string, any>) {
+  async updateStoreProfile(userId: string, data: Record<string, unknown>) {
     const db = await getDb();
+    // Users may edit their public profile only. Approval fields are owned by
+    // the admin review flow and must never be writable through this endpoint.
+    const COLUMNS: Record<string, string> = {
+      store_name: 'store_name',
+      storeName: 'store_name',
+      store_slug: 'store_slug',
+      storeSlug: 'store_slug',
+      description: 'description',
+      address: 'address',
+      phone: 'phone',
+      logo: 'logo',
+      cover_image: 'cover_image',
+      coverImage: 'cover_image',
+      documents: 'documents',
+    };
     const fields: string[] = [];
-    const values: any[] = [];
+    const values: unknown[] = [];
     let idx = 1;
     for (const [key, value] of Object.entries(data)) {
-      if (value !== undefined) {
-        fields.push(`${key} = $${idx++}`);
-        values.push(value);
-      }
+      if (value === undefined) continue;
+      const column = COLUMNS[key];
+      if (!column) continue;
+      fields.push(`${column} = $${idx++}`);
+      values.push(value);
     }
     if (!fields.length) return this.getStoreProfile(userId);
     values.push(userId);

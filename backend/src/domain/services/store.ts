@@ -35,6 +35,14 @@ export class StoreService {
   }): Promise<InventoryItem> {
     const db = await getDb();
 
+    const profile = await db.query(
+      'SELECT status FROM store_profiles WHERE user_id = $1',
+      [input.user.id],
+    );
+    if (!profile.rows[0] || (profile.rows[0] as { status: string }).status !== 'approved') {
+      throw AppError.forbidden('Store profile must be approved before adding inventory');
+    }
+
     const part = await db.query('SELECT id FROM parts WHERE id = $1', [input.partId]);
     if (!part.rows[0]) throw AppError.notFound('Part not found');
 

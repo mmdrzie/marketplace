@@ -5,7 +5,8 @@ import { devLoginRouter } from './dev-login.js';
 import { emailRouter } from './email.js';
 import { phoneRouter } from './phone.js';
 import { categoryRouter } from './categories.js';
-import { provinceRouter } from './provinces.js';
+import { attributeAdminRouter } from './attributes.js';
+import { provinceRouter, cityRouter } from './provinces.js';
 import { listingRouter } from './listings.js';
 import { searchRouter } from './search.js';
 import { uploadRouter } from './uploads.js';
@@ -24,6 +25,8 @@ import { partsRouter } from './parts.js';
 import { storeRouter } from './store.js';
 import { escrowRouter } from './escrow.js';
 import { statsRouter } from './stats.js';
+import { insuranceRouter } from './insurance.js';
+import { cronRouter } from './cron.js';
 import { decisionRouter } from './decision.js';
 import { aiRouter } from './ai.js';
 import { voiceRouter } from './voice.js';
@@ -59,11 +62,16 @@ router.get('/v2', (c) => c.json({ success: true, data: { version: '2.0.0', endpo
 
 router.route('/health', healthRouter);
 router.route('/auth', authRouter);
-router.route('/dev', devLoginRouter);
+// Never mount the password-less dev login outside local development.
+if (process.env.NODE_ENV === 'development') {
+  router.route('/dev', devLoginRouter);
+}
 router.route('/email', emailRouter);
 router.route('/phone', phoneRouter);
 router.route('/categories', categoryRouter);
+router.route('/attributes', attributeAdminRouter);
 router.route('/provinces', provinceRouter);
+router.route('/cities', cityRouter);
 router.route('/listings', listingRouter);
 router.route('/search', searchRouter);
 router.route('/upload', uploadRouter);
@@ -84,6 +92,8 @@ router.route('/parts', partsRouter);
 router.route('/store', storeRouter);
 router.route('/escrow', escrowRouter);
 router.route('/stats', statsRouter);
+router.route('/insurance', insuranceRouter);
+router.route('/cron', cronRouter);
 router.route('/decision', decisionRouter);
 router.route('/ai', aiRouter);
 router.route('/voice', voiceRouter);

@@ -51,8 +51,14 @@ export default function WalletPage() {
   const depositMutation = useMutation({
     mutationFn: async () => {
       const res = await api.post('/payments/deposit', { amount: Number(depositAmount) });
-      const paymentUrl = res.data.data?.payment_url || res.data.payment_url;
-      if (paymentUrl) window.location.href = paymentUrl;
+      const paymentUrl = res.data.data?.payment_url || res.data.payment_url || res.data.data?.redirect_url;
+      if (paymentUrl) {
+        window.location.href = paymentUrl;
+        return res.data;
+      }
+      // Local/noop provider: the deposit is already recorded.
+      await queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.wallet });
+      await queryClient.invalidateQueries({ queryKey: ['wallet-transactions'] });
       return res.data;
     },
     onSuccess: () => {
@@ -62,7 +68,8 @@ export default function WalletPage() {
     },
   });
 
-  const balance = profile?.wallet_balance ?? 0;
+  // API returns IRR; the UI displays Toman.
+  const balance = Math.floor((profile?.wallet_balance ?? 0) / 10);
 
   return (
     <div className="relative z-10 space-y-8">

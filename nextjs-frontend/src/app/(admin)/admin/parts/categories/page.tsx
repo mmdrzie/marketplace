@@ -158,7 +158,7 @@ export default function AdminPartsCategoriesPage() {
 
   const [tab, setTab] = useState<'parts' | 'catalog'>('parts');
 
-  const tree = categories ?? [];
+  const tree = useMemo(() => categories ?? [], [categories]);
 
   const flatOptions = useMemo(() => {
     const items = flattenTree(tree);

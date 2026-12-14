@@ -1,4 +1,3 @@
-import { getDb } from '../config/database.js';
 import { VerificationRepositoryImpl } from '../domain/infrastructure/verification/VerificationRepository.impl.js';
 
 export interface EmailVerificationRow {

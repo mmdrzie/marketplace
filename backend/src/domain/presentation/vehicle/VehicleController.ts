@@ -49,7 +49,7 @@ export class VehicleController {
   }
 
   async listBrands(c: Context): Promise<Response> {
-    const category = c.req.query('category');
+    const category = c.req.query('category') || c.req.query('category_slug');
     const brands = category
       ? await this.vehicleRepo.findBrandsByCategory(category, true)
       : await this.vehicleRepo.findAllBrands(true);
@@ -65,8 +65,14 @@ export class VehicleController {
   }
 
   async listModels(c: Context): Promise<Response> {
-    const brandId = Number(c.req.param('brandId'));
-    const category = c.req.query('category');
+    // Supported by both the REST-style path /brands/:brandId/models and the
+    // query style /models?brand_id= used by the parts pickers.
+    const rawBrandId = c.req.param('brandId') ?? c.req.query('brand_id') ?? c.req.query('brandId');
+    const brandId = Number(rawBrandId);
+    if (!Number.isInteger(brandId) || brandId <= 0) {
+      return c.json({ data: [] });
+    }
+    const category = c.req.query('category') || c.req.query('category_slug');
     const models = category
       ? await this.vehicleRepo.findModelsByBrandAndCategory(brandId, category, true)
       : await this.vehicleRepo.findModelsByBrand(brandId, true);

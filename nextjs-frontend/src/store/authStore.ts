@@ -3,7 +3,7 @@
 import { create } from 'zustand';
 import { persist, devtools } from 'zustand/middleware';
 import { User } from '@/types';
-import api from '@/lib/api';
+import { refreshSession } from '@/lib/api';
 
 interface AuthState {
   token: string | null;
@@ -64,20 +64,18 @@ export const useAuthStore = create<AuthState>()(
       }),
       {
         name: 'auth-storage',
-        version: 7,
+        version: 8,
         partialize: (state) => ({
-          token: state.token,
-          refreshToken: state.refreshToken,
+          // Access/refresh tokens are memory-only. The refresh token is already
+          // an HttpOnly cookie; persisting it here would defeat that protection.
           user: state.user,
           isAuthenticated: state.isAuthenticated,
           phoneVerified: state.phoneVerified,
           emailVerified: state.emailVerified,
           pendingAction: state.pendingAction,
         }),
-        migrate: (persisted: unknown, version) => {
+        migrate: (persisted: unknown) => {
           const v = persisted as {
-            token?: string | null;
-            refreshToken?: string | null;
             user?: User;
             isAuthenticated?: boolean;
             phoneVerified?: boolean;
@@ -85,8 +83,9 @@ export const useAuthStore = create<AuthState>()(
             pendingAction?: string | null;
           };
           return {
-            token: version >= 7 ? (v.token ?? null) : null,
-            refreshToken: version >= 7 ? (v.refreshToken ?? null) : null,
+            // Never restore tokens from localStorage (versions <= 7 stored them).
+            token: null,
+            refreshToken: null,
             user: v.user ?? null,
             isAuthenticated: v.isAuthenticated ?? false,
             phoneVerified: v.phoneVerified ?? false,
@@ -96,27 +95,28 @@ export const useAuthStore = create<AuthState>()(
             _refreshing: false,
           } as AuthState;
         },
-        onRehydrateStorage: () => (state) => {
+        onRehydrateStorage: () => (state, error) => {
+          if (error) return;
           state?.setHasHydrated(true);
-          if (state?.user && !state.token) {
-            state.setRefreshing(true);
-            const body = state.refreshToken ? { refreshToken: state.refreshToken } : {};
-            api.post('/auth/refresh', body, { withCredentials: true })
-              .then((res) => {
-                const newToken = res.data.data?.token || res.data.token;
-                const newRefresh = res.data.data?.refreshToken;
-                const currentUser = useAuthStore.getState().user;
-                if (newToken && currentUser) {
-                  useAuthStore.getState().setAuth(newToken, currentUser, newRefresh);
-                }
-              })
-              .catch(() => {
-                useAuthStore.getState().logout();
-              })
-              .finally(() => {
-                useAuthStore.getState().setRefreshing(false);
-              });
-          }
+
+          // A persisted user without an access token means the page was
+          // reloaded: the tokens are memory-only and the refresh token lives in
+          // an HttpOnly cookie, so we must ask the API for a new access token.
+          //
+          // This callback can run while the module graph is still evaluating
+          // (persist rehydrates synchronously from localStorage). `lib/api`
+          // imports this store, so touching it here directly can hit a
+          // circular-import TDZ error in production builds. Defer one microtask
+          // so the module graph finishes initializing first.
+          if (!state?.user || state.token) return;
+          queueMicrotask(() => {
+            const current = useAuthStore.getState();
+            if (!current.user || current.token || current._refreshing) return;
+            current.setRefreshing(true);
+            refreshSession().finally(() => {
+              useAuthStore.getState().setRefreshing(false);
+            });
+          });
         },
       },
     ),

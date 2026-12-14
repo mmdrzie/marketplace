@@ -1,12 +1,13 @@
 'use client';
 
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
 import { ListingGrid } from '@/components/listing/ListingGrid';
+import { StartConversationButton } from '@/components/listing/StartConversationButton';
 const DealerReviews = dynamic(() => import('@/components/common/DealerReviews').then(mod => mod.DealerReviews));
 import { AuthGate } from '@/components/common/AuthGate';
 import { TrustBadge, getTier, getScore } from '@/components/common/TrustBadge';
@@ -19,8 +20,6 @@ import type { User, Listing } from '@/types';
 
 export default function DealerStorefrontPage() {
   const { id } = useParams<{ id: string }>();
-  const router = useRouter();
-  const dealerId = parseInt(id);
 
   const { data: apiUser } = useQuery({
     queryKey: queryKeys.dealers.profile(id),
@@ -39,6 +38,7 @@ export default function DealerStorefrontPage() {
 
   const dealer = apiUser;
   const listings = apiListings ?? [];
+  const firstPublishedListing = listings.find((listing) => listing.status === 'published') ?? listings[0];
   const dp = dealer?.dealer_profile;
   const isAgency = dealer?.role === 'agency';
 
@@ -55,8 +55,14 @@ export default function DealerStorefrontPage() {
     );
   }
 
-  const score = getScore(dp?.is_verified, 12, !!dp?.subscription_plan);
-  const tier = getTier(12);
+  const dealerStats = dealer as unknown as {
+    listings_count?: number;
+    avg_rating?: number;
+    total_reviews?: number;
+  } | undefined;
+  const dealsCount = Number(dealerStats?.listings_count ?? 0);
+  const score = getScore(dp?.is_verified, dealsCount, !!dp?.subscription_plan);
+  const tier = getTier(dealsCount);
 
   return (
     <FadeIn>
@@ -99,7 +105,7 @@ export default function DealerStorefrontPage() {
                     <span className={`text-[11px] font-bold px-3 py-1 rounded-full border ${isAgency ? 'bg-accent-indigo/15 text-accent-indigo border-accent-indigo/25' : 'bg-warning/15 text-warning border-warning/25'}`}>
                       {isAgency ? 'آژانس' : 'نمایندگی'}
                     </span>
-                    <TrustBadge tier={tier} score={score} deals={12} verified={dp?.is_verified} />
+                    <TrustBadge tier={tier} score={score} deals={dealsCount} verified={dp?.is_verified} />
                   </div>
 
                   {dp?.description && (
@@ -129,12 +135,17 @@ export default function DealerStorefrontPage() {
                 {/* Action */}
                 <div className="shrink-0 flex gap-2">
                   <AuthGate minimal message="برای ارسال پیام به فروشنده وارد حساب خود شوید">
-                    <button
-                      onClick={() => router.push(`/login?redirect=/dealers/${id}`)}
-                      className="btn btn-primary text-sm"
-                    >
-                      ارسال پیام
-                    </button>
+                    {firstPublishedListing ? (
+                      <StartConversationButton
+                        listingId={firstPublishedListing.id}
+                        listingTitle={firstPublishedListing.title}
+                        sellerName={dealer?.name}
+                      />
+                    ) : (
+                      <Link href="/listings" className="btn btn-glass text-sm">
+                        مشاهده آگهی‌ها
+                      </Link>
+                    )}
                   </AuthGate>
                 </div>
               </div>
@@ -142,10 +153,10 @@ export default function DealerStorefrontPage() {
 
             {/* Stats row */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-              <StatChartCard title="آگهی فعال" value={listings.filter((l) => l.status === 'published').length.toLocaleString('fa-IR')} chartData={[4, 6, 8, 5, 7, 9, 6, 8, 10, 12]} color="var(--color-accent-blue)" />
-              <StatChartCard title="معاملات موفق" value="۱۲" chartData={[1, 2, 1, 3, 2, 4, 3, 5, 4, 6]} color="var(--color-success)" />
-              <StatChartCard title="امتیاز" value="۸۶" trend={8} chartData={[60, 65, 72, 70, 78, 82, 86]} color="var(--color-warning)" />
-              <StatChartCard title="سرعت پاسخگویی" value="۲ ساعت" trend={-15} chartData={[5, 4, 4, 3, 3, 2, 2]} color="var(--color-accent-indigo)" />
+              <StatChartCard title="آگهی منتشرشده" value={listings.filter((l) => l.status === 'published').length.toLocaleString('fa-IR')} color="var(--color-accent-blue)" />
+              <StatChartCard title="نظرات ثبت‌شده" value={Number(dealerStats?.total_reviews ?? 0).toLocaleString('fa-IR')} color="var(--color-success)" />
+              <StatChartCard title="میانگین امتیاز" value={dealerStats?.avg_rating ? Number(dealerStats.avg_rating).toFixed(1) : '—'} color="var(--color-warning)" />
+              <StatChartCard title="عضویت از" value={dealer?.created_at ? formatDate(dealer.created_at) : '—'} color="var(--color-accent-indigo)" />
             </div>
 
             {/* Deals info bar */}
@@ -180,7 +191,7 @@ export default function DealerStorefrontPage() {
             {/* Reviews */}
             <section className="mt-8">
               <AuthGate message="برای مشاهده و ثبت نظر درباره این فروشنده وارد حساب خود شوید">
-                <DealerReviews dealerId={dealerId} />
+                <DealerReviews dealerId={id} />
               </AuthGate>
             </section>
           </div>

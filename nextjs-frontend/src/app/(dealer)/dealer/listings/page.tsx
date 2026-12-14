@@ -9,6 +9,7 @@ import { StatusBadge } from '@/components/common/StatusBadge';
 import type { Listing } from '@/types';
 import Image from 'next/image';
 import { queryKeys } from '@/lib/queryKeys';
+import { formatPrice } from '@/lib/utils';
 
 function SvgIcon({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
@@ -121,7 +122,7 @@ export default function DealerListingsPage() {
                     <div>
                       <h3 className="font-medium text-sm truncate text-foreground">{item.title}</h3>
                       <p className="text-xs text-muted-foreground mt-1">{item.city_name}/{item.province_name}</p>
-                      {item.price != null && item.price > 0 && <p className="text-sm font-medium mt-1 text-foreground">{item.price.toLocaleString('fa-IR')} تومان</p>}
+                      {item.price != null && item.price > 0 && <p className="text-sm font-medium mt-1 text-foreground">{formatPrice(item.price)}</p>}
                     </div>
                     <StatusBadge status={item.status} />
                   </div>

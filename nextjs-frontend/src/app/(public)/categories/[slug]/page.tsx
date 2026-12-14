@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import api from '@/lib/api';
@@ -90,14 +90,18 @@ export default function CategoryPage() {
 
   const allProvinces = provinces ?? [];
 
+  const searchParams = useSearchParams();
+  const currentPage = Number(searchParams.get('page')) || 1;
+
   const { data, isLoading } = useListings({
     category: slug,
+    page: currentPage,
     sort,
     brand: brand || undefined,
     model: model || undefined,
     year_from: yearFrom || undefined,
     year_to: yearTo || undefined,
-    province_id: provinceId || undefined,
+    province: provinceId || undefined,
     city_id: cityId || undefined,
     ...attrFilters,
   });

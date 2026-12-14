@@ -84,7 +84,7 @@ export function BusinessForm({ role, submitLabel = 'ثبت پروفایل کسب
     setValue,
     formState: { errors },
   } = useForm<BusinessFormValues>({
-    resolver: zodResolver(schema as ZodType<BusinessFormValues>),
+    resolver: zodResolver(schema as ZodType<BusinessFormValues, BusinessFormValues>),
     mode: 'onTouched',
   });
 

@@ -4,7 +4,7 @@ import { ListingMapper } from './ListingMapper.js';
 import { CreateListingCommand } from './commands/CreateListingCommand.js';
 import { ListingDTO } from './ListingDTO.js';
 import { TransactionManager, transactionManager as defaultTx } from '../../infrastructure/outbox/TransactionManager.js';
-import { OutboxWriter, OutboxPublisher } from '../../infrastructure/outbox/OutboxPublisher.js';
+import { OutboxWriter } from '../../infrastructure/outbox/OutboxPublisher.js';
 import { OutboxRepositoryImpl } from '../../infrastructure/outbox/OutboxRepository.impl.js';
 import type { OutboxRepository } from '../../infrastructure/outbox/OutboxRepository.js';
 

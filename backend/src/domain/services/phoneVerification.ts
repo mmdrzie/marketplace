@@ -6,7 +6,6 @@ import { VerificationRepositoryImpl } from '../infrastructure/verification/Verif
 import { AppError } from '../../errors.js';
 import { SmsService } from '../../services/sms/index.js';
 
-const OTP_LENGTH = 6;
 const OTP_TTL_MS = 5 * 60 * 1000;
 const OTP_RATE_WINDOW_SEC = 3600;
 const OTP_MAX_PER_WINDOW = 3;

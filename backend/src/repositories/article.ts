@@ -1,4 +1,3 @@
-import { getDb } from '../config/database.js';
 import { ArticleRepositoryImpl } from '../domain/infrastructure/article/ArticleRepository.impl.js';
 
 export interface ArticleRow {

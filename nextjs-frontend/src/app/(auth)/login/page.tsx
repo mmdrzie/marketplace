@@ -17,9 +17,10 @@ import { Input } from '@/components/ui/Input';
 import { FormField } from '@/components/ui/FormField';
 import { PasswordField } from '@/components/ui/PasswordField';
 import { Alert } from '@/components/ui/Alert';
+import { safeRedirectPath } from '@/lib/utils';
 
 const loginSchema = z.object({
-  email: z.string().trim().email('ایمیل معتبر وارد کنید'),
+  email: z.string().trim().min(3, 'ایمیل یا شماره موبایل را وارد کنید').max(255),
   password: z.string().min(1, 'رمز عبور را وارد کنید'),
 });
 
@@ -28,7 +29,7 @@ type LoginValues = z.infer<typeof loginSchema>;
 function LoginInner() {
   const router = useRouter();
   const sp = useSearchParams();
-  const redirectTo = sp.get('redirect');
+  const redirectTo = safeRedirectPath(sp.get('redirect'));
   const { loginWithEmail, sendVerifyCode, verifyLoginCode, loading, error } = useAuth();
   const [verifyStep, setVerifyStep] = useState(false);
   const [code, setCode] = useState(['', '', '', '', '', '']);
@@ -125,12 +126,13 @@ function LoginInner() {
           </div>
 
           <form onSubmit={handleLogin} noValidate className="space-y-5">
-            <FormField label="ایمیل" htmlFor="login-email" error={errors.email?.message} required>
+            <FormField label="ایمیل یا شماره موبایل" htmlFor="login-email" error={errors.email?.message} required>
               <Input
                 id="login-email"
-                type="email"
-                placeholder="example@email.com"
-                autoComplete="email"
+                type="text"
+                inputMode="email"
+                placeholder="example@email.com یا ۰۹۱۲۳۴۵۶۷۸۹"
+                autoComplete="username"
                 autoFocus
                 invalid={!!errors.email}
                 className="text-left"

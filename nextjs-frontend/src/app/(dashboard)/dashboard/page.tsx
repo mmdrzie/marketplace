@@ -235,7 +235,7 @@ function DashboardContent() {
                 </div>
               </div>
               <p className="text-3xl font-bold text-foreground mb-1 tracking-tighter">
-                {(stats?.wallet_balance || 0).toLocaleString('fa-IR')} 
+                {Math.floor((stats?.wallet_balance || 0) / 10).toLocaleString('fa-IR')}
                 <span className="text-sm font-normal text-muted-foreground mr-1">تومان</span>
               </p>
               <p className="text-xs text-muted-foreground mb-6">برای ویژه کردن آگهی‌ها استفاده کنید</p>

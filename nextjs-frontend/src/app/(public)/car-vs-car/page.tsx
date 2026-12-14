@@ -130,6 +130,7 @@ export default function CarVsCarPage() {
             </span>
             <h1 className="text-3xl md:text-4xl font-bold tracking-tighter text-foreground">مقایسه تخصصی خودروها</h1>
             <p className="text-muted-foreground text-sm md:text-base font-light mt-2 max-w-xl">دو مدل ماشین را انتخاب کن و مشخصات فنی، ابعاد و هزینه‌های نگهداری آن‌ها را کنار هم ببین</p>
+            <p className="mt-2 text-[11px] text-muted-foreground/80">داده‌های این مقایسه نمونه است و باید با مشخصات رسمی خودرو به‌روزرسانی شود.</p>
           </div>
 
           {/* Selectors */}

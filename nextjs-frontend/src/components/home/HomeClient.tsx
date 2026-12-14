@@ -49,7 +49,7 @@ export default function HomeClient({ initialCategories, initialListings, initial
     { value: initialStats.activeListings ?? 0, suffix: '+', label: 'آگهی فعال', icon: ICON_PATHS.doc },
     { value: initialStats.approvedDealers ?? 0, suffix: '+', label: 'نماینده رسمی', icon: ICON_PATHS.grid },
     { value: initialStats.totalProvinces ?? 0, suffix: '', label: 'استان تحت پوشش', icon: ICON_PATHS.chart },
-    { value: 98, suffix: '%', label: 'رضایت کاربران', icon: ICON_PATHS.star },
+    { value: initialStats.totalUsers ?? 0, suffix: '+', label: 'کاربران', icon: ICON_PATHS.star },
   ];
 
   const SectionDivider = (

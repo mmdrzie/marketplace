@@ -66,7 +66,7 @@ export function PanelSidebar({
           role={role}
           businessName={businessName}
           accentColor={accentColor}
-          onClose={() => {}}
+          onClose={() => onClose?.()}
         />
 
         <nav className="flex-1 overflow-y-auto p-3 space-y-1">

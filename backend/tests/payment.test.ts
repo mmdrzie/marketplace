@@ -7,15 +7,16 @@ vi.mock('../src/services/payment/provider.js', () => ({
 
 import { PaymentService } from '../src/domain/services/payment.js';
 
-function basePaymentSnapshot() {
+function basePaymentSnapshot(overrides: Record<string, unknown> = {}) {
   return {
     id: 1, userId: 'u1', amount: 50000,
     currency: 'IRR', gateway: 'zarinpal' as const, provider: 'zarinpal',
     status: 'pending' as const, referenceId: null, providerId: null,
-    description: null, metadata: { type: 'featured', listing_id: 5 },
+    description: null, metadata: { type: 'deposit' },
     paidAt: null,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
+    ...overrides,
   };
 }
 
@@ -66,7 +67,6 @@ describe('PaymentService.completePayment idempotency (related to flow)', () => {
 
     expect(walletRepo.addAtomicTransaction).toHaveBeenCalledTimes(1);
     expect(paymentRepo.save).toHaveBeenCalledWith(expect.objectContaining({ status: 'completed' }));
-    expect(listingRepo.findById).toHaveBeenCalledWith(5);
     expect(res.status).toBe('completed');
   });
 
@@ -119,7 +119,7 @@ describe('PaymentService.completePayment idempotency (related to flow)', () => {
     expect(res.status).toBe('completed');
   });
 
-  it('throws insufficient balance when addAtomicTransaction returns null and no reference exists', async () => {
+  it('throws when a deposit cannot be recorded and has no idempotency reference', async () => {
     const payment = Payment.fromSnapshot(basePaymentSnapshot());
     const listingRepo = mockListingRepo();
     const paymentRepo = mockPaymentRepo();
@@ -131,5 +131,25 @@ describe('PaymentService.completePayment idempotency (related to flow)', () => {
 
     const svc = new PaymentService(listingRepo, paymentRepo, walletRepo);
     await expect(svc.completePayment(1)).rejects.toMatchObject({ code: 'VALIDATION_ERROR' });
+  });
+
+  it('does not require a wallet balance for gateway-paid featured listings', async () => {
+    const payment = Payment.fromSnapshot(basePaymentSnapshot({
+      metadata: { type: 'featured', listing_id: 5 },
+    }));
+    const listingRepo = mockListingRepo();
+    const paymentRepo = mockPaymentRepo();
+    const walletRepo = mockWalletRepo();
+    const listing = { isFeatured: false };
+
+    paymentRepo.findById.mockResolvedValue(payment);
+    listingRepo.findById.mockResolvedValue(listing);
+
+    const svc = new PaymentService(listingRepo, paymentRepo, walletRepo);
+    const res = await svc.completePayment(1);
+
+    expect(walletRepo.addAtomicTransaction).not.toHaveBeenCalled();
+    expect(listing.isFeatured).toBe(true);
+    expect(res.status).toBe('completed');
   });
 });

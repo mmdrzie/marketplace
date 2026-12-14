@@ -132,7 +132,10 @@ async function runMigrations() {
           await client.query('ROLLBACK');
           const pgErr = err as { code?: string; message?: string };
           // already-applied / non-critical errors
-          const SKIP_CODES = ['42P07', '42710', '42804', '42703', '42601', '23505'];
+          // Only "already exists" errors are safe to skip. Data/schema errors
+          // (23505, 42703, 42601, 42804) must fail the migration: silently
+          // marking them applied caused real schema drift in production.
+          const SKIP_CODES = ['42P07', '42710'];
           if (SKIP_CODES.includes(pgErr.code ?? '')) {
             console.log(`[skip] ${file} — ${pgErr.message}`);
             // mark as applied anyway so it's not retried

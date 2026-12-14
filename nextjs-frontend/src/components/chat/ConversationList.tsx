@@ -1,12 +1,10 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import Image from 'next/image';
 import { useConversations } from '@/hooks/useChat';
 import { useAuthStore } from '@/store/authStore';
 import { useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/lib/supabase';
 import { formatRelativeTime } from '@/lib/utils';
-import type { RealtimeChannel } from '@supabase/supabase-js';
 import type { Conversation } from '@/types';
 
 interface ConversationListProps {
@@ -18,34 +16,16 @@ export function ConversationList({ onSelectChat, activeChatId }: ConversationLis
   const { data, isLoading, isError, error, refetch } = useConversations();
   const user = useAuthStore((s) => s.user);
   const queryClient = useQueryClient();
-  const channelsRef = useRef<Map<number, RealtimeChannel>>(new Map());
 
+  // Poll the REST API for new conversations/messages. This avoids putting a
+  // Supabase key in the browser and works with the backend's row-level auth.
   useEffect(() => {
     if (!user) return;
-    const conversations = (data as Conversation[] | undefined) || [];
-    const currentIds = new Set(conversations.map((c) => c.id));
-    const activeChannels = channelsRef.current;
-
-    for (const [id, ch] of activeChannels) {
-      if (!currentIds.has(id)) {
-        ch.unsubscribe();
-        activeChannels.delete(id);
-      }
-    }
-
-    for (const conv of conversations) {
-      if (activeChannels.has(conv.id)) continue;
-
-      const channel = supabase.channel(`conversation:${conv.id}`);
-      channel
-        .on('broadcast', { event: 'message.sent' }, () => {
-          queryClient.invalidateQueries({ queryKey: ['conversations'] });
-        })
-        .subscribe();
-
-      activeChannels.set(conv.id, channel);
-    }
-  }, [user, data, queryClient]);
+    const interval = window.setInterval(() => {
+      queryClient.invalidateQueries({ queryKey: ['conversations'] });
+    }, 10000);
+    return () => window.clearInterval(interval);
+  }, [user, queryClient]);
 
   if (isLoading) {
     return (

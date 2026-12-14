@@ -3,24 +3,30 @@ import { auth } from '../middleware/auth.js';
 import { config } from '../config/index.js';
 import { AppError } from '../errors.js';
 import { publicObjectUrl } from '../utils/storagePublicUrl.js';
+import { signLocalUpload } from '../utils/localUploadToken.js';
 
 const router = new Hono();
 
 const ALLOWED_UPLOAD_TYPES = new Set([
   'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif',
+  'application/pdf',
 ]);
 
 router.post('/presigned', auth(), async (c) => {
   const body = await c.req.json().catch(() => ({}));
   // Accept both spellings (legacy clients sent `content_type`).
-  const { filename, contentType, content_type } = body as {
+  const { filename, contentType, content_type, size } = body as {
     filename?: string;
     contentType?: string;
     content_type?: string;
+    size?: number;
   };
   const mime = (contentType || content_type || '').trim();
 
   if (!filename) throw AppError.validation('Filename is required');
+  if (typeof size === 'number' && size > 10 * 1024 * 1024) {
+    throw AppError.validation('File too large');
+  }
   if (filename.includes('/') || filename.includes('\\') || filename.includes('..') || filename.startsWith('.')) {
     throw AppError.validation('Invalid filename');
   }
@@ -31,7 +37,9 @@ router.post('/presigned', auth(), async (c) => {
 
   if (config.storage.provider === 'local' || !config.storage.s3.endpoint) {
     const origin = new URL(c.req.url).origin;
-    return c.json({ data: { upload_url: `/uploads/${objectKey}`, method: 'PUT', object_key: objectKey, public_url: `${origin}/uploads/${objectKey}` } });
+    const token = signLocalUpload(objectKey);
+    const publicUrl = `${origin}/uploads/${objectKey}?token=${token}`;
+    return c.json({ data: { upload_url: publicUrl, method: 'PUT', object_key: objectKey, public_url: publicUrl } });
   }
 
   const { S3Client, PutObjectCommand } = await import('@aws-sdk/client-s3');

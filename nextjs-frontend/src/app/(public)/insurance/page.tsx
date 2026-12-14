@@ -3,6 +3,8 @@
 import { useMemo, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Loading } from '@/components/common/Loading';
+import api from '@/lib/api';
+import { toast } from '@/components/common/Toast';
 
 type Step = 'entry' | 'category' | 'insurer' | 'form';
 
@@ -68,6 +70,8 @@ function InsuranceContent() {
   const [prevDiscount, setPrevDiscount] = useState('');
   const [insuranceTerm, setInsuranceTerm] = useState('1');
   const [franchise, setFranchise] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
   const go = (mode: Step, extra?: Record<string, string>) => {
     const p = new URLSearchParams();
@@ -174,9 +178,47 @@ function InsuranceContent() {
     const companyName = INSURANCE_COMPANIES.find(c => c.slug === insurer)?.name || 'شرکت بیمه‌گر';
     const catName = INSURANCE_CATEGORIES.find(c => c.slug === category)?.name || '';
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
+      if (!name.trim() || !phone.trim()) {
+        toast({ type: 'error', title: 'اطلاعات ناقص', message: 'نام و شماره تماس را وارد کنید.' });
+        return;
+      }
+      setSubmitting(true);
+      try {
+        await api.post('/insurance/leads', {
+          name: name.trim(),
+          national_code: nationalCode.trim(),
+          phone: phone.trim(),
+          category: category ?? '',
+          insurer: insurer ?? '',
+          brand: brand.trim(),
+          model: model.trim(),
+          year,
+          usage,
+          details: { prevDiscount, insuranceTerm, franchise },
+        });
+        setSubmitted(true);
+        toast({ type: 'success', title: 'ثبت شد', message: 'درخواست بیمه شما ثبت شد و کارشناسان تماس می‌گیرند.' });
+      } catch {
+        toast({ type: 'error', title: 'خطا', message: 'ثبت درخواست انجام نشد؛ دوباره تلاش کنید.' });
+      } finally {
+        setSubmitting(false);
+      }
     };
+
+    if (submitted) {
+      return (
+        <div className="max-w-md mx-auto text-center glass rounded-3xl p-8 border border-success/20">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-success/10 flex items-center justify-center text-success">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 6L9 17l-5-5" /></svg>
+          </div>
+          <h2 className="text-xl font-bold text-foreground mb-2">درخواست شما ثبت شد</h2>
+          <p className="text-sm text-muted-foreground mb-6">کارشناسان بیمه برای دریافت پیشنهاد قیمت با شما تماس می‌گیرند.</p>
+          <button type="button" onClick={() => go('entry')} className="btn btn-primary w-full py-3 rounded-xl text-sm">بازگشت به صفحه بیمه</button>
+        </div>
+      );
+    }
 
     const inputClass = 'w-full bg-surface/60 border border-border rounded-xl py-3 px-4 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary/50 transition-colors backdrop-blur-sm';
     const labelClass = 'text-sm font-medium text-foreground';
@@ -343,8 +385,8 @@ function InsuranceContent() {
             <button type="button" onClick={() => go('insurer', { ...(category ? { cat: category } : {}) })} className="btn btn-ghost py-3 px-6 rounded-xl text-sm">
               مرحله قبل
             </button>
-            <button type="submit" className="flex-1 py-3 btn btn-primary rounded-xl text-sm font-bold">
-              دریافت پیشنهاد قیمت
+            <button type="submit" disabled={submitting} className="flex-1 py-3 btn btn-primary rounded-xl text-sm font-bold disabled:opacity-60">
+              {submitting ? 'در حال ثبت...' : 'دریافت پیشنهاد قیمت'}
             </button>
           </div>
         </form>

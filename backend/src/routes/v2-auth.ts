@@ -1,6 +1,5 @@
 import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
-import { z } from 'zod';
 import { userController } from '../container.js';
 import { auth } from '../middleware/auth.js';
 import { rateLimiter } from '../middleware/rateLimiter.js';

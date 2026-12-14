@@ -43,6 +43,9 @@ export interface EventMetadata {
 }
 
 export class TypedEvent<T = void> {
+  /** Phantom marker so the payload type stays part of the class type. */
+  declare readonly __payload?: T;
+
   constructor(
     public readonly name: string,
     public readonly eventTypeVersion: number = 1,

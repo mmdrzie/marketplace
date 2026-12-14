@@ -6,7 +6,7 @@ import { EmptyState } from '@/components/common/EmptyState';
 
 export default function FavoritesPage() {
   const { data, isLoading } = useFavorites();
-  const listings = data?.data || [];
+  const listings = data ?? [];
 
   if (isLoading) {
     return (

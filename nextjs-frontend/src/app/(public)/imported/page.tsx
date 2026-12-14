@@ -8,7 +8,7 @@ import { FEATURES } from '@/lib/features';
 import { notFound } from 'next/navigation';
 import { ImportedBadge } from '@/components/imported/ImportedBadge';
 import { PriceHistoryChart } from '@/components/common/Charts';
-import { cn } from '@/lib/utils';
+import { cn, formatPrice } from '@/lib/utils';
 
 const TABS = [
   { slug: 'all', name: 'همه' },
@@ -46,7 +46,24 @@ export default function ImportedPage() {
     });
   }, [tab, allListings]);
 
-  const chartData = useMemo<{ date: string; price: number }[]>(() => [], []);
+  const { data: priceTrend } = useQuery({
+    queryKey: ['imported-price-trend'],
+    queryFn: async () => {
+      const res = await api.get('/listings/price-history/trend');
+      return res.data.data as { date: string; price: number }[];
+    },
+  });
+  const chartData = useMemo<{ date: string; price: number }[]>(
+    () => priceTrend ?? [],
+    [priceTrend],
+  );
+  const averagePriceToman = useMemo(() => {
+    const priced = allListings
+      .map((listing) => Number(listing.price) || 0)
+      .filter((price) => price > 0);
+    if (!priced.length) return 0;
+    return Math.round(priced.reduce((sum, price) => sum + price, 0) / priced.length / 10);
+  }, [allListings]);
 
   return (
     <div className="relative min-h-screen text-foreground overflow-hidden">
@@ -71,10 +88,10 @@ export default function ImportedPage() {
         {/* Quick stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
           {[
-            { label: 'کشور مبدأ فعال', value: '۱۴', icon: 'M3 21h18M3 10h18M3 7l9-4 9 4M3 14h18M3 17h18' },
+            { label: 'کشور مبدأ فعال', value: '—', icon: 'M3 21h18M3 10h18M3 7l9-4 9 4M3 14h18M3 17h18' },
             { label: 'آگهی فعال', value: allListings.length.toLocaleString('fa-IR'), icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2' },
-            { label: 'میانگین قیمت', value: '۸۹۰ میلیون', icon: 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1' },
-            { label: 'بیشترین برند', value: 'آلمان', icon: 'M3 21h18M3 10h18M3 7l9-4 9 4' },
+            { label: 'میانگین قیمت', value: averagePriceToman ? `${averagePriceToman.toLocaleString('fa-IR')} تومان` : '—', icon: 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1' },
+            { label: 'بیشترین برند', value: '—', icon: 'M3 21h18M3 10h18M3 7l9-4 9 4' },
           ].map((s) => (
             <div key={s.label} className="glass rounded-2xl p-5 border border-border-subtle text-center shadow-sm">
               <svg className="h-6 w-6 mx-auto text-primary mb-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -131,7 +148,7 @@ export default function ImportedPage() {
                     <h3 className="text-sm font-bold text-foreground leading-tight mb-1 group-hover:text-primary transition-colors">{item.title}</h3>
                     <p className="text-[11px] text-muted-foreground mb-4 font-light">{item.province} — {item.city}</p>
                     <div className="flex items-center justify-between mt-auto pt-3 border-t border-border-subtle">
-                      <span className="text-base font-bold text-foreground tracking-tighter">{typeof item.price === 'number' ? item.price.toLocaleString('fa-IR') : '—'}<span className="text-[10px] text-muted-foreground font-normal mr-1">تومان</span></span>
+                      <span className="text-base font-bold text-foreground tracking-tighter">{typeof item.price === 'number' ? formatPrice(item.price) : '—'}</span>
                       <span className="text-[10px] text-muted-foreground">{item.views.toLocaleString('fa-IR')} بازدید</span>
                     </div>
                   </div>

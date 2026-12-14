@@ -2,6 +2,7 @@ import { getDb } from '../../../config/database.js';
 import { OutboxRepositoryImpl } from './OutboxRepository.impl.js';
 import type { OutboxRepository } from './OutboxRepository.js';
 import { ConversationProjectionRepositoryImpl } from '../conversation/ConversationProjectionRepository.impl.js';
+import { sendPushToUser } from '../../../services/push/index.js';
 import { ConversationSummaryRepositoryImpl } from '../conversation/ConversationSummaryRepository.impl.js';
 import type { ConversationProjectionRepository } from '../../projection/conversation/ConversationProjectionRepository.js';
 import type { ConversationSummaryRepository } from '../../projection/conversation/ConversationSummaryRepository.js';
@@ -57,6 +58,11 @@ export class OutboxWorker {
     private readonly listingProjectionRepo: ListingProjectionRepository = new ListingProjectionRepositoryImpl(),
     private readonly vehicleProjectionRepo: VehicleProjectionRepository = new VehicleProjectionRepositoryImpl(),
   ) {}
+
+  /** Process one batch. Used by the serverless cron endpoint. */
+  async runOnce(): Promise<void> {
+    await this.tick();
+  }
 
   start(): void {
     if (this.intervalId) return;
@@ -224,6 +230,24 @@ export class OutboxWorker {
       updatedAt: new Date().toISOString(),
     });
 
+    const db = await getDb();
+    await db.query(
+      `INSERT INTO notifications (user_id, type, title, body, data)
+       VALUES ($1, 'message', 'گفتگوی جدید', $2, $3)`,
+      [
+        payload.sellerId,
+        `درخواست گفتگو برای «${String(payload.listingSnapshot?.title ?? 'آگهی')}»`,
+        JSON.stringify({ conversationId: payload.conversationId, listingId: payload.listingId }),
+      ],
+    ).catch(() => {});
+
+    await sendPushToUser(payload.sellerId, {
+      title: 'گفتگوی جدید',
+      body: `درخواست گفتگو برای «${String(payload.listingSnapshot?.title ?? 'آگهی')}»`,
+      url: '/dashboard/messages',
+      tag: `conversation-${payload.conversationId}`,
+    });
+
     return {
       channel: `conversation:${payload.conversationId}`,
       event: 'conversation.started',
@@ -270,6 +294,34 @@ export class OutboxWorker {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     });
+
+    const db = await getDb();
+    const conversation = await db.query(
+      'SELECT buyer_id, seller_id FROM conversations WHERE id = $1',
+      [payload.conversationId],
+    );
+    const participants = conversation.rows[0] as { buyer_id?: string; seller_id?: string } | undefined;
+    const recipient = participants
+      ? (participants.buyer_id === payload.senderId ? participants.seller_id : participants.buyer_id)
+      : undefined;
+    if (recipient && recipient !== payload.senderId) {
+      await db.query(
+        `INSERT INTO notifications (user_id, type, title, body, data)
+         VALUES ($1, 'message', 'پیام جدید', $2, $3)`,
+        [
+          recipient,
+          String(payload.body ?? '').slice(0, 180) || 'پیام جدید',
+          JSON.stringify({ conversationId: payload.conversationId, messageId: payload.messageId }),
+        ],
+      ).catch(() => {});
+
+      await sendPushToUser(recipient, {
+        title: 'پیام جدید',
+        body: String(payload.body ?? '').slice(0, 180) || 'پیام جدید',
+        url: `/dashboard/messages/${payload.conversationId}`,
+        tag: `conversation-${payload.conversationId}`,
+      });
+    }
 
     return {
       channel: `conversation:${payload.conversationId}`,

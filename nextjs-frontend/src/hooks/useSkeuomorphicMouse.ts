@@ -51,13 +51,13 @@ export function useSkeuomorphicMouse() {
       opacity = 1;
     }
     glareOpacity.set(opacity);
-  }, []);
+  }, [glareAngle, glareOpacity, shadowStyle]);
 
   const handleMouseLeave = useCallback(() => {
     shadowStyle.set('');
     glareOpacity.set(0);
     glareAngle.set(0);
-  }, []);
+  }, [glareAngle, glareOpacity, shadowStyle]);
 
   return { ref, shadowStyle, glareOpacity, glareAngle, handleMouseMove, handleMouseLeave };
 }

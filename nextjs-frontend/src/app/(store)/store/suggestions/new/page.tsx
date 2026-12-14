@@ -2,12 +2,11 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { usePartsCategories, useCreateSuggestion } from '@/hooks/usePartsV2';
+import { useCreateSuggestion } from '@/hooks/usePartsV2';
 import { VehicleSelector } from '@/components/parts/VehicleSelector';
 
 export default function NewSuggestionPage() {
   const router = useRouter();
-  const { data: categories } = usePartsCategories();
   const createSuggestion = useCreateSuggestion();
 
   const [name, setName] = useState('');

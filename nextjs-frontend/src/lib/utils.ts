@@ -10,6 +10,13 @@ export interface PriceFormatOptions {
   unit?: string;
 }
 
+/** Only same-origin absolute paths are valid post-login destinations. */
+export function safeRedirectPath(value: string | null | undefined, fallback = '/'): string {
+  if (!value) return fallback;
+  if (!value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) return fallback;
+  return value;
+}
+
 export function formatPrice(price: number | null, options: PriceFormatOptions = {}): string {
   if (price === null) return 'توافقی';
   const { divisor = 10, unit = 'تومان' } = options;

@@ -9,6 +9,8 @@ import { RealtimeNotificationListener } from '@/components/common/RealtimeNotifi
 import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { PanelSidebar, type NavItem, type NavSection } from '@/components/layout/panel-sidebar';
 import { useSidebarState } from '@/hooks/useSidebarState';
+import { useAuthReady } from '@/hooks/useAuthReady';
+import { FullScreenLoader } from '@/components/auth/AuthGuard';
 import { useMyWorkshop } from '@/hooks/useWorkshops';
 import {
   DashboardIcon,
@@ -29,12 +31,14 @@ export default function WorkshopLayout({ children }: { children: React.ReactNode
   const isAuthenticated = useIsAuthenticated();
   const router = useRouter();
   const { isOpen, open, close } = useSidebarState();
-  const { data: profile } = useMyWorkshop();
+  const ready = useAuthReady();
+  const { data: profile } = useMyWorkshop(ready);
 
   useEffect(() => {
-    if (!isAuthenticated) router.push('/login?redirect=%2Fworkshop');
-  }, [isAuthenticated, router]);
+    if (ready && !isAuthenticated) router.push('/login?redirect=%2Fworkshop');
+  }, [ready, isAuthenticated, router]);
 
+  if (!ready) return <FullScreenLoader />;
   if (!isAuthenticated) return null;
 
   const SECTIONS: NavSection[] = [

@@ -10,8 +10,6 @@ export interface AuthUser {
   emailVerified: boolean;
 }
 
-const ROLES = ['user', 'dealer', 'agency', 'store', 'workshop', 'admin'] as const;
-
 export function auth(...allowedRoles: string[]) {
   return async (c: Context, next: Next) => {
     const authHeader = c.req.header('Authorization');

@@ -103,7 +103,12 @@ export function FeaturedPurchaseModal({ listingId, listingTitle, onClose }: Feat
       return res.data.data;
     },
     onSuccess: (data) => {
-      window.location.href = data.payment_url;
+      if (data?.payment_url) {
+        window.location.href = data.payment_url;
+        return;
+      }
+      // Local/noop provider completes immediately; refresh the parent data.
+      onClose();
     },
   });
 

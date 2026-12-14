@@ -8,7 +8,7 @@ import { PartCard } from '@/components/parts/PartCard';
 
 export default function PartsCategoryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
-  const { data: category, isLoading: catLoading } = usePartsCategory(slug);
+  const { data: category } = usePartsCategory(slug);
   const { data: allCategories } = usePartsCategory('');
   const catList = useMemo(() => (allCategories && Array.isArray(allCategories) ? allCategories : []), [allCategories]);
 

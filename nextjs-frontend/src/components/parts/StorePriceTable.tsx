@@ -46,10 +46,10 @@ export function StorePriceTable({ stores }: Props) {
           <div className="text-left shrink-0">
             <p className="text-sm font-black text-foreground">{item.price.toLocaleString('fa-IR')} <span className="text-[9px] text-muted-foreground font-normal">تومان</span></p>
             <Link
-              href={`/chat?userId=${item.store_user_id}`}
+              href={`/stores/${item.store_slug}`}
               className="text-[10px] text-primary hover:underline"
             >
-              استعلام / چت
+              مشاهده فروشگاه
             </Link>
           </div>
         </div>

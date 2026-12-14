@@ -3,6 +3,7 @@ import { auth } from '../middleware/auth.js';
 import { config } from '../config/index.js';
 import { AppError } from '../errors.js';
 import { publicObjectUrl } from '../utils/storagePublicUrl.js';
+import { signLocalUpload } from '../utils/localUploadToken.js';
 
 const router = new Hono();
 
@@ -13,20 +14,25 @@ const ALLOWED_UPLOAD_TYPES = new Set([
   'image/webp',
   'image/gif',
   'image/avif',
+  'application/pdf',
 ]);
 
 router.post('/presigned', auth(), async (c) => {
   const body = await c.req.json().catch(() => ({}));
   // `content_type` is the key the dashboard/ImageUploader used before the
   // generic DocumentUploader; accept both so old clients keep working.
-  const { filename, contentType, content_type } = body as {
+  const { filename, contentType, content_type, size } = body as {
     filename?: string;
     contentType?: string;
     content_type?: string;
+    size?: number;
   };
   const mime = (contentType || content_type || '').trim();
 
   if (!filename) throw AppError.validation('Filename is required');
+  if (typeof size === 'number' && size > 10 * 1024 * 1024) {
+    throw AppError.validation('File too large');
+  }
 
   // Prevent path traversal / absolute paths in the filename
   if (filename.includes('/') || filename.includes('\\') || filename.includes('..') || filename.startsWith('.')) {
@@ -40,15 +46,17 @@ router.post('/presigned', auth(), async (c) => {
     throw AppError.validation('Unsupported content type');
   }
 
-  // Local storage fallback
+  // Local storage fallback (development only; production must use S3).
   if (config.storage.provider === 'local' || !config.storage.s3.endpoint) {
     const objectKey = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}-${filename}`;
     const origin = new URL(c.req.url).origin;
-    const publicUrl = `${origin}/uploads/${objectKey}`;
+    const token = signLocalUpload(objectKey);
+    const publicUrl = `${origin}/uploads/${objectKey}?token=${token}`;
     return c.json({
       success: true,
       data: {
-        upload_url: `/uploads/${objectKey}`,
+        // Absolute URL: the browser may be on a different origin than the API.
+        upload_url: `${publicUrl}`,
         method: 'PUT',
         object_key: objectKey,
         public_url: publicUrl,

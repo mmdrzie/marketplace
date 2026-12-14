@@ -21,7 +21,7 @@ const outboxWriter = new OutboxWriter(new OutboxRepositoryImpl());
 const createListingSchema = z.object({
   title: z.string().min(1).max(200),
   description: z.string().max(5000).optional(),
-  price: z.number().int().min(0).optional(),
+  price: z.number().int().min(0).nullable().optional(),
   price_type: z.enum(['fixed', 'negotiable', 'auction']).optional(),
   category_id: z.number().int().positive(),
   vehicleModelId: z.number().int().positive(),
@@ -40,11 +40,50 @@ const createListingSchema = z.object({
   })).optional(),
 });
 
-const updateListingSchema = createListingSchema.partial().omit({ images: true });
+const updateListingSchema = createListingSchema.partial();
 
 const actionSchema = z.object({
   action: z.enum(['submit', 'sold', 'renew', 'approve', 'reject']),
 });
+
+const healthLogSchema = z.object({
+  type: z.enum(['repair', 'maintenance', 'oil_change', 'part_replacement', 'accident', 'inspection']),
+  title: z.string().min(1).max(200),
+  description: z.string().max(2000).optional().default(''),
+  date: z.string().min(4).max(30),
+  mileage: z.number().int().min(0).optional(),
+  cost: z.number().int().min(0).optional().default(0),
+  workshop: z.string().max(200).optional().default(''),
+  documents: z.array(z.object({ name: z.string().max(200), url: z.string().max(1000) })).max(20).optional().default([]),
+});
+
+function healthScore(records: { type: string }[]): number {
+  if (!records.length) return 0;
+  const weights: Record<string, number> = {
+    inspection: 5, oil_change: 4, maintenance: 3, part_replacement: 2, repair: 1, accident: -5,
+  };
+  let score = 60;
+  for (const record of records.slice(0, 20)) score += weights[record.type] ?? 0;
+  return Math.max(0, Math.min(100, score));
+}
+
+function mapHealthRecord(row: Record<string, unknown>) {
+  return {
+    id: String(row.id),
+    listingId: Number(row.listing_id),
+    type: String(row.type ?? 'maintenance'),
+    title: String(row.title ?? ''),
+    description: String(row.description ?? ''),
+    date: row.service_date instanceof Date
+      ? row.service_date.toISOString().slice(0, 10)
+      : String(row.service_date ?? '').slice(0, 10),
+    mileage: row.mileage == null ? undefined : Number(row.mileage),
+    cost: Number(row.cost ?? 0),
+    workshop: String(row.workshop ?? ''),
+    documents: Array.isArray(row.documents) ? row.documents : [],
+    createdAt: row.created_at,
+  };
+}
 
 async function ensureUniqueSlug(baseSlug: string): Promise<string> {
   let slug = baseSlug;
@@ -58,11 +97,15 @@ async function ensureUniqueSlug(baseSlug: string): Promise<string> {
 }
 
 async function deleteMediaFile(url: string) {
-  if (config.storage.provider === 'local' && url.startsWith('/uploads/')) {
-    const safePath = `./${url}`;
-    if (!safePath.includes('..') && /^(\.\/uploads\/)[a-zA-Z0-9._\-\/]+$/.test(safePath)) {
-      await unlink(safePath).catch(() => {});
-    }
+  if (config.storage.provider !== 'local') return;
+  try {
+    const pathname = new URL(url, 'http://local').pathname;
+    if (!pathname.startsWith('/uploads/')) return;
+    const key = pathname.slice('/uploads/'.length);
+    if (!/^[a-zA-Z0-9._-]+$/.test(key) || key.includes('..')) return;
+    await unlink(`./uploads/${key}`).catch(() => {});
+  } catch {
+    // Ignore malformed URLs; they cannot point at a local upload.
   }
 }
 
@@ -75,8 +118,10 @@ router.get('/', optionalAuth(), async (c) => {
   if (scope === 'me' && !user) throw AppError.unauthorized();
 
   const requestedStatus = query.status;
-  if (requestedStatus && (!user || user.role !== 'admin')) {
-    throw AppError.forbidden('Only admins can filter by status');
+  // Owners may filter their own listings by status; public callers and other
+  // users still may not enumerate arbitrary statuses.
+  if (requestedStatus && user?.role !== 'admin' && !(scope === 'me' && user)) {
+    throw AppError.forbidden('Only admins or the owner (scope=me) can filter by status');
   }
 
   const minPrice = query.min_price ?? query.price_min;
@@ -91,8 +136,10 @@ router.get('/', optionalAuth(), async (c) => {
   const filters: Parameters<typeof listingRepo.findAll>[0] = {
     scope: query.scope as 'me' | undefined,
     userId: user?.id,
+    seller_id: query.seller_id,
     category: query.category,
-    province: query.province,
+    province: query.province || query.province_id,
+    q: query.q,
     status: requestedStatus,
     min_price: parseIntOrUndefined(minPrice),
     max_price: parseIntOrUndefined(maxPrice),
@@ -154,16 +201,76 @@ router.get('/', optionalAuth(), async (c) => {
 });
 
 // GET /listings/:slug — full listing detail
+// GET /listings/price-history/trend — monthly average for imported categories
+router.get('/price-history/trend', async (c) => {
+  const db = (await import('../config/database.js')).getDb;
+  const d = await db();
+  const { rows } = await d.query(
+    `SELECT to_char(date_trunc('month', e.recorded_at), 'YYYY-MM') AS month,
+            ROUND(AVG(e.price) / 10)::bigint AS price
+       FROM listing_price_events e
+       JOIN listings l ON l.id = e.listing_id
+       JOIN categories c ON c.id = l.category_id
+      WHERE c.slug LIKE 'imported-%' AND l.deleted_at IS NULL
+      GROUP BY 1
+      ORDER BY 1 ASC
+      LIMIT 36`,
+  );
+  return c.json({
+    success: true,
+    data: (rows as { month: string; price: string }[]).map((row) => ({
+      date: row.month,
+      price: Number(row.price),
+    })),
+  });
+});
+
+// GET /listings/:id/price-history — price events for one listing (Toman)
+router.get('/:id/price-history', async (c) => {
+  const id = parseInt(c.req.param('id') || '', 10);
+  if (!id) throw AppError.notFound('Listing not found');
+  const listing = await listingRepo.findById(id);
+  if (!listing) throw AppError.notFound('Listing not found');
+  const db = (await import('../config/database.js')).getDb;
+  const d = await db();
+  const { rows } = await d.query(
+    `SELECT price, recorded_at
+       FROM listing_price_events
+      WHERE listing_id = $1
+      ORDER BY recorded_at ASC
+      LIMIT 120`,
+    [id],
+  );
+  const data = (rows as { price: string; recorded_at: string }[]).map((row) => ({
+    date: new Date(row.recorded_at).toISOString().slice(0, 10),
+    price: Math.floor(Number(row.price) / 10),
+  }));
+  if (data.length === 0 && listing.price > 0) {
+    data.push({
+      date: (listing.published_at ? new Date(listing.published_at) : new Date()).toISOString().slice(0, 10),
+      price: Math.floor(listing.price / 10),
+    });
+  }
+  return c.json({ success: true, data });
+});
+
 router.get('/:slug', optionalAuth(), async (c) => {
   const slug = c.req.param('slug');
+  if (!slug) throw AppError.notFound('Listing not found');
 
+  const user = c.get('user');
   const cacheKey = `listing:${slug}`;
   const cached = cache.get(cacheKey);
   if (cached) return c.json({ success: true, data: cached });
 
-  if (!slug) throw AppError.notFound('Listing not found');
   const listing = await listingRepo.findBySlug(slug);
   if (!listing) throw AppError.notFound('Listing not found');
+  if (
+    listing.status !== 'published'
+    && (!user || (user.id !== listing.user_id && user.role !== 'admin'))
+  ) {
+    throw AppError.notFound('Listing not found');
+  }
 
   const [attributes, images] = await Promise.all([
     listingRepo.findAttributes(listing.id),
@@ -171,7 +278,8 @@ router.get('/:slug', optionalAuth(), async (c) => {
   ]);
 
   const result = { ...listing, attributes, images };
-  cache.set(cacheKey, result, 15000);
+  // Cache only public listings; drafts depend on the authenticated viewer.
+  if (listing.status === 'published') cache.set(cacheKey, result, 15000);
 
   listingRepo.incrementViews(listing.id).catch(() => {});
 
@@ -231,7 +339,11 @@ router.put('/:id', auth(), zValidator('json', updateListingSchema), async (c) =>
   if (!listing) throw AppError.notFound('Listing not found');
   if (listing.user_id !== user.id) throw AppError.forbidden('You can only edit your own listings');
 
-  const updated = await listingRepo.updateWithRelations(id, body, body.attributes);
+  const updateData = body.price === null ? { ...body, price: 0 } : body;
+  const updated = await listingRepo.updateWithRelations(id, updateData, body.attributes);
+  if (Array.isArray(body.images)) {
+    await listingRepo.replaceImages(id, body.images);
+  }
 
   cache.invalidate(`listing:${listing.slug}`);
   cache.invalidatePattern('listings:');
@@ -389,6 +501,42 @@ router.post('/:id/report', auth(), async (c) => {
 });
 
 // GET /listings/:id/stats — listing stats (views, messages, favorites)
+// GET /listings/:id/health — public service history and health score
+router.get('/:id/health', async (c) => {
+  const id = parseInt(c.req.param('id') || '', 10);
+  if (!id) throw AppError.notFound('Listing not found');
+  const listing = await listingRepo.findById(id);
+  if (!listing) throw AppError.notFound('Listing not found');
+  const db = (await import('../config/database.js')).getDb;
+  const d = await db();
+  const { rows } = await d.query(
+    'SELECT * FROM listing_service_records WHERE listing_id = $1 ORDER BY service_date DESC, id DESC LIMIT 100',
+    [id],
+  );
+  const records = (rows as Record<string, unknown>[]).map(mapHealthRecord);
+  return c.json({ success: true, data: { records, score: healthScore(records) } });
+});
+
+// POST /listings/:id/health — owner records a service event
+router.post('/:id/health', auth(), zValidator('json', healthLogSchema), async (c) => {
+  const id = parseInt(c.req.param('id') || '', 10);
+  const listing = await listingRepo.findById(id);
+  if (!listing) throw AppError.notFound('Listing not found');
+  if (listing.user_id !== c.get('user').id && c.get('user').role !== 'admin') {
+    throw AppError.forbidden('You can only add service history to your own listing');
+  }
+  const body = c.req.valid('json');
+  const db = (await import('../config/database.js')).getDb;
+  const d = await db();
+  const { rows } = await d.query(
+    `INSERT INTO listing_service_records
+       (listing_id, user_id, type, title, description, service_date, mileage, cost, workshop, documents)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
+    [id, c.get('user').id, body.type, body.title, body.description, body.date, body.mileage ?? null, body.cost ?? 0, body.workshop ?? '', JSON.stringify(body.documents ?? [])],
+  );
+  return c.json({ success: true, data: mapHealthRecord(rows[0] as Record<string, unknown>) }, 201);
+});
+
 router.get('/:id/stats', auth(), async (c) => {
   const id = parseInt(c.req.param('id')!, 10);
   const listing = await listingRepo.findById(id);

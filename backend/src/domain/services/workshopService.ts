@@ -4,28 +4,6 @@ import { AppError } from '../../errors.js';
 export type WorkshopType = 'mechanic' | 'tuner' | 'both';
 export type WorkshopStatus = 'pending' | 'approved' | 'rejected' | 'suspended';
 
-interface WorkshopRow {
-  user_id: string;
-  workshop_name: string;
-  workshop_slug: string;
-  type: WorkshopType;
-  specialty: string;
-  city: string;
-  address: string;
-  phone: string;
-  hours: string;
-  services: string[];
-  description: string;
-  logo: string;
-  cover_image: string;
-  documents: string[];
-  status: WorkshopStatus;
-  admin_note: string;
-  approved_at: string | null;
-  created_at: string;
-  updated_at: string;
-}
-
 type DbRow = Record<string, unknown>;
 
 export const WORKSHOP_TYPE_LABELS: Record<WorkshopType, string> = {

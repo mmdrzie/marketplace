@@ -2,29 +2,24 @@
 
 import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/lib/supabase';
-import type { RealtimeChannel } from '@supabase/supabase-js';
 
+/**
+ * Production-safe chat freshness fallback.
+ *
+ * Supabase Realtime broadcasts were unauthenticated (public channels) and the
+ * browser should never hold a Supabase secret key. Poll the API while a
+ * conversation is open instead; the interval is deliberately modest and stops
+ * as soon as the screen unmounts.
+ */
 export function useConversationRealtime(conversationId: number | null) {
   const queryClient = useQueryClient();
 
   useEffect(() => {
     if (!conversationId) return;
-
-    const channel: RealtimeChannel = supabase.channel(`conversation:${conversationId}`);
-
-    channel
-      .on('broadcast', { event: 'message.sent' }, () => {
-        queryClient.invalidateQueries({ queryKey: ['conversation', conversationId] });
-        queryClient.invalidateQueries({ queryKey: ['conversations'] });
-      })
-      .on('broadcast', { event: 'conversation.started' }, () => {
-        queryClient.invalidateQueries({ queryKey: ['conversation', conversationId] });
-      })
-      .subscribe();
-
-    return () => {
-      channel.unsubscribe();
-    };
+    const interval = window.setInterval(() => {
+      queryClient.invalidateQueries({ queryKey: ['conversation', conversationId] });
+      queryClient.invalidateQueries({ queryKey: ['conversations'] });
+    }, 5000);
+    return () => window.clearInterval(interval);
   }, [conversationId, queryClient]);
 }

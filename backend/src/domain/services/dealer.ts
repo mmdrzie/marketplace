@@ -59,11 +59,23 @@ export class DealerService {
   }
 
   async myListings(userId: string) {
-    const dealer = await this.dealerRepo.findByUserId(userId);
-    if (!dealer) {
-      throw AppError.forbidden('Access denied');
-    }
-    return [];
+    const user = await this.userRepo.findById(userId);
+    if (!user) throw AppError.notFound('User not found');
+    const { getDb } = await import('../../config/database.js');
+    const db = await getDb();
+    const { rows } = await db.query(
+      `SELECT l.*, c.name AS category_name, c.slug AS category_slug,
+              p.name AS province_name, ci.name AS city_name
+         FROM listings l
+         LEFT JOIN categories c ON c.id = l.category_id
+         LEFT JOIN provinces p ON p.id = l.province_id
+         LEFT JOIN cities ci ON ci.id = l.city_id
+        WHERE l.user_id = $1 AND l.deleted_at IS NULL
+        ORDER BY l.created_at DESC
+        LIMIT 200`,
+      [userId],
+    );
+    return rows;
   }
 
   async stats(userId: string) {
@@ -72,14 +84,51 @@ export class DealerService {
     if (user.role !== 'dealer' && user.role !== 'agency' && user.role !== 'store') {
       throw AppError.forbidden('Access denied');
     }
-    return { views: 0, contacts: 0 };
+    const { getDb } = await import('../../config/database.js');
+    const db = await getDb();
+    const { rows } = await db.query(
+      `SELECT
+         (SELECT COUNT(*)::int FROM listings WHERE user_id = $1 AND status = 'published' AND deleted_at IS NULL) AS active_listings,
+         (SELECT COALESCE(SUM(views), 0)::int FROM listings WHERE user_id = $1 AND deleted_at IS NULL) AS views,
+         (SELECT COALESCE(SUM(dv.views), 0)::int
+            FROM listing_views_daily dv
+            JOIN listings l ON l.id = dv.listing_id
+           WHERE l.user_id = $1 AND dv.date = CURRENT_DATE) AS today_views,
+         (SELECT COUNT(*)::int FROM conversations c
+            JOIN listings l ON l.id = c.listing_id
+           WHERE l.user_id = $1 AND c.created_at >= CURRENT_DATE) AS today_contacts,
+         (SELECT COUNT(*)::int FROM conversations c
+            JOIN listings l ON l.id = c.listing_id
+           WHERE l.user_id = $1) AS contacts`,
+      [userId],
+    );
+    const row = rows[0] as Record<string, unknown>;
+    return {
+      active_listings: row.active_listings ?? 0,
+      views: row.views ?? 0,
+      today_views: row.today_views ?? 0,
+      contacts: row.contacts ?? 0,
+      today_contacts: row.today_contacts ?? 0,
+      unread_messages: 0,
+      recent_activities: [],
+    };
   }
 
   async subscription(userId: string) {
     const user = await this.userRepo.findById(userId);
     if (!user) throw AppError.notFound('User not found');
-    // Any authenticated user may view subscription info (buying is open to all).
-    return { plan: 'free', expiresAt: null };
+    const { getDb } = await import('../../config/database.js');
+    const db = await getDb();
+    const { rows } = await db.query(
+      `SELECT subscription_plan, subscription_expires_at
+         FROM dealer_profiles WHERE user_id = $1`,
+      [userId],
+    );
+    const row = rows[0] as { subscription_plan?: string; subscription_expires_at?: string | null } | undefined;
+    return {
+      plan: row?.subscription_plan ?? 'free',
+      expiresAt: row?.subscription_expires_at ?? null,
+    };
   }
 }
 

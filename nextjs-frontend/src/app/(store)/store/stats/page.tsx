@@ -2,7 +2,6 @@
 
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
-import { useAuthStore } from '@/store/authStore';
 
 function SvgIcon({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
@@ -28,8 +27,6 @@ export default function StoreStatsPage() {
       return res.data.data as { views: number; contacts: number };
     },
   });
-
-  const accentColor = '#8b5cf6';
 
   const cards = [
     { label: 'قطعات در انبار', value: inventoryStats?.total_items ?? 0, icon: <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />, bg: 'bg-accent-purple/10', text: 'text-accent-purple' },

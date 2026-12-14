@@ -5,7 +5,6 @@ export class SmtpEmailProvider implements EmailProvider {
   readonly name = 'smtp';
 
   async send(payload: EmailPayload): Promise<void> {
-    // @ts-ignore - nodemailer optional dependency (install when using SMTP)
     const nodemailer = await import('nodemailer');
     const { host, port, user, pass } = config.email.smtp;
     const transporter = nodemailer.createTransport({

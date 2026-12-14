@@ -45,6 +45,12 @@ export const FavoriteButton = memo(function FavoriteButton({ listingId, classNam
   const reduced = useReducedMotion();
   const toggleFav = useToggleFavorite();
 
+  // Keep the icon in sync when the favorites query finishes loading or is
+  // invalidated after a toggle elsewhere in the app.
+  useEffect(() => {
+    setIsFav(!!favorites?.some((f) => f.id === listingId));
+  }, [favorites, listingId]);
+
   useEffect(() => () => {
     if (burstTimer.current) clearTimeout(burstTimer.current);
   }, []);

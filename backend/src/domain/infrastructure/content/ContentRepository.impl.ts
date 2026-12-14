@@ -276,9 +276,36 @@ export class ContentRepositoryImpl implements ContentRepository {
     const params: unknown[] = [];
     let idx = 1;
 
+    // Never interpolate arbitrary object keys into SQL. Only the fields that
+    // the public UpdateContentData contract exposes may be written.
+    const COLUMNS: Record<keyof UpdateContentData, string> = {
+      title: 'title',
+      slug: 'slug',
+      excerpt: 'excerpt',
+      body: 'body',
+      coverImage: 'cover_image',
+      contentTypeId: 'content_type_id',
+      categoryId: 'category_id',
+      authorId: 'author_id',
+      status: 'status',
+      isPinned: 'is_pinned',
+      readingTime: 'reading_time',
+      difficulty: 'difficulty',
+      metaTitle: 'meta_title',
+      metaDescription: 'meta_description',
+      canonicalUrl: 'canonical_url',
+      ogImage: 'og_image',
+      robots: 'robots',
+      extraSeo: 'extra_seo',
+      publishedAt: 'published_at',
+      scheduledAt: 'scheduled_at',
+    };
+
     for (const [key, value] of Object.entries(data)) {
       if (value === undefined) continue;
-      sets.push(`${key.replace(/[A-Z]/g, l => `_${l.toLowerCase()}`)} = $${idx++}`);
+      const column = COLUMNS[key as keyof UpdateContentData];
+      if (!column) continue;
+      sets.push(`${column} = $${idx++}`);
       params.push(value);
     }
     if (!sets.length) { const existing = await this.findById(id); return (existing!.snapshot() as unknown) as Record<string, unknown>; }

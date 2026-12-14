@@ -1,4 +1,4 @@
-import type { Content, ContentSnapshot } from './Content.entity.js';
+import type { Content } from './Content.entity.js';
 
 export interface CreateContentData {
   title: string;

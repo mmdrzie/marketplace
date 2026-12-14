@@ -1,14 +1,22 @@
 import { cache } from 'react';
 import type { Content, ContentCategory, ContentType } from '@/types/content';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
+/**
+ * Server Components need an absolute URL. Browser requests use the
+ * same-origin `/api` proxy (or NEXT_PUBLIC_API_URL if one is configured), but
+ * SSR must reach the API directly. Using only NEXT_PUBLIC_API_URL here made
+ * every content page render “server unavailable” whenever that env was empty.
+ */
+const BASE_URL = (
+  process.env.API_INTERNAL_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  'http://127.0.0.1:4000'
+).replace(/\/$/, '');
 const REVALIDATE_SECONDS = 60;
 
 type ApiEnvelope<T> = { data: T };
 
 async function fetchJson<T>(path: string, revalidate = REVALIDATE_SECONDS): Promise<T | null> {
-  if (!BASE_URL) return null;
-
   try {
     const res = await fetch(`${BASE_URL}/api/v1${path}`, {
       headers: { Accept: 'application/json' },

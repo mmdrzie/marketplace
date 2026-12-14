@@ -1,5 +1,4 @@
 import type { EventEnvelope } from './EventEnvelope.js';
-import type { OutboxEvent } from '../infrastructure/outbox/OutboxEvent.entity.js';
 import type { EventMetadata } from './index.js';
 
 export function envelopeToOutboxEvent(envelope: EventEnvelope): {

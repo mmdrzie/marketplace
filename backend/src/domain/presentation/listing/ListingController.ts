@@ -99,7 +99,6 @@ export class ListingController {
 
   async list(c: Context): Promise<Response> {
     const { scope, categoryId, provinceId, page, limit, sort } = c.req.query();
-    const user = c.get('user');
     const result = await this.repo.findAll({
       scope: scope as 'all' | 'me' | undefined,
       categoryId: categoryId ? Number(categoryId) : undefined,
@@ -116,6 +115,11 @@ export class ListingController {
     if (!slug) return c.json({ error: 'Not found' }, 404);
     const listing = await this.repo.findBySlug(slug);
     if (!listing) return c.json({ error: 'Not found' }, 404);
-    return c.json({ data: listing.snapshot() });
+    const snapshot = listing.snapshot();
+    const user = c.get('user') as { id?: string; role?: string } | undefined;
+    if (snapshot.status !== 'published' && user?.role !== 'admin' && user?.id !== snapshot.userId) {
+      return c.json({ error: 'Not found' }, 404);
+    }
+    return c.json({ data: snapshot });
   }
 }

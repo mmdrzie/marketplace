@@ -16,7 +16,6 @@ router.put('/', auth(), zValidator('json', updateProfileSchema), (c) => userCont
 router.post('/avatar', auth(), zValidator('json', z.object({
   object_key: z.string().min(1, 'Invalid avatar').max(500),
 })), async (c) => {
-  const user = c.get('user');
   const { object_key } = c.req.valid('json');
   if (!object_key) throw AppError.badRequest('Invalid avatar');
   return userController.updateAvatar(c);
