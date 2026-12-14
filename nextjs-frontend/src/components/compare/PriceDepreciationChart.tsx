@@ -49,7 +49,8 @@ export function PriceDepreciationChart({ items, className = '' }: PriceDepreciat
 
   return (
     <div className={`glass rounded-2xl p-5 border border-border-subtle ${className}`}>
-      <h4 className="text-sm font-bold text-foreground mb-4">پیش‌بینی استهلاک قیمت (۵ ساله)</h4>
+      <h4 className="text-sm font-bold text-foreground mb-1">سناریوی ساده استهلاک (۵ ساله)</h4>
+      <p className="text-[10px] text-muted-foreground mb-4">بر اساس ضرایب فرضی؛ پیش‌بینی بازار یا قیمت قطعی نیست.</p>
       <svg viewBox={`0 0 ${w} ${h}`} className="w-full" style={{ maxHeight: 220 }}>
         {[0, 0.25, 0.5, 0.75, 1].map((frac) => {
           const y = pad.top + (h - pad.top - pad.bottom) - frac * (h - pad.top - pad.bottom);

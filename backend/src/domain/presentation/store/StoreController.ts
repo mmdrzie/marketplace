@@ -50,7 +50,7 @@ export class StoreController {
 
   async subscription(c: Context): Promise<Response> {
     const user = c.get('user');
-    const sub = await dealerService.subscription(user.id);
+    const sub = await storeService.subscription(user.id);
     return c.json({ success: true, data: sub });
   }
 }

@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { useTender, usePlaceBid } from '@/hooks/useTenders';
+import { useTender, usePlaceBid, useCloseTender, useUpdateBid } from '@/hooks/useTenders';
 import type { TenderType, TenderStatus, BidStatus } from '@/store/tender';
 import { TENDER_TYPE_LABELS, TENDER_STATUS_LABELS, TENDER_STATUS_COLORS, TENDER_STATUS_BG } from '@/store/tender';
 import { useAuthStore } from '@/store/authStore';
@@ -11,7 +11,6 @@ import { BidCard } from '@/components/tender/BidCard';
 import { BidForm } from '@/components/tender/BidForm';
 import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import { FadeIn } from '@/components/common/MotionDiv';
-import { toast } from '@/components/common/Toast';
 
 export default function TenderDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -19,6 +18,8 @@ export default function TenderDetailPage() {
   const user = useAuthStore((s) => s.user);
   const { data: tender } = useTender(id);
   const placeBid = usePlaceBid(Number(id));
+  const closeTender = useCloseTender(id);
+  const updateBid = useUpdateBid(id);
   const [showBidForm, setShowBidForm] = useState(false);
   const [isExpired, setIsExpired] = useState(false);
 
@@ -84,7 +85,7 @@ export default function TenderDetailPage() {
 
             {isOwner && tender.status === 'open' && (
               <button
-                onClick={() => { toast({ type: 'info', title: 'درخواست بسته شد' }); }}
+                onClick={() => closeTender.mutate()}
                 className="mt-4 btn btn-ghost text-xs text-destructive border-destructive/20"
               >
                 بستن درخواست
@@ -110,9 +111,9 @@ export default function TenderDetailPage() {
                 <BidForm
                   onSubmit={(data) => {
                     if (!user) { router.push('/login'); return; }
-                    placeBid.mutateAsync(data);
-                    setShowBidForm(false);
-                    toast({ type: 'success', title: 'پیشنهاد شما ثبت شد' });
+                    placeBid.mutateAsync(data)
+                      .then(() => setShowBidForm(false))
+                      .catch(() => { /* hook shows the error */ });
                   }}
                   onCancel={() => setShowBidForm(false)}
                 />
@@ -128,12 +129,8 @@ export default function TenderDetailPage() {
                     key={bid.id}
                     bid={bid}
                     isOwner={isOwner}
-                    onAccept={() => {
-                      toast({ type: 'success', title: 'پیشنهاد تأیید شد' });
-                    }}
-                    onReject={() => {
-                      toast({ type: 'info', title: 'پیشنهاد رد شد' });
-                    }}
+                    onAccept={() => updateBid.mutate({ bidId: bid.id, status: 'accepted' })}
+                    onReject={() => updateBid.mutate({ bidId: bid.id, status: 'rejected' })}
                   />
                 ))}
               </div>

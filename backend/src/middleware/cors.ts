@@ -4,10 +4,10 @@ import { config } from '../config/index.js';
 export function corsMiddleware(): MiddlewareHandler {
   return async (c, next) => {
     const origin = c.req.header('Origin') || '';
+    const isProduction = config.nodeEnv === 'production';
     const allowedOrigins = [
       ...config.frontendOrigins,
-      'http://localhost:3000',
-      'http://localhost:4000',
+      ...(isProduction ? [] : ['http://localhost:3000', 'http://localhost:4000']),
     ].filter(Boolean);
 
     if (allowedOrigins.includes(origin) || !origin) {

@@ -8,6 +8,7 @@ import { MessageBubble } from './MessageBubble';
 import { TypingIndicator } from './TypingIndicator';
 import { MessageSearch } from './MessageSearch';
 import { toast } from '@/components/common/Toast';
+import api from '@/lib/api';
 import type { Message } from '@/types';
 
 interface ChatRoomProps {
@@ -98,7 +99,29 @@ export function ChatRoom({ conversationId, onBack }: ChatRoomProps) {
     e.preventDefault();
     if ((!body.trim() && filePreviews.length === 0) || sendMessage.isPending) return;
     try {
-      await sendMessage.mutateAsync({ conversationId, body });
+      const attachments = await Promise.all(filePreviews.map(async ({ file }) => {
+        const ext = file.name.split('.').pop()?.toLowerCase() || 'bin';
+        const safeName = `chat-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const contentType = file.type || (ext === 'pdf' ? 'application/pdf' : 'image/jpeg');
+        const presign = await api.post('/upload/presigned', {
+          filename: safeName,
+          content_type: contentType,
+          size: file.size,
+        });
+        const data = presign.data.data as { upload_url: string; public_url: string };
+        const put = await fetch(data.upload_url, {
+          method: 'PUT',
+          headers: { 'Content-Type': contentType },
+          body: file,
+        });
+        if (!put.ok) throw new Error('upload failed');
+        return {
+          url: data.public_url,
+          type: contentType.startsWith('image/') ? 'image' : 'file',
+          size: file.size,
+        };
+      }));
+      await sendMessage.mutateAsync({ conversationId, body, attachments });
       setBody('');
       for (const url of objectUrlsRef.current) URL.revokeObjectURL(url);
       objectUrlsRef.current = [];

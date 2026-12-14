@@ -12,8 +12,13 @@ const createTenderSchema = z.object({
   title: z.string().min(1).max(200),
   description: z.string().max(5000).optional(),
   category: z.string().optional(),
+  type: z.enum(['rental', 'purchase', 'contract']).optional(),
+  quantity: z.number().int().positive().max(1000).optional(),
+  duration: z.string().max(100).optional(),
   province_id: z.number().int().positive().optional(),
   city_id: z.number().int().positive().optional(),
+  budget_min: z.number().int().min(0).optional(),
+  budget_max: z.number().int().min(0).optional(),
   budget: z.number().int().min(0).optional(),
   deadline: z.string().datetime(),
 });
@@ -30,7 +35,9 @@ function generateSlug(title: string): string {
 function mapTender(row: Record<string, unknown>, bids: Record<string, unknown>[] = []) {
   const budget = Number(row.budget ?? 0);
   const category = typeof row.category === 'string' ? row.category : '';
-  const type = ['rental', 'purchase', 'contract'].includes(category) ? category : 'contract';
+  const type = ['rental', 'purchase', 'contract'].includes(String(row.type ?? ''))
+    ? String(row.type)
+    : ['rental', 'purchase', 'contract'].includes(category) ? category : 'contract';
   return {
     id: Number(row.id),
     userId: row.user_id,
@@ -38,10 +45,10 @@ function mapTender(row: Record<string, unknown>, bids: Record<string, unknown>[]
     title: row.title,
     description: row.description ?? '',
     machineType: category || 'نامشخص',
-    quantity: 1,
-    duration: '',
-    budgetMin: budget,
-    budgetMax: budget,
+    quantity: Number(row.quantity ?? 1),
+    duration: String(row.duration ?? ''),
+    budgetMin: Number(row.budget_min ?? budget),
+    budgetMax: Number(row.budget_max ?? budget),
     provinceId: Number(row.province_id ?? 0),
     provinceName: row.province_name ?? '',
     status: row.status,
@@ -113,16 +120,20 @@ router.post('/', auth(), zValidator('json', createTenderSchema), async (c) => {
 
   const db = await getDb();
   const { rows } = await db.query(
-    `INSERT INTO tenders (user_id, title, slug, description, category, province_id, city_id, budget, deadline)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
-    [c.get('user').id, body.title, slug, body.description ?? '', body.category ?? null, body.province_id ?? null, body.city_id ?? null, body.budget ?? 0, body.deadline],
+    `INSERT INTO tenders (user_id, title, slug, description, category, type, quantity, duration,
+                          province_id, city_id, budget, budget_min, budget_max, deadline)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) RETURNING *`,
+    [c.get('user').id, body.title, slug, body.description ?? '', body.category ?? null,
+     body.type ?? 'contract', body.quantity ?? 1, body.duration ?? '',
+     body.province_id ?? null, body.city_id ?? null, body.budget_max ?? body.budget ?? 0,
+     body.budget_min ?? body.budget ?? 0, body.budget_max ?? body.budget ?? 0, body.deadline],
   );
   return c.json({ success: true, data: mapTender(rows[0] as Record<string, unknown>) }, 201);
 });
 
 // POST /tenders/:id/bid — place bid (auth)
 router.post('/:id/bid', auth(), zValidator('json', bidSchema), async (c) => {
-  const tenderId = parseInt(c.req.param('id'), 10);
+  const tenderId = parseInt(c.req.param('id') || '', 10);
 
   const db = await getDb();
   const { rows: tenders } = await db.query('SELECT * FROM tenders WHERE id = $1', [tenderId]);
@@ -146,6 +157,37 @@ router.post('/:id/bid', auth(), zValidator('json', bidSchema), async (c) => {
     [tenderId, c.get('user').id, body.amount, body.description ?? ''],
   );
   return c.json({ success: true, data: rows[0] }, 201);
+});
+
+// PATCH /tenders/:id/close — owner closes an open tender
+router.patch('/:id/close', auth(), async (c) => {
+  const id = parseInt(c.req.param('id') || '', 10);
+  const db = await getDb();
+  const { rows } = await db.query(
+    `UPDATE tenders SET status = 'closed', updated_at = NOW()
+      WHERE id = $1 AND user_id = $2 AND status = 'open' RETURNING id`,
+    [id, c.get('user').id],
+  );
+  if (!rows[0]) throw AppError.notFound('Tender not found or not owned by you');
+  return c.json({ success: true, data: { id, status: 'closed' } });
+});
+
+// PATCH /tenders/:id/bids/:bidId — owner accepts/rejects a bid
+router.patch('/:id/bids/:bidId', auth(), zValidator('json', z.object({
+  status: z.enum(['accepted', 'rejected']),
+})), async (c) => {
+  const tenderId = parseInt(c.req.param('id'), 10);
+  const bidId = parseInt(c.req.param('bidId') || '', 10);
+  const { status } = c.req.valid('json');
+  const db = await getDb();
+  const owned = await db.query('SELECT id FROM tenders WHERE id = $1 AND user_id = $2', [tenderId, c.get('user').id]);
+  if (!owned.rows[0]) throw AppError.forbidden('Only the tender owner can manage bids');
+  const { rows } = await db.query(
+    `UPDATE tender_bids SET status = $1 WHERE id = $2 AND tender_id = $3 RETURNING *`,
+    [status, bidId, tenderId],
+  );
+  if (!rows[0]) throw AppError.notFound('Bid not found');
+  return c.json({ success: true, data: rows[0] });
 });
 
 export { router as tenderRouter };

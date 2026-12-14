@@ -1,6 +1,6 @@
 {
-  "name": "بازارچه — بازار ماشین‌آلات سنگین و خودرو",
-  "short_name": "بازارچه",
+  "name": "Team Decision — بازارگاه تخصصی خودرو و ماشین‌آلات",
+  "short_name": "Team Decision",
   "description": "پلتفرم خرید، فروش و مقایسه ماشین‌آلات سنگین، خودرو و قطعات",
   "start_url": "/",
   "display": "standalone",
@@ -30,6 +30,9 @@
     }
   ],
   "screenshots": [],
-  "categories": ["shopping", "automotive"],
+  "categories": [
+    "shopping",
+    "automotive"
+  ],
   "prefer_related_applications": false
 }

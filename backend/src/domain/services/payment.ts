@@ -194,26 +194,59 @@ export class PaymentService {
     if (type === 'featured' && metadata?.listing_id) {
       const featured = await this.listingRepo.findById(metadata.listing_id as number);
       if (featured) {
+        const tier = typeof metadata?.tier === 'string' ? metadata.tier : 'gold';
+        const days = tier === 'diamond' ? 30 : tier === 'silver' ? 7 : 14;
+        const until = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
         featured.isFeatured = true;
-        // Direct property changes must bump the optimistic-lock version.
         featured.version += 1;
         await this.listingRepo.save(featured);
+        const { getDb } = await import('../../config/database.js');
+        const db = await getDb();
+        await db.query(
+          `UPDATE listings
+              SET featured_tier = $1, featured_until = $2, updated_at = NOW()
+            WHERE id = $3 AND deleted_at IS NULL`,
+          [tier, until.toISOString(), metadata.listing_id],
+        );
       }
     }
 
     if (type === 'subscription') {
       const plan = typeof metadata?.plan === 'string' ? metadata.plan : 'professional';
       const months = metadata?.cycle === 'yearly' ? 12 : 1;
+      const addons = Array.isArray(metadata?.addons) ? (metadata.addons as string[]) : [];
       const expiresAt = new Date();
       expiresAt.setMonth(expiresAt.getMonth() + months);
+      const baseLimit = plan === 'enterprise' ? 999999 : plan === 'professional' ? 200 : 50;
+      const listingsLimit = baseLimit + (addons.includes('extra_listings') ? 50 : 0);
       const { getDb } = await import('../../config/database.js');
       const db = await getDb();
-      await db.query(
-        `UPDATE dealer_profiles
-            SET subscription_plan = $1, subscription_expires_at = $2, updated_at = NOW()
-          WHERE user_id = $3`,
-        [plan, expiresAt.toISOString(), payment.userId],
-      ).catch(() => {});
+      const { rows: userRows } = await db.query('SELECT role, name, email FROM users WHERE id = $1', [payment.userId]);
+      const user = userRows[0] as { role?: string; name?: string | null; email?: string } | undefined;
+
+      if (user?.role === 'store') {
+        await db.query(
+          `UPDATE store_profiles
+              SET subscription_plan = $1, subscription_expires_at = $2, listings_limit = $3, updated_at = NOW()
+            WHERE user_id = $4`,
+          [plan, expiresAt.toISOString(), listingsLimit, payment.userId],
+        );
+      } else {
+        const updated = await db.query(
+          `UPDATE dealer_profiles
+              SET subscription_plan = $1, subscription_expires_at = $2, listings_limit = $3, updated_at = NOW()
+            WHERE user_id = $4`,
+          [plan, expiresAt.toISOString(), listingsLimit, payment.userId],
+        );
+        if ((updated.rowCount ?? 0) === 0) {
+          await db.query(
+            `INSERT INTO dealer_profiles (user_id, business_name, dealer_code, subscription_plan, subscription_expires_at, listings_limit, status)
+             VALUES ($1, $2, NULL, $3, $4, $5, 'pending')`,
+            [payment.userId, user?.name || user?.email || 'کاربر', plan, expiresAt.toISOString(), listingsLimit],
+          );
+          await db.query("UPDATE users SET role = 'dealer', updated_at = NOW() WHERE id = $1 AND role = 'user'", [payment.userId]);
+        }
+      }
     }
 
     return payment.snapshot();

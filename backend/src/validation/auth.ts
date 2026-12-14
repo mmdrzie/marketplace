@@ -137,6 +137,7 @@ export const updateProfileSchema = z.object({
   avatar: z.string().max(500).nullable().optional(),
   phone: z.string().max(15).nullable().optional(),
   email: z.string().email().optional(),
+  current_password: z.string().min(1).max(128).optional(),
   city: z.string().max(100).nullable().optional(),
   business_name: z.string().max(200).optional(),
   dealer_code: z.string().max(50).optional(),

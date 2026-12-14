@@ -5,6 +5,7 @@ import { corsMiddleware } from './middleware/cors.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { rateLimiter } from './middleware/rateLimiter.js';
 import { securityHeaders } from './middleware/security.js';
+import { maintenanceMode } from './middleware/maintenance.js';
 import { requestId } from './middleware/requestId.js';
 import { apiRouter } from './routes/index.js';
 import { docsRouter } from './routes/docs.js';
@@ -70,12 +71,13 @@ if (config.storage.provider === 'local' && process.env.VERCEL !== '1') {
   app.route('/uploads', localUploadRouter);
 }
 app.use('/api/*', rateLimiter('global'));
+app.use('/api/*', maintenanceMode());
 app.use('/api/v1/admin/*', rateLimiter('admin'));
 
 docsRouter.onError(errorHandler);
 apiRouter.onError(errorHandler);
 
-app.route('/api/v1', docsRouter);
+app.route('/api/v1', config.nodeEnv === 'production' ? new Hono() : docsRouter);
 app.route(config.apiPrefix, apiRouter);
 
 app.notFound((c) => {

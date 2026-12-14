@@ -45,6 +45,7 @@ const NAV_LINKS: NavItem[] = [
   { href: '/admin/parts/categories', label: 'دسته‌بندی قطعات', icon: CategoriesIcon },
   { href: '/admin/parts/suggestions', label: 'پیشنهادات فروشندگان', icon: ModerationIcon },
   { href: '/admin/workshops', label: 'تعمیرکاران و تیونرها', icon: StoreIcon },
+  { href: '/admin/insurance', label: 'درخواست‌های بیمه', icon: ReportsIcon },
   { href: '/admin/settings', label: 'تنظیمات', icon: SettingsIcon },
 ];
 

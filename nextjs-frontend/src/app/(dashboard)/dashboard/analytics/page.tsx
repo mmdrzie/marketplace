@@ -155,26 +155,6 @@ export default function AnalyticsPage() {
             </div>
           </div>
 
-          {/* Conversion breakdown */}
-          <div className="glass rounded-3xl p-6 border border-border-subtle">
-            <h3 className="text-sm font-bold text-foreground mb-4">تجزیه و تحلیل</h3>
-            <div className="space-y-4">
-              {[
-                { label: 'نرخ کلیک', value: '—', desc: 'پس از اتصال ردیابی رویداد' },
-                { label: 'نرخ پاسخ‌دهی', value: '—', desc: 'پس از اتصال ردیابی پیام' },
-                { label: 'مدت زمان پاسخ', value: '—', desc: 'پس از اتصال ردیابی پیام' },
-                { label: 'ذخیره در علاقه‌مندی‌ها', value: '—', desc: 'پس از اتصال ردیابی علاقه‌مندی' },
-              ].map((item) => (
-                <div key={item.label} className="flex items-center justify-between py-2 border-b border-border-subtle last:border-0">
-                  <div>
-                    <p className="text-xs font-medium text-foreground">{item.label}</p>
-                    <p className="text-[10px] text-muted-foreground">{item.desc}</p>
-                  </div>
-                  <span className="text-xs font-bold text-foreground">{item.value}</span>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
 
         {/* AI Insight */}

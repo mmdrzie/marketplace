@@ -73,8 +73,8 @@ export default function SettingsPage() {
   const [name, setName] = useState(user?.name || '');
   const [phone, setPhone] = useState(user?.phone || '');
   const [email, setEmail] = useState(user?.email || '');
-  const [bio, setBio] = useState(user?.profile?.bio || '');
   const [city, setCity] = useState(user?.profile?.city || user?.city || '');
+  const [currentPassword, setCurrentPassword] = useState('');
 
   const isDealer = user?.role === 'dealer' || user?.role === 'agency';
   const [businessName, setBusinessName] = useState(user?.dealer_profile?.business_name || '');
@@ -91,7 +91,7 @@ export default function SettingsPage() {
     setSaving(true);
     try {
       const payload: Record<string, unknown> = { name, phone, email };
-      if (bio) payload.bio = bio;
+      if (currentPassword) payload.current_password = currentPassword;
       if (city) payload.city = city;
       if (isDealer) {
         payload.business_name = businessName;
@@ -222,8 +222,15 @@ export default function SettingsPage() {
                     <input value={city} onChange={e => setCity(e.target.value)} className={inputClass} placeholder="تهران" />
                   </Field>
                   <div className="md:col-span-2">
-                    <Field label="درباره من" icon={<Svg d={I.bio} />}>
-                      <textarea value={bio} onChange={e => setBio(e.target.value)} rows={3} className={textareaClass} placeholder="توضیح کوتاهی درباره خود بنویسید..." />
+                    <Field label="رمز فعلی (برای تغییر ایمیل یا شماره)" icon={<Svg d={I.settings} />} hint="فقط وقتی ایمیل یا شماره را تغییر می‌دهید لازم است">
+                      <input
+                        value={currentPassword}
+                        onChange={(e) => setCurrentPassword(e.target.value)}
+                        type="password"
+                        autoComplete="current-password"
+                        className={inputClass}
+                        placeholder="••••••••"
+                      />
                     </Field>
                   </div>
                 </div>

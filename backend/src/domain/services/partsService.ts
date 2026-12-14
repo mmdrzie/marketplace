@@ -303,7 +303,8 @@ export class PartsService {
       ON CONFLICT (user_id) DO UPDATE SET
         store_name = EXCLUDED.store_name, description = EXCLUDED.description,
         address = EXCLUDED.address, phone = EXCLUDED.phone,
-        documents = EXCLUDED.documents, status = 'pending',
+        documents = EXCLUDED.documents,
+        status = CASE WHEN store_profiles.status = 'approved' THEN 'approved' ELSE 'pending' END,
         updated_at = NOW()
       RETURNING *
     `, [userId, data.storeName, data.storeSlug, data.description || '',

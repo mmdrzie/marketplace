@@ -136,7 +136,7 @@ export class WorkshopService {
          services = EXCLUDED.services,
          description = EXCLUDED.description,
          documents = EXCLUDED.documents,
-         status = 'pending',
+         status = CASE WHEN workshop_profiles.status = 'approved' THEN 'approved' ELSE 'pending' END,
          admin_note = '',
          updated_at = NOW()
        RETURNING *`,

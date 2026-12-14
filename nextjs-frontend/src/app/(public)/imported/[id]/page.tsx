@@ -155,8 +155,6 @@ export default async function ImportedDetailPage({ params }: { params: Promise<{
             <CustomsStatusCard
               country={country}
               customsStatus={customsStatus}
-              chassisNumber={`JTH${String(listing.id).padStart(10, '0')}`}
-              engineNumber={`EN${listing.id}${String(listing.id * 7).padStart(5, '0')}`}
             />
 
             <div className="glass rounded-3xl p-6 md:p-8 border border-border-subtle shadow-sm space-y-4">
@@ -175,7 +173,7 @@ export default async function ImportedDetailPage({ params }: { params: Promise<{
                 </div>
                 <div className="flex justify-between items-center pb-3 border-b border-border-subtle">
                   <span className="text-muted-foreground">وضعیت</span>
-                  <span className="font-bold text-success">فعال</span>
+                  <span className="font-bold text-success">{listing.status === 'published' ? 'منتشر شده' : listing.status}</span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-muted-foreground">بازدید</span>

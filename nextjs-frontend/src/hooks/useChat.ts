@@ -61,12 +61,15 @@ export function useSendMessage() {
     mutationFn: async ({
       conversationId,
       body,
+      attachments,
     }: {
       conversationId: number;
       body: string;
+      attachments?: Array<{ url: string; type: string; size: number }>;
     }) => {
       const res = await api.post(`/conversations/${conversationId}/messages`, {
         body,
+        attachments,
       });
       return res.data.data;
     },

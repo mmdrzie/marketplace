@@ -38,6 +38,24 @@ export class InsuranceService {
     );
     return rows[0] as { id: number; created_at: string };
   }
+
+  async listLeads(limit = 200) {
+    const db = await (await import('../../config/database.js')).getDb();
+    const { rows } = await db.query(
+      `SELECT * FROM insurance_leads ORDER BY created_at DESC LIMIT $1`,
+      [limit],
+    );
+    return rows;
+  }
+
+  async updateLeadStatus(id: number, status: 'new' | 'contacted' | 'quoted' | 'closed') {
+    const db = await (await import('../../config/database.js')).getDb();
+    const { rows } = await db.query(
+      `UPDATE insurance_leads SET status = $1 WHERE id = $2 RETURNING *`,
+      [status, id],
+    );
+    return rows[0] ?? null;
+  }
 }
 
 export const insuranceService = new InsuranceService();

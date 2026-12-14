@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import api from '@/lib/api';
 import { useRouter } from 'next/navigation';
 import { useCreateTender } from '@/hooks/useTenders';
 import { TENDER_TYPE_LABELS } from '@/store/tender';
@@ -8,25 +10,17 @@ import type { TenderType } from '@/store/tender';
 import { GlassSelect } from '@/components/common/GlassSelect';
 import { toast } from '@/components/common/Toast';
 
-const PROVINCES = [
-  { id: 1, name: 'آذربایجان شرقی' }, { id: 2, name: 'آذربایجان غربی' }, { id: 3, name: 'اردبیل' },
-  { id: 4, name: 'اصفهان' }, { id: 5, name: 'البرز' }, { id: 6, name: 'ایلام' },
-  { id: 7, name: 'بوشهر' }, { id: 8, name: 'تهران' }, { id: 9, name: 'چهارمحال بختیاری' },
-  { id: 10, name: 'خراسان جنوبی' }, { id: 11, name: 'خراسان رضوی' }, { id: 12, name: 'خراسان شمالی' },
-  { id: 13, name: 'خوزستان' }, { id: 14, name: 'زنجان' }, { id: 15, name: 'سمنان' },
-  { id: 16, name: 'سیستان بلوچستان' }, { id: 17, name: 'فارس' }, { id: 18, name: 'قزوین' },
-  { id: 19, name: 'قم' }, { id: 20, name: 'کردستان' }, { id: 21, name: 'کرمان' },
-  { id: 22, name: 'کرمانشاه' }, { id: 23, name: 'کهگیلویه و بویراحمد' }, { id: 24, name: 'گلستان' },
-  { id: 25, name: 'گیلان' }, { id: 26, name: 'لرستان' }, { id: 27, name: 'مازندران' },
-  { id: 28, name: 'مرکزی' }, { id: 29, name: 'هرمزگان' }, { id: 30, name: 'همدان' },
-  { id: 31, name: 'یزد' },
-];
-
 const MACHINE_TYPES = ['بیل مکانیکی', 'لودر', 'بولدوزر', 'جرثقیل', 'کامیون کمپرسی', 'تراکتور', 'گرییدر', 'غلتک', 'فینیشر', 'دکل حفاری', 'تاور کرین', 'سایر'];
 
 export function TenderForm() {
   const router = useRouter();
   const createTender = useCreateTender();
+  const { data: provinceData } = useQuery({
+    queryKey: ['provinces'],
+    queryFn: async () => (await api.get('/provinces')).data.data as Array<{ id: number; name: string }>,
+    staleTime: 300000,
+  });
+  const provinces = provinceData ?? [];
 
   const [type, setType] = useState<TenderType>('rental');
   const [title, setTitle] = useState('');
@@ -49,12 +43,20 @@ export function TenderForm() {
       title: title.trim(),
       description: description.trim(),
       category: machineType,
+      type,
+      quantity: Number(quantity) || 1,
+      duration,
       province_id: Number(provinceId),
+      budget_min: Number(budgetMin) || 0,
+      budget_max: Number(budgetMax) || 0,
       budget: Number(budgetMax) || 0,
       deadline: new Date(deadline).toISOString(),
+    }).then(() => {
+      toast({ type: 'success', title: 'درخواست شما ثبت شد' });
+      router.push('/tenders');
+    }).catch(() => {
+      toast({ type: 'error', title: 'ثبت درخواست ناموفق بود' });
     });
-    toast({ type: 'success', title: 'درخواست شما ثبت شد' });
-    router.push('/tenders');
   };
 
   return (
@@ -163,7 +165,7 @@ export function TenderForm() {
           <GlassSelect
             value={provinceId}
             onChange={setProvinceId}
-            options={PROVINCES.map((p) => ({ value: String(p.id), label: p.name }))}
+            options={provinces.map((p) => ({ value: String(p.id), label: p.name }))}
             placeholder="انتخاب کنید"
           />
         </div>

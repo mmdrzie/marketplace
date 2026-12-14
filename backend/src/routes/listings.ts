@@ -44,6 +44,7 @@ const updateListingSchema = createListingSchema.partial();
 
 const actionSchema = z.object({
   action: z.enum(['submit', 'sold', 'renew', 'approve', 'reject']),
+  reason: z.string().max(1000).optional(),
 });
 
 const healthLogSchema = z.object({
@@ -296,6 +297,43 @@ router.post('/', auth(), rateLimiter('publishListing'), zValidator('json', creat
   const category = await categoryRepo.findById(body.category_id);
   if (!category) throw AppError.notFound('Category not found');
 
+  // Enforce the plan's active-listing limit for dealer/store accounts.
+  const { getDb: getDbForLimit } = await import('../config/database.js');
+  const limitDb = await getDbForLimit();
+  const { rows: limitRows } = await limitDb.query(
+    `SELECT listings_limit FROM dealer_profiles WHERE user_id = $1
+     UNION ALL
+     SELECT listings_limit FROM store_profiles WHERE user_id = $1
+     LIMIT 1`,
+    [user.id],
+  );
+  const listingsLimit = (limitRows[0] as { listings_limit?: number } | undefined)?.listings_limit;
+  if (typeof listingsLimit === 'number') {
+    const { rows: countRows } = await limitDb.query(
+      `SELECT COUNT(*)::int AS count FROM listings
+        WHERE user_id = $1 AND deleted_at IS NULL AND status IN ('draft','pending','published')`,
+      [user.id],
+    );
+    if ((countRows[0] as { count: number }).count >= listingsLimit) {
+      throw AppError.forbidden('Listing limit reached for your current plan');
+    }
+  } else {
+    const { rows: settingsRows } = await limitDb.query(
+      'SELECT max_listings_per_user FROM app_settings ORDER BY id ASC LIMIT 1',
+    );
+    const globalLimit = (settingsRows[0] as { max_listings_per_user?: number } | undefined)?.max_listings_per_user;
+    if (typeof globalLimit === 'number') {
+      const { rows: countRows } = await limitDb.query(
+        `SELECT COUNT(*)::int AS count FROM listings
+          WHERE user_id = $1 AND deleted_at IS NULL AND status IN ('draft','pending','published')`,
+        [user.id],
+      );
+      if ((countRows[0] as { count: number }).count >= globalLimit) {
+        throw AppError.forbidden('Listing limit reached');
+      }
+    }
+  }
+
   const baseSlug = generateSlug(body.title);
   const slug = await ensureUniqueSlug(baseSlug);
 
@@ -389,7 +427,7 @@ router.delete('/:id', auth(), async (c) => {
 // PATCH /listings/:id — status actions (submit, sold, renew, approve, reject)
 router.patch('/:id', auth(), zValidator('json', actionSchema), async (c) => {
   const id = parseInt(c.req.param('id'), 10);
-  const { action } = c.req.valid('json');
+  const { action, reason } = c.req.valid('json');
   const user = c.get('user');
 
   const listing = await listingRepo.findById(id);
@@ -461,7 +499,9 @@ router.patch('/:id', auth(), zValidator('json', actionSchema), async (c) => {
     case 'reject': {
       if (user.role !== 'admin') throw AppError.forbidden('Admin access required');
       if (listing.status !== 'pending') throw AppError.validation('Only pending listings can be rejected');
-      updated = await listingRepo.updateStatus(id, 'rejected');
+      updated = await listingRepo.updateStatus(id, 'rejected', {
+        rejection_reason: reason ?? '',
+      });
       await outboxWriter.write({
         aggregateType: 'listing', aggregateId: String(id),
         eventType: 'listing.rejected',
@@ -486,15 +526,19 @@ router.post('/:id/favorite', auth(), async (c) => {
 });
 
 // POST /listings/:id/report — report listing
-router.post('/:id/report', auth(), async (c) => {
+router.post('/:id/report', auth(), zValidator('json', z.object({
+  reason: z.string().max(100).optional(),
+  description: z.string().max(2000).optional(),
+})), async (c) => {
   const listingId = parseInt(c.req.param('id')!, 10);
   const userId = c.get('user').id;
+  const body = c.req.valid('json');
 
   const db = (await import('../config/database.js')).getDb;
   const d = await db();
   await d.query(
-    'INSERT INTO reports (user_id, listing_id) VALUES ($1, $2)',
-    [userId, listingId],
+    'INSERT INTO reports (user_id, listing_id, reason, description) VALUES ($1, $2, $3, $4)',
+    [userId, listingId, body.reason ?? null, body.description ?? null],
   );
 
   return c.json({ success: true, data: { reported: true } }, 201);

@@ -27,6 +27,31 @@ export function useCreateTender() {
   });
 }
 
+export function useCloseTender(tenderId: number | string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => (await api.patch(`/tenders/${tenderId}/close`)).data.data,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['tenders'] });
+      toast({ type: 'success', title: 'درخواست بسته شد' });
+    },
+    onError: () => toast({ type: 'error', title: 'بستن درخواست ناموفق بود' }),
+  });
+}
+
+export function useUpdateBid(tenderId: number | string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ bidId, status }: { bidId: number | string; status: 'accepted' | 'rejected' }) =>
+      (await api.patch(`/tenders/${tenderId}/bids/${bidId}`, { status })).data.data,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['tenders'] });
+      toast({ type: 'success', title: 'وضعیت پیشنهاد به‌روزرسانی شد' });
+    },
+    onError: () => toast({ type: 'error', title: 'به‌روزرسانی پیشنهاد ناموفق بود' }),
+  });
+}
+
 export function usePlaceBid(tenderId: number) {
   const qc = useQueryClient();
   return useMutation({

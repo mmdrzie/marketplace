@@ -36,11 +36,21 @@ export class StoreService {
     const db = await getDb();
 
     const profile = await db.query(
-      'SELECT status FROM store_profiles WHERE user_id = $1',
+      'SELECT status, listings_limit FROM store_profiles WHERE user_id = $1',
       [input.user.id],
     );
     if (!profile.rows[0] || (profile.rows[0] as { status: string }).status !== 'approved') {
       throw AppError.forbidden('Store profile must be approved before adding inventory');
+    }
+    const limit = (profile.rows[0] as { listings_limit?: number }).listings_limit;
+    if (typeof limit === 'number') {
+      const count = await db.query(
+        'SELECT COUNT(*)::int AS count FROM store_inventory WHERE store_id = $1',
+        [input.user.id],
+      );
+      if ((count.rows[0] as { count: number }).count >= limit) {
+        throw AppError.forbidden('Inventory limit reached for your current plan');
+      }
     }
 
     const part = await db.query('SELECT id FROM parts WHERE id = $1', [input.partId]);
@@ -136,6 +146,25 @@ export class StoreService {
       [user.id],
     );
     return rows[0] as unknown as { total_items: number; active_items: number; out_of_stock: number; total_stock: number };
+  }
+
+  async subscription(userId: string) {
+    const db = await getDb();
+    const { rows } = await db.query(
+      `SELECT subscription_plan, subscription_expires_at, listings_limit
+         FROM store_profiles WHERE user_id = $1`,
+      [userId],
+    );
+    const row = rows[0] as {
+      subscription_plan?: string;
+      subscription_expires_at?: string | null;
+      listings_limit?: number;
+    } | undefined;
+    return {
+      plan: row?.subscription_plan ?? 'free',
+      expiresAt: row?.subscription_expires_at ?? null,
+      listingsLimit: row?.listings_limit ?? 10,
+    };
   }
 }
 

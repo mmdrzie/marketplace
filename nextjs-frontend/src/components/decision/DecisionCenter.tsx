@@ -621,7 +621,7 @@ export default function DecisionCenter({ initialMeta, initialMarket }: Props) {
           </div>
         </div>
         <div className="dc-meta">
-          <div className="dc-live"><i className="dc-pulse" style={{ background: 'var(--color-success)', boxShadow: '0 0 0 4px color-mix(in srgb, var(--color-success) 12%, transparent)' }} /> داده به‌روز است</div>
+          <div className="dc-live"><i className="dc-pulse" style={{ background: 'var(--color-success)', boxShadow: '0 0 0 4px color-mix(in srgb, var(--color-success) 12%, transparent)' }} /> بر اساس داده ثبت‌شده</div>
           <div className="dc-updated">آخرین به‌روزرسانی: <strong>{formatDateTime(market?.generatedAt)}</strong></div>
           <div className="dc-updated">نمونه‌ی فعلی: <strong>{fa(meta.coverage.activeListings)} آگهی فعال</strong></div>
           <div className="dc-meta-actions">
@@ -631,7 +631,7 @@ export default function DecisionCenter({ initialMeta, initialMarket }: Props) {
             <button type="button" className="icon-btn" onClick={() => window.print()} aria-label="چاپ یا ذخیره PDF">
               <Printer />
             </button>
-            <button type="button" className="icon-btn" onClick={() => window.print()} aria-label="دانلود گزارش">
+            <button type="button" className="icon-btn" onClick={() => window.print()} aria-label="چاپ گزارش">
               <Package />
             </button>
           </div>
@@ -1259,7 +1259,7 @@ export default function DecisionCenter({ initialMeta, initialMarket }: Props) {
                 <div className="dc-final-cta">
                   {selected ? <Link className="btn btn-primary" href={`/listings/${selected.slug}`}>مشاهده آگهی</Link> : null}
                   <button type="button" className="btn btn-glass" onClick={() => scrollTo('market')}>مشاهده بازار</button>
-                  <button type="button" className="btn btn-glass" onClick={() => window.print()}>دانلود گزارش</button>
+                  <button type="button" className="btn btn-glass" onClick={() => window.print()}>چاپ گزارش</button>
                 </div>
               </div>
               <div className="dc-decision-card dc-card">

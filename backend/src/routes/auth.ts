@@ -5,7 +5,6 @@ import { userController, googleAuthController } from '../container.js';
 import { auth } from '../middleware/auth.js';
 import { rateLimiter } from '../middleware/rateLimiter.js';
 import {
-  registerSchema,
   registerWithOtpSchema,
   businessProfileSchema,
   sendRegisterOtpSchema,
@@ -27,7 +26,6 @@ const router = new Hono();
 /** zValidator('json', schema, validationErrorHook) — 422 + consistent error shape. */
 const zv = <T extends z.ZodTypeAny>(schema: T) => zValidator('json', schema, validationErrorHook);
 
-router.post('/register', rateLimiter('register'), zv(registerSchema), (c) => userController.register(c));
 router.post('/register-with-otp', rateLimiter('register'), zv(registerWithOtpSchema), (c) => userController.registerWithOtp(c));
 router.post('/send-register-otp', rateLimiter('register'), zv(sendRegisterOtpSchema), (c) => userController.sendRegisterOtp(c));
 

@@ -9,6 +9,7 @@ import { auth } from '../middleware/auth.js';
 import { getDb } from '../config/database.js';
 import { categoryRepo } from '../repositories/category.js';
 import { AppError } from '../errors.js';
+import { insuranceService } from '../domain/services/insuranceService.js';
 
 const router = new Hono();
 
@@ -55,7 +56,7 @@ router.delete('/users/:id', async (c) => {
 });
 
 // Platform settings (single app_settings row)
-const SETTING_KEYS = ['maintenance_mode', 'max_listings_per_user', 'default_listings_limit', 'featured_price', 'subscription_price'] as const;
+const SETTING_KEYS = ['maintenance_mode', 'max_listings_per_user'] as const;
 router.get('/settings', async (c) => {
   const db = await getDb();
   await db.query(
@@ -193,5 +194,19 @@ router.put('/workshops/:id/reject', zValidator('json', z.object({ note: z.string
 router.put('/workshops/:id/suspend', (c) => workshopController.adminSuspend(c));
 router.put('/workshops/:id', (c) => workshopController.adminUpdate(c));
 router.delete('/workshops/:id', (c) => workshopController.adminDelete(c));
+
+router.get('/insurance', async (c) => {
+  const rows = await insuranceService.listLeads();
+  return c.json({ success: true, data: rows });
+});
+
+router.patch('/insurance/:id', zValidator('json', z.object({
+  status: z.enum(['new', 'contacted', 'quoted', 'closed']),
+})), async (c) => {
+  const { status } = c.req.valid('json');
+  const row = await insuranceService.updateLeadStatus(Number(c.req.param('id')), status);
+  if (!row) throw AppError.notFound('Lead not found');
+  return c.json({ success: true, data: row });
+});
 
 export { router as adminRouter };

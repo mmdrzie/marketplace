@@ -6,6 +6,7 @@ import api from '@/lib/api';
 import Link from 'next/link';
 import { GlassSelect } from '@/components/common/GlassSelect';
 import { StatusBadge } from '@/components/common/StatusBadge';
+import { FeaturedPurchaseModal } from '@/components/payment/FeaturedPurchaseModal';
 import type { Listing } from '@/types';
 import Image from 'next/image';
 import { queryKeys } from '@/lib/queryKeys';
@@ -23,6 +24,7 @@ export default function DealerListingsPage() {
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<Listing | null>(null);
+  const [featureTarget, setFeatureTarget] = useState<Listing | null>(null);
   const deleteModalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -128,6 +130,7 @@ export default function DealerListingsPage() {
                   </div>
                   <div className="flex items-center gap-3 mt-3">
                     <Link href={`/dealer/listings/${item.slug}/edit`} className="text-xs text-primary font-medium hover:text-primary/80 transition-colors">ویرایش</Link>
+                    <button onClick={() => setFeatureTarget(item)} className="text-xs text-warning font-medium hover:text-warning/80 transition-colors">ویژه کردن</button>
                     <button onClick={() => setDeleteTarget(item)} className="text-xs text-destructive font-medium hover:text-destructive/80 transition-colors">حذف</button>
                     <span className="text-xs text-muted-foreground mr-auto">{item.created_at ? new Date(item.created_at).toLocaleDateString('fa-IR') : '-'}</span>
                   </div>
@@ -136,6 +139,14 @@ export default function DealerListingsPage() {
             </div>
           ))}
         </div>
+      )}
+
+      {featureTarget && (
+        <FeaturedPurchaseModal
+          listingId={featureTarget.id}
+          listingTitle={featureTarget.title}
+          onClose={() => setFeatureTarget(null)}
+        />
       )}
 
       {deleteTarget && (

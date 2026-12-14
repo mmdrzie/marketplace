@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { User } from '../entities/user/User.entity.js';
 import type { UserRepository } from '../entities/user/User.repository.js';
 import type { VerificationRepository } from '../entities/verification/Verification.repository.js';
+import type { OneTimeTokenRepository } from '../entities/oauth/OneTimeToken.repository.js';
 import { AppError } from '../../errors.js';
 import { EmailService } from '../../services/email/index.js';
 import { SmsService } from '../../services/sms/index.js';
@@ -32,6 +33,7 @@ export interface PasswordProviderDeps {
   smsService: SmsService;
   userRepo: UserRepository;
   verificationRepo: VerificationRepository;
+  oneTimeRepo: OneTimeTokenRepository;
   sessionIssuer: SessionIssuer;
 }
 
@@ -44,6 +46,7 @@ export class PasswordAuthProvider implements AuthProvider {
   private readonly smsService: SmsService;
   private readonly userRepo: UserRepository;
   private readonly verificationRepo: VerificationRepository;
+  private readonly oneTimeRepo: OneTimeTokenRepository;
   private readonly sessionIssuer: SessionIssuer;
 
   constructor(deps: PasswordProviderDeps) {
@@ -51,6 +54,7 @@ export class PasswordAuthProvider implements AuthProvider {
     this.smsService = deps.smsService;
     this.userRepo = deps.userRepo;
     this.verificationRepo = deps.verificationRepo;
+    this.oneTimeRepo = deps.oneTimeRepo;
     this.sessionIssuer = deps.sessionIssuer;
   }
 
@@ -234,7 +238,15 @@ export class PasswordAuthProvider implements AuthProvider {
     const { SignJWT } = await import('jose');
     const { authConfig } = await import('../../config/auth.js');
 
-    const resetToken = await new SignJWT({ sub: user.id, type: 'password_reset' })
+    const jti = crypto.randomUUID();
+    await this.oneTimeRepo.create({
+      jti,
+      type: 'password_reset',
+      subject: user.id,
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    });
+
+    const resetToken = await new SignJWT({ sub: user.id, type: 'password_reset', jti })
       .setProtectedHeader({ alg: 'HS256' })
       .setIssuedAt()
       .setExpirationTime('1h')
@@ -248,14 +260,14 @@ export class PasswordAuthProvider implements AuthProvider {
     }
   }
 
-  async resetPassword(token: string, newPassword: string): Promise<void> {
+  async resetPassword(token: string, newPassword: string): Promise<string> {
     const { jwtVerify } = await import('jose');
     const { authConfig } = await import('../../config/auth.js');
 
-    let payload: { sub?: string; type?: string };
+    let payload: { sub?: string; type?: string; jti?: string };
     try {
       const { payload: p } = await jwtVerify(token, authConfig.secret);
-      payload = p as { sub?: string; type?: string };
+      payload = p as { sub?: string; type?: string; jti?: string };
     } catch {
       throw AppError.invalidToken('Invalid or expired reset token');
     }
@@ -264,12 +276,18 @@ export class PasswordAuthProvider implements AuthProvider {
       throw AppError.invalidToken('Invalid or expired reset token');
     }
 
-    if (!payload.sub) {
+    if (!payload.sub || !payload.jti) {
       throw AppError.invalidToken();
+    }
+
+    const consumed = await this.oneTimeRepo.consume(payload.jti, 'password_reset');
+    if (!consumed || consumed.subject !== payload.sub) {
+      throw AppError.invalidToken('Reset link has already been used or expired');
     }
 
     const passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
     await this.userRepo.updatePassword(payload.sub, passwordHash);
+    return payload.sub;
   }
 }
 

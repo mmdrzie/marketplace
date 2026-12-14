@@ -30,6 +30,13 @@ export async function sendPushToUser(userId: string, payload: PushPayload): Prom
   if (!configured) return;
   try {
     const db = await getDb();
+    const { rows: prefRows } = await db.query(
+      'SELECT push_enabled FROM notification_preferences WHERE user_id = $1',
+      [userId],
+    );
+    if (prefRows[0] && (prefRows[0] as { push_enabled?: boolean }).push_enabled === false) {
+      return;
+    }
     const { rows } = await db.query(
       'SELECT subscription FROM push_subscriptions WHERE user_id = $1',
       [userId],

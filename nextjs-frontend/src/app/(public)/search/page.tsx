@@ -16,7 +16,6 @@ import { FeaturedListingCard } from '@/components/search/FeaturedListingCard';
 import { PrimaryFilterSidebar } from '@/components/search/PrimaryFilterSidebar';
 import { SearchMarketPulse } from '@/components/search/SearchMarketPulse';
 import { EmptyState } from '@/components/common/EmptyState';
-import { SmartAlert } from '@/components/common/SmartAlert';
 import { SkeletonListings } from '@/components/common/Skeleton';
 import { GlassSelect } from '@/components/common/GlassSelect';
 import { useSearchInfinite } from '@/hooks/useSearch';
@@ -202,7 +201,6 @@ export default function SearchPage() {
   const [query, setQuery] = useState(sp.get('q') || '');
   const [showFilter, setShowFilter] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [isSearchSaved, setIsSearchSaved] = useState(false);
   const [filters, setFilters] = useState<Filters>(() => parseFiltersFromParams(sp));
   const sentinelRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -518,7 +516,6 @@ export default function SearchPage() {
     updateFilters({ ...filters, [key]: '' });
   };
 
-  const toggleSavedSearch = () => setIsSearchSaved((saved) => !saved);
 
   const emptyState = (
     <div className="glass rounded-3xl border border-border-subtle px-6 py-20 text-center">
@@ -710,18 +707,6 @@ export default function SearchPage() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={toggleSavedSearch}
-                aria-pressed={isSearchSaved}
-                className={cn(
-                  'btn shrink-0 rounded-full',
-                  isSearchSaved ? 'btn-primary' : 'btn-glass',
-                )}
-              >
-                <Icon d={ICON_PATHS.bell} className="h-4 w-4" />
-                <span className="hidden sm:inline">{isSearchSaved ? 'ذخیره شد' : 'ذخیره جستجو'}</span>
-              </button>
             </div>
           </div>
         </div>
@@ -750,7 +735,6 @@ export default function SearchPage() {
         </div>
 
         <div className="mb-4">
-          <SmartAlert />
         </div>
 
         {/* ===== workspace ===== */}
@@ -937,18 +921,9 @@ export default function SearchPage() {
                 </div>
                 <h3 className="text-sm font-bold text-foreground">به پایان این جستجو رسیدید</h3>
                 <p className="mx-auto mt-1 max-w-md text-[11px] leading-6 text-muted-foreground">
-                  همه {total.toLocaleString('fa-IR')} نتیجه این جستجو را دیدید. جستجو را ذخیره کنید تا آگهی‌های تازه را از دست ندهید.
+                  همه {total.toLocaleString('fa-IR')} نتیجه این جستجو را دیدید. می‌توانید از دستیار برای پیدا کردن گزینه‌های بیشتر کمک بگیرید.
                 </p>
                 <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-                  <button
-                    type="button"
-                    onClick={toggleSavedSearch}
-                    aria-pressed={isSearchSaved}
-                    className={cn('btn btn-sm', isSearchSaved ? 'btn-glass' : 'btn-primary')}
-                  >
-                    <Icon d={ICON_PATHS.bell} className="h-3.5 w-3.5" />
-                    {isSearchSaved ? 'ذخیره شد' : 'ذخیره جستجو'}
-                  </button>
                   <Link href="/ai" className="btn btn-glass btn-sm">
                     <Icon d={ICON_PATHS.message} className="h-3.5 w-3.5" />
                     پرسش از دستیار

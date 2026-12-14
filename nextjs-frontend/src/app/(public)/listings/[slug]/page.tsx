@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useListing } from '@/hooks/useListings';
@@ -8,6 +9,9 @@ import { RelatedListings } from '@/components/listing/RelatedListings';
 import { FavoriteButton } from '@/components/listing/FavoriteButton';
 import { StartConversationButton } from '@/components/listing/StartConversationButton';
 import { ShareButton } from '@/components/listing/ShareButton';
+import { ReportModal } from '@/components/common/ReportModal';
+import { useIsAuthenticated } from '@/store/authStore';
+import { toast } from '@/components/common/Toast';
 import { FadeIn } from '@/components/common/MotionDiv';
 import { Skeleton } from '@/components/common/Skeleton';
 
@@ -33,6 +37,8 @@ function formatPrice(price: number | string): string {
 
 export default function ListingDetailPage() {
   const { slug } = useParams<{ slug: string }>();
+  const isAuthenticated = useIsAuthenticated();
+  const [showReport, setShowReport] = useState(false);
   const router = useRouter();
   const { data: listing, isLoading, isError, refetch } = useListing(slug);
 
@@ -86,6 +92,7 @@ export default function ListingDetailPage() {
   const statusStyle = STATUS_MAP[listing.status] || STATUS_MAP.draft;
 
   return (
+    <>
     <FadeIn>
       <div className="relative min-h-screen text-foreground overflow-x-hidden">
         <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-primary/5 rounded-full blur-[130px] z-0 pointer-events-none" />
@@ -127,6 +134,19 @@ export default function ListingDetailPage() {
                 <div className="flex items-center gap-2 shrink-0">
                   <FavoriteButton listingId={listing.id} size="md" />
                   <ShareButton title={listing.title} url={`/listings/${slug}`} />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!isAuthenticated) {
+                        router.push(`/login?redirect=${encodeURIComponent(`/listings/${slug}`)}`);
+                        return;
+                      }
+                      setShowReport(true);
+                    }}
+                    className="text-xs text-muted-foreground hover:text-destructive transition-colors px-2"
+                  >
+                    گزارش
+                  </button>
                 </div>
               </div>
 
@@ -287,5 +307,14 @@ export default function ListingDetailPage() {
         </div>
       </div>
     </FadeIn>
+
+      {showReport && (
+        <ReportModal
+          listingId={listing.id}
+          onClose={() => setShowReport(false)}
+          onSuccess={() => toast({ type: 'success', title: 'گزارش شما ثبت شد' })}
+        />
+      )}
+    </>
   );
 }

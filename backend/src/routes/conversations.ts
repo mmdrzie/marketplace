@@ -29,7 +29,14 @@ const startSchema = z.object({
 });
 
 const messageSchema = z.object({
-  body: z.string().min(1).max(2000),
+  body: z.string().max(2000).default(''),
+  attachments: z.array(z.object({
+    url: z.string().min(1).max(2000),
+    type: z.string().max(100).optional().default('file'),
+    size: z.number().int().min(0).optional().default(0),
+  })).max(10).optional().default([]),
+}).refine((value) => value.body.trim().length > 0 || value.attachments.length > 0, {
+  message: 'Message or attachment is required',
 });
 
 async function findDetailedById(id: number) {
@@ -139,9 +146,18 @@ router.post('/', auth(), rateLimiter('conversation:create'), zValidator('json', 
 router.post('/:id/messages', auth(), rateLimiter('sendMessage'), zValidator('json', messageSchema), async (c) => {
   const conversationId = parseInt(c.req.param('id'), 10);
   const user = c.get('user');
-  const { body } = c.req.valid('json');
+  const { body, attachments } = c.req.valid('json');
 
-  const dto = await sendMessage.execute(new SendMessageCommand(conversationId, user.id, body));
+  const dto = await sendMessage.execute(new SendMessageCommand(conversationId, user.id, body || '📎'));
+  if (attachments.length) {
+    const db = await getDb();
+    for (const attachment of attachments) {
+      await db.query(
+        'INSERT INTO message_attachments (message_id, file_url, file_type, file_size) VALUES ($1, $2, $3, $4)',
+        [dto.id, attachment.url, attachment.type, attachment.size],
+      );
+    }
+  }
   return c.json({ success: true, data: dto }, 201);
 });
 

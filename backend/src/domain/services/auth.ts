@@ -5,6 +5,7 @@ import type { UserRepository } from '../entities/user/User.repository.js';
 import type { DealerRepository } from '../entities/dealer/Dealer.repository.js';
 import type { RefreshTokenRepository } from '../entities/refreshToken/RefreshToken.repository.js';
 import type { VerificationRepository } from '../entities/verification/Verification.repository.js';
+import type { OneTimeTokenRepository } from '../entities/oauth/OneTimeToken.repository.js';
 import { UserRepositoryImpl } from '../infrastructure/user/UserRepository.impl.js';
 import { DealerRepositoryImpl } from '../infrastructure/dealer/DealerRepository.impl.js';
 import { RefreshTokenRepositoryImpl } from '../infrastructure/refreshToken/RefreshTokenRepository.impl.js';
@@ -95,6 +96,7 @@ export class AuthService implements AuthCore {
     refreshTokenRepo?: RefreshTokenRepository,
     dealerRepo?: DealerRepository,
     verificationRepo?: VerificationRepository,
+    oneTimeRepo?: OneTimeTokenRepository,
   ) {
     this.emailService = emailService ?? new EmailService();
     this.smsService = smsService ?? new SmsService();
@@ -108,6 +110,7 @@ export class AuthService implements AuthCore {
       smsService: this.smsService,
       userRepo: this.userRepo,
       verificationRepo: this.verificationRepo,
+      oneTimeRepo: oneTimeRepo ?? new OneTimeTokenRepositoryImpl(),
       sessionIssuer: this,
     });
 
@@ -289,8 +292,10 @@ export class AuthService implements AuthCore {
     return this.passwordProvider.forgotPassword(email);
   }
 
-  resetPassword(token: string, newPassword: string): Promise<void> {
-    return this.passwordProvider.resetPassword(token, newPassword);
+  async resetPassword(token: string, newPassword: string): Promise<void> {
+    const userId = await this.passwordProvider.resetPassword(token, newPassword);
+    // A reset must invalidate every existing refresh session immediately.
+    await this.refreshTokenRepo.revokeAllForUser(userId);
   }
 
   /* ---- Google provider delegation ---- */
@@ -490,6 +495,7 @@ export class AuthService implements AuthCore {
       avatar?: string | null;
       phone?: string | null;
       email?: string;
+      current_password?: string;
       city?: string | null;
       business_name?: string;
       dealer_code?: string;
@@ -500,24 +506,43 @@ export class AuthService implements AuthCore {
     const existing = await this.userRepo.findById(userId);
     if (!existing) throw AppError.notFound('User not found');
 
+    const changesEmail = data.email !== undefined && data.email !== existing.email;
+    const changesPhone = data.phone !== undefined && data.phone !== existing.phone;
+
+    if (changesEmail || changesPhone) {
+      // Changing a login identifier is sensitive: require the current password
+      // so a stolen short-lived access token cannot take over the account via
+      // /auth/forgot.
+      if (!data.current_password) {
+        throw AppError.forbidden('Current password is required to change email or phone');
+      }
+      const bcrypt = await import('bcryptjs');
+      const valid = await bcrypt.compare(data.current_password, existing.passwordHash ?? '');
+      if (!valid) throw AppError.invalidCredentials();
+    }
+
     if (data.name !== undefined) existing.name = data.name;
     if (data.avatar !== undefined) existing.avatar = data.avatar;
-    if (data.phone !== undefined && data.phone !== existing.phone) {
+    if (changesPhone) {
       // A new number is unverified until the OTP flow confirms it.
-      existing.phone = data.phone;
+      existing.phone = data.phone ?? null;
       existing.phoneVerified = false;
     }
     if (data.city !== undefined) existing.city = data.city;
-    if (data.email !== undefined && data.email !== existing.email) {
-      existing.email = data.email;
+    if (changesEmail) {
+      existing.email = data.email as string;
       existing.emailVerified = false;
-      if (!data.email.endsWith('@bazaar.local')) {
-        this.sendEmailVerificationCode(data.email).catch(() => { /* non-blocking */ });
+      if (!(data.email as string).endsWith('@bazaar.local')) {
+        this.sendEmailVerificationCode(data.email as string).catch(() => { /* non-blocking */ });
       }
     }
     existing.updatedAt = new Date();
 
     await this.userRepo.save(existing);
+
+    if (changesEmail || changesPhone) {
+      await this.refreshTokenRepo.revokeAllForUser(existing.id);
+    }
 
     const isDealerLike = existing.role === 'dealer' || existing.role === 'agency';
     const hasDealerFields =

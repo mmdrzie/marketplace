@@ -300,12 +300,13 @@ export class ListingRepository {
     }
 
     const where = wheres.join(' AND ');
-    let orderBy = 'ORDER BY l.created_at DESC';
-    if (filters.sort === 'price_asc') orderBy = 'ORDER BY l.price ASC';
-    else if (filters.sort === 'price_desc') orderBy = 'ORDER BY l.price DESC';
-    else if (filters.sort === 'oldest') orderBy = 'ORDER BY l.created_at ASC';
-    else if (filters.sort === 'views') orderBy = 'ORDER BY l.views DESC';
-    else if (filters.sort === 'title') orderBy = 'ORDER BY l.title ASC';
+    const featuredFirst = '(l.is_featured AND (l.featured_until IS NULL OR l.featured_until > NOW())) DESC';
+    let orderBy = `ORDER BY ${featuredFirst}, l.created_at DESC`;
+    if (filters.sort === 'price_asc') orderBy = `ORDER BY ${featuredFirst}, l.price ASC`;
+    else if (filters.sort === 'price_desc') orderBy = `ORDER BY ${featuredFirst}, l.price DESC`;
+    else if (filters.sort === 'oldest') orderBy = `ORDER BY ${featuredFirst}, l.created_at ASC`;
+    else if (filters.sort === 'views') orderBy = `ORDER BY ${featuredFirst}, l.views DESC`;
+    else if (filters.sort === 'title') orderBy = `ORDER BY ${featuredFirst}, l.title ASC`;
 
     const page = filters.page || 1;
     const perPage = filters.perPage || 24;
@@ -785,13 +786,14 @@ export class ListingRepository {
     }
 
     const where = wheres.join(' AND ');
-    let orderBy = 'ORDER BY CASE WHEN l.title ILIKE $2 THEN 0 WHEN l.description ILIKE $2 THEN 1 ELSE 2 END, l.created_at DESC';
-    if (filters.sort === 'price_asc') orderBy = 'ORDER BY l.price ASC';
-    else if (filters.sort === 'price_desc') orderBy = 'ORDER BY l.price DESC';
-    else if (filters.sort === 'oldest') orderBy = 'ORDER BY l.created_at ASC';
-    else if (filters.sort === 'newest') orderBy = 'ORDER BY l.created_at DESC';
-    else if (filters.sort === 'views') orderBy = 'ORDER BY l.views DESC';
-    else if (filters.sort === 'title') orderBy = 'ORDER BY l.title ASC';
+    const featuredFirst = '(l.is_featured AND (l.featured_until IS NULL OR l.featured_until > NOW())) DESC';
+    let orderBy = `ORDER BY ${featuredFirst}, CASE WHEN l.title ILIKE $2 THEN 0 WHEN l.description ILIKE $2 THEN 1 ELSE 2 END, l.created_at DESC`;
+    if (filters.sort === 'price_asc') orderBy = `ORDER BY ${featuredFirst}, l.price ASC`;
+    else if (filters.sort === 'price_desc') orderBy = `ORDER BY ${featuredFirst}, l.price DESC`;
+    else if (filters.sort === 'oldest') orderBy = `ORDER BY ${featuredFirst}, l.created_at ASC`;
+    else if (filters.sort === 'newest') orderBy = `ORDER BY ${featuredFirst}, l.created_at DESC`;
+    else if (filters.sort === 'views') orderBy = `ORDER BY ${featuredFirst}, l.views DESC`;
+    else if (filters.sort === 'title') orderBy = `ORDER BY ${featuredFirst}, l.title ASC`;
 
     const page = filters.page || 1;
     const perPage = filters.perPage || 24;

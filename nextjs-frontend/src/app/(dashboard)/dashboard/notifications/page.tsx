@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
+import { useMarkAllNotificationsRead, useMarkNotificationRead } from '@/hooks/useNotifications';
 import api from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
 import { FadeIn } from '@/components/common/MotionDiv';
@@ -25,7 +27,9 @@ const TYPE_ICONS: Record<string, React.ReactNode> = {
 
 export default function NotificationsPage() {
   const [tab, setTab] = useState<'all' | 'unread' | 'message' | 'listing' | 'system'>('all');
-  const queryClient = useQueryClient();
+  const router = useRouter();
+  const markRead = useMarkNotificationRead();
+  const markAllRead = useMarkAllNotificationsRead();
 
   const { data } = useQuery({
     queryKey: queryKeys.notifications.all,
@@ -47,10 +51,6 @@ export default function NotificationsPage() {
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
-  const markAllRead = useMutation({
-    mutationFn: async () => api.put('/notifications/read-all'),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.notifications.all }),
-  });
 
   return (
     <div className="relative min-h-screen">
@@ -119,8 +119,9 @@ export default function NotificationsPage() {
               {filtered.map((n) => (
                 <div
                   key={n.id}
+                  onClick={() => { if (!n.is_read) markRead.mutate(String(n.id)); }}
                   className={cn(
-                    'glass rounded-2xl p-4 border transition-all flex items-start gap-3',
+                    'glass rounded-2xl p-4 border transition-all flex items-start gap-3 cursor-pointer',
                     !n.is_read ? 'border-primary/20 bg-primary/5' : 'border-border-subtle',
                   )}
                 >

@@ -1,12 +1,17 @@
 import type { MetadataRoute } from 'next';
 import { getArticles } from '@/lib/contentApi';
+import { apiGet } from '@/lib/api';
+import type { Listing } from '@/types';
 
 // Keep the sitemap in sync with the content API instead of freezing it at build time.
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://yourdomain.ir';
-  const contents = (await getArticles()) ?? [];
+  const [contents, listings] = await Promise.all([
+    getArticles().then((items) => items ?? []),
+    apiGet<Listing[]>('/listings', { params: { sort: 'newest', per_page: 100 } }).catch(() => [] as Listing[]),
+  ]);
 
   const contentEntries: MetadataRoute.Sitemap = contents.map((content) => ({
     url: `${baseUrl}/articles/${content.slug}`,
@@ -47,5 +52,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     })),
     ...contentEntries,
+    ...listings.map((listing) => ({
+      url: `${baseUrl}/listings/${listing.slug}`,
+      lastModified: listing.created_at ? new Date(listing.created_at) : new Date(),
+      changeFrequency: 'daily' as const,
+      priority: 0.85,
+    })),
   ];
 }
