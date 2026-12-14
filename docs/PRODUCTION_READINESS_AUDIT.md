@@ -611,19 +611,28 @@ Frontend config:
 - **امنیت:** `PAYMENT_PROVIDER=noop`/`EMAIL_PROVIDER=console`/`SMS_PROVIDER=console`/`STORAGE_PROVIDER=local` در production باعث خطای startup می‌شوند؛ dev-login فقط در development mount می‌شود؛ `GET /v2/payments/:id` ownership دارد؛ نوشتن کاتالوگ خودرو admin-only شد؛ پاسخ عمومی فروشگاه‌ها دیگر `documents/admin_note/notes` را لو نمی‌دهد؛ `disable-dev-seeds` اجرا شد (۱۳ حساب seed/test معلق)؛ آپلود PDF/سقف حجم و الگوی تصاویر S3 اضافه شد.
 - **تأیید:** backend tsc/290 tests/build ✅ (lint 0 error / 128 warning)؛ frontend tsc/371 tests/build ✅ (lint 0 error / 108 warning)؛ E2E 9/9 ✅؛ SSR خانه/مقاله/پروفایل/فروشگاه/قطعات ✅؛ create-admin ✅؛ PDF upload ✅؛ price-null + primary_image ✅.
 
+### فاز ۸ (تکمیل جریان‌ها و امنیت P1)
+- **امنیت:** reset token اکنون `jti` یک‌بارمصرف در `one_time_tokens` دارد و بعد از reset همه refresh tokenها revoke می‌شوند؛ تغییر ایمیل/تلفن نیازمند رمز فعلی است؛ routeهای legacy `/auth/register` و `/v2/users/register` حذف شدند؛ dev-login فقط در development mount می‌شود؛ CORS در production localhost را نمی‌پذیرد؛ Swagger در production غیرفعال است؛ `maintenance_mode` واقعی شد؛ ایندکس unique برای wallet reference اضافه شد؛ ذخیره مجدد پروفایل approved، وضعیت را pending نمی‌کند.
+- **پول:** اشتراک dealer/store اکنون plan، expiry، `listings_limit` و add-on `extra_listings` را اعمال می‌کند؛ خرید کاربر عادی نقش dealer و پروفایل می‌سازد؛ featured به tier/expiry مجهز شد، در نتایج اولویت دارد و از پنل نمایندگی قابل خرید است؛ قیمت store subscription اصلاح شد.
+- **گردش کار:** مناقصه‌ها type/quantity/duration/budget واقعی دارند و close/accept/reject API + UI دارند؛ گزارش آگهی reason/description را ذخیره می‌کند و مودال گزارش mount شد؛ اعلان‌ها mark-read می‌شوند و push به preference احترام می‌گذارد؛ پیوست چت آپلود و در `message_attachments` ذخیره می‌شود؛ بیمه پنل ادمین و تغییر وضعیت گرفت؛ تنظیمات ادمین maintenance/max-listings را واقعاً اعمال می‌کند.
+- **شفافیت:** SmartAlert جعلی و «ذخیره جستجو» بدون پشتیبان حذف شدند؛ برچسب «داده به‌روز/دانلود» به «داده ثبت‌شده/چاپ» تغییر کرد؛ VIN/موتور ساختگی imported حذف شد؛ نمودار استهلاک «سناریوی ساده» برچسب خورد؛ placeholderهای conversion analytics حذف شدند؛ sitemap آگهی‌ها را هم شامل می‌شود و manifest برند Team Decision شد.
+- **Migrations:** `061` wallet unique، `062` featured expiry، `063` store subscription، `064` tender fields، `065` rejection reason، `066` plan values، `067` report description — همه apply شدند.
+- **تأیید:** backend tsc/290 tests/build ✅؛ frontend tsc/371 tests/build ✅؛ E2E 9/9 ✅؛ smoke APIهای parts/stores/vehicles/tenders/health ✅؛ subscription noop (پلن ۲۵۰، نقش dealer) ✅؛ featured tier/expiry ✅؛ tender create/close ✅؛ report schema ✅.
+
 ### تأیید نهایی
 ```
-backend:  tsc ✅ | 36 files / 290 unit tests ✅ | lint 0 error / 128 warning ✅ | build ✅
+backend:  tsc ✅ | 36 files / 290 unit tests ✅ | lint 0 error / 134 warning ✅ | build ✅
 frontend: tsc ✅ | 37 files / 371 tests ✅ | lint 0 error / 109 warning ✅ | build ✅
 E2E: 9 passed (login/session-reload/search/listing/chat/wallet + home/help) ✅
 audit: production 0 vulnerabilities ✅ | full tree 1 low (dev-only esbuild) ✅
 push: VAPID key/subscribe/unsubscribe ✅ | outbox cron 403/200 ✅
 price history: detail/trend endpoints ✅
-migrations: 057, 058, 059, 060 applied ✅
+migrations: 057…067 applied ✅
 live smoke: listing draft→pending ✅ | upload PUT/GET 200 ✅ | deposit completed + wallet ✅
             admin users/settings/reports 200 ✅ | dealer profile/reviews/stats 200 ✅
-            insurance lead 201 ✅ | tender list/detail ✅ | content write 401 ✅
-            brand filter slug/name ✅ | seller_id filter ✅
+            insurance lead 201 + admin list/patch ✅ | tender create/close ✅
+            brand filter slug/name ✅ | seller_id filter ✅ | featured tier/expiry ✅
+            subscription plan/limit/role ✅
 ```
 
 ### باقی‌مانده (باید قبل از launch انجام شود)
