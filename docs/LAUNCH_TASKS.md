@@ -45,9 +45,11 @@
 ## وضعیت تأییدشده فعلی
 
 - Backend: tsc ✅ / 290 unit tests ✅ (integration جدا شد) / build ✅ / lint 0 error، ۱۲۸ warning ✅
-- Frontend: tsc ✅ / 371 tests ✅ / build ✅ / lint 0 error، ۱۰۹ warning ✅
+- Frontend: tsc ✅ / 371 tests ✅ / build ✅ / lint 0 error، ۱۰۸ warning ✅
 - E2E: 9 passed (login/session-reload/search/listing/chat/wallet + home/help) ✅
 - `npm audit --omit=dev`: 0 vulnerabilities ✅ / کل درخت: ۱ low (dev-only) ✅
+- فاز ۷: create-admin، role guards، SSR، favorites، parts/vehicles routes، upload PDF، listing primary_image/edit، chat CTA، notification prefs، filters، security ACLها ✅
+- `disable-dev-seeds.mjs --yes` روی DB فعلی اجرا شد (۱۳ حساب seed/test معلق) ✅
 - Migrations 057/058/059/060 ✅
 - Smoke: listing publish ✅ / upload ✅ / deposit ✅ / admin ✅ / dealer ✅ / insurance ✅ / tenders ✅ / store order ✅ / health ✅
 - Push: VAPID public key ✅ / subscribe-unsubscribe ✅

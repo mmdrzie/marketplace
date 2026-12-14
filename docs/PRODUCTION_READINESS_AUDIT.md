@@ -597,6 +597,20 @@ Frontend config:
 - **بدهی warning باقی‌مانده:** ۹۷ `no-explicit-any` (عمدتاً صفحات ادمین parts/catalog)، ۸ `<img>` (تصاویر کاربر/URL دلخواه) و ۴ سینک فرم در effect؛ هیچ‌کدام error یا ریسک release نیستند.
 - **E2E:** تست `session is restored after a full reload on a protected page` اضافه شد؛ مجموع **۹/۹** پاس.
 
+### فاز ۷ (اصلاح P0های ممیزی عمیق)
+- **create-admin:** `ON CONFLICT (email) WHERE deleted_at IS NULL` هماهنگ با ایندکس partial شد؛ ساخت ادمین تستی با موفقیت انجام و سپس حذف شد.
+- **بازیابی نشست در پنل‌ها:** `useAuthReady` + انتظار برای hydration/refresh در layoutهای dealer/store/admin/workshop؛ reload کامل با refresh cookie دیگر به `/login` پرت نمی‌شود (در build پروداکشن تست شد).
+- **SSR:** درخواست‌های axios سمت سرور دیگر به auth store دست نمی‌زنند (رفع خطای circular `useAuthStore.getState is not a function`)؛ `contentApi` و `users/[id]` از `API_INTERNAL_URL` استفاده می‌کنند. خانه، مقالات، جزئیات مقاله و پروفایل کاربر در SSR داده دارند.
+- **مسیرها:** `/v2/parts/stores` از shadowing `/:id` خارج شد؛ `GET /v2/vehicles/models?brand_id=` اضافه شد؛ `/v2/contents/:id/related` اضافه شد.
+- **آپلود:** DocumentUploader فروشگاه/تعمیرگاه به presigned + PUT منتقل شد؛ PDF مجاز و سقف ۱۰MB اضافه شد.
+- **آگهی:** `primary_image` بعد از create/update از تصاویر ست می‌شود؛ ویرایش تصاویر به `PUT /listings/:id` اضافه شد؛ price null پذیرفته می‌شود (0 + price_type).
+- **پیام:** دکمه «ارسال پیام به فروشنده» روی جزئیات آگهی + مودال؛ دکمه پیام فروشنده و لینک `/chat` اصلاح شدند.
+- **favorites:** envelope response اصلاح شد؛ خطای `favorites?.some is not a function` رفع شد.
+- **اعلان‌ها:** UI تنظیمات به فلگ‌های flat بک‌اند هماهنگ شد (قبلاً ذخیره بی‌صدا شکست می‌خورد).
+- **سایر:** resend تأیید ایمیل body می‌فرستد؛ نظرات فروشنده با UUID کار می‌کنند و خوش‌بینی جعلی حذف شد؛ فیلترهای `q`/`province_id` و status پنل نمایندگی و صفحه‌بندی دسته‌بندی اصلاح شدند؛ قیمت اشتراک فروشگاه و نمایش اشتراک نمایندگی هماهنگ شد.
+- **امنیت:** `PAYMENT_PROVIDER=noop`/`EMAIL_PROVIDER=console`/`SMS_PROVIDER=console`/`STORAGE_PROVIDER=local` در production باعث خطای startup می‌شوند؛ dev-login فقط در development mount می‌شود؛ `GET /v2/payments/:id` ownership دارد؛ نوشتن کاتالوگ خودرو admin-only شد؛ پاسخ عمومی فروشگاه‌ها دیگر `documents/admin_note/notes` را لو نمی‌دهد؛ `disable-dev-seeds` اجرا شد (۱۳ حساب seed/test معلق)؛ آپلود PDF/سقف حجم و الگوی تصاویر S3 اضافه شد.
+- **تأیید:** backend tsc/290 tests/build ✅ (lint 0 error / 128 warning)؛ frontend tsc/371 tests/build ✅ (lint 0 error / 108 warning)؛ E2E 9/9 ✅؛ SSR خانه/مقاله/پروفایل/فروشگاه/قطعات ✅؛ create-admin ✅؛ PDF upload ✅؛ price-null + primary_image ✅.
+
 ### تأیید نهایی
 ```
 backend:  tsc ✅ | 36 files / 290 unit tests ✅ | lint 0 error / 128 warning ✅ | build ✅
