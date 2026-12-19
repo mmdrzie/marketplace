@@ -72,7 +72,7 @@ export function DealerReviews({ dealerId, className }: DealerReviewsProps) {
         </div>
         <button
           onClick={() => setShowForm(!showForm)}
-          className="text-[11px] font-bold bg-primary hover:bg-primary/90 text-white px-4 py-1.5 rounded-xl transition-colors"
+          className="chrome-surface text-[11px] font-bold bg-primary hover:bg-primary/90 text-white px-4 py-1.5 rounded-xl transition-colors"
         >
           ثبت نظر
         </button>
@@ -92,7 +92,7 @@ export function DealerReviews({ dealerId, className }: DealerReviewsProps) {
             />
             <div className="flex justify-end gap-2">
               <button onClick={() => setShowForm(false)} className="text-[11px] text-muted-foreground hover:text-foreground px-3 py-1.5 transition-colors">انصراف</button>
-              <button onClick={handleSubmit} disabled={newRating === 0 || !newText.trim() || submitMutation.isPending} className="text-[11px] font-bold bg-primary hover:bg-primary/90 disabled:opacity-40 text-white px-4 py-1.5 rounded-xl transition-all">{submitMutation.isPending ? 'در حال ارسال...' : 'ارسال نظر'}</button>
+              <button onClick={handleSubmit} disabled={newRating === 0 || !newText.trim() || submitMutation.isPending} className="chrome-surface text-[11px] font-bold bg-primary hover:bg-primary/90 disabled:opacity-40 text-white px-4 py-1.5 rounded-xl transition-all">{submitMutation.isPending ? 'در حال ارسال...' : 'ارسال نظر'}</button>
             </div>
           </div>
         </FadeIn>

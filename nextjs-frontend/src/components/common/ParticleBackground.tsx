@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
+import { isDarkThemeClass } from '@/lib/theme';
 
 type RGB = [number, number, number];
 
@@ -144,7 +145,7 @@ export function ParticleBackground({ className }: { className?: string }) {
     const cnv = canvas;
 
     function refreshTheme() {
-      const dark = document.documentElement.classList.contains('dark');
+      const dark = isDarkThemeClass(document.documentElement);
       const palette = themePalette(dark);
       themeRef.current = {
         dark,

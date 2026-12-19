@@ -33,7 +33,7 @@ export function StepCard({ icon, title, description, index }: StepCardProps) {
         <div className="glass-3d__content flex flex-col items-center text-center p-6">
           <div className="relative z-10 w-16 h-16 rounded-2xl bg-surface border border-border flex items-center justify-center text-primary mb-5">
             {icon}
-            <span className="absolute -top-2 -start-2 w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center">
+            <span className="chrome-surface absolute -top-2 -start-2 w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center">
               {(index + 1).toLocaleString('fa-IR')}
             </span>
           </div>

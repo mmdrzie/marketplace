@@ -1,6 +1,7 @@
 'use client';
 
 import { cn } from '@/lib/utils';
+import { ChromeShaderSurface } from './ChromeShaderSurface';
 
 interface LiveBorderProps {
   /** Show the animated border. */
@@ -22,10 +23,11 @@ export function LiveBorder({ active = true, radius = 16, speed = 7, className }:
 
   return (
     <div
-      className={cn('pointer-events-none absolute -inset-[1.5px] overflow-hidden', className)}
+      className={cn('pointer-events-none absolute overflow-hidden', className)}
       style={{
-        borderRadius: radius + 1.5,
-        padding: '1.5px',
+        inset: 'calc(-1 * var(--live-border-width, 1.5px))',
+        borderRadius: `calc(${radius}px + var(--live-border-width, 1.5px))`,
+        padding: 'var(--live-border-width, 1.5px)',
         WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
         WebkitMaskComposite: 'xor',
         mask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
@@ -34,13 +36,10 @@ export function LiveBorder({ active = true, radius = 16, speed = 7, className }:
       aria-hidden="true"
     >
       <div
-        className="absolute inset-0 animate-spin motion-reduce:animate-none"
-        style={{
-          animationDuration: `${speed}s`,
-          background:
-            'conic-gradient(from 0deg, transparent 0deg, var(--color-primary) 55deg, transparent 120deg, transparent 240deg, var(--color-primary) 295deg, transparent 360deg)',
-        }}
+        className="chrome-surface live-border-gradient absolute inset-0 animate-spin motion-reduce:animate-none"
+        style={{ animationDuration: `${speed}s` }}
       />
+      <ChromeShaderSurface inset="-140px" maxPixelCount={600_000} />
     </div>
   );
 }

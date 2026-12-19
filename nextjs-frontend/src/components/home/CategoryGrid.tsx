@@ -43,7 +43,7 @@ function ChevronDown({ open }: { open: boolean }) {
 
 function RowCheckbox({ checked }: { checked: boolean }) {
   return (
-    <span className={`w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-all ${checked ? 'bg-primary border-primary text-primary-foreground' : 'border-border'}`}>
+    <span className={`w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-all ${checked ? 'chrome-surface bg-primary border-primary text-primary-foreground' : 'border-border'}`}>
       {checked && (
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5"><polyline points="20 6 9 17 4 12" /></svg>
       )}
@@ -53,7 +53,7 @@ function RowCheckbox({ checked }: { checked: boolean }) {
 
 function RowIndeterminate() {
   return (
-    <span className="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-all bg-primary/60 border-primary text-primary-foreground">
+    <span className="chrome-surface w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-all bg-primary/60 border-primary text-primary-foreground">
       <span className="w-2 h-0.5 bg-white rounded-full" />
     </span>
   );

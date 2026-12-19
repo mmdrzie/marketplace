@@ -34,7 +34,7 @@ export function HubFilterChips({ label, items, ariaLabel }: HubFilterChipsProps)
             className={cn(
               'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium transition-all duration-300',
               item.active
-                ? 'border-primary/30 bg-primary/10 text-primary'
+                ? 'chrome-surface border-primary/30 bg-primary/10 text-primary'
                 : 'border-border-subtle bg-surface/40 text-foreground/75 hover:border-primary/25 hover:text-foreground',
             )}
           >
@@ -43,7 +43,7 @@ export function HubFilterChips({ label, items, ariaLabel }: HubFilterChipsProps)
               <span
                 className={cn(
                   'rounded-full px-1.5 text-[10px] tabular-nums',
-                  item.active ? 'bg-primary/15 text-primary' : 'bg-surface-2 text-muted-foreground',
+                  item.active ? 'chrome-surface bg-primary/15 text-primary' : 'bg-surface-2 text-muted-foreground',
                 )}
               >
                 {toPersianNumber(item.count)}

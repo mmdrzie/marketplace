@@ -246,7 +246,7 @@ function PartsContent() {
             </svg>
             فیلتر دسته‌بندی
             {activeCatId !== null && (
-              <span className="absolute -top-2 -left-2 h-5 w-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center">
+              <span className="absolute -top-2 -left-2 h-5 w-5 rounded-full chrome-surface bg-primary text-white text-[10px] font-bold flex items-center justify-center">
                 ۱
               </span>
             )}
@@ -264,7 +264,7 @@ function PartsContent() {
             </svg>
             فیلتر خودرو
             {(brand || model || year) && (
-              <span className="absolute -top-2 -left-2 h-5 w-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center">
+              <span className="absolute -top-2 -left-2 h-5 w-5 rounded-full chrome-surface bg-primary text-white text-[10px] font-bold flex items-center justify-center">
                 ۱
               </span>
             )}
@@ -409,3 +409,4 @@ export default function PartsPage() {
     </Suspense>
   );
 }
+

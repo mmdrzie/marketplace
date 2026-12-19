@@ -217,7 +217,7 @@ export function DocumentUploader({
                     aria-label="در حال آپلود"
                   >
                     <div
-                      className="h-full bg-primary transition-all duration-300"
+                      className="chrome-surface h-full bg-primary transition-all duration-300"
                       style={{ width: `${item.progress}%` }}
                     />
                   </div>

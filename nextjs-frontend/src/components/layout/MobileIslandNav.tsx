@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useIsAuthenticated } from '@/store/authStore';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
+import { ChromeShaderSurface } from '@/components/common/ChromeShaderSurface';
 import { useCommandPalette } from '@/components/common/CommandPalette';
 import { OrbCanvas } from '@/components/ai/OrbCanvas';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -187,8 +188,9 @@ export function MobileIslandNav({ menuOpen, setMenuOpen }: { menuOpen: boolean; 
 
           {isAuthenticated && (
             <Link href="/dashboard/listings/new" className="floating-nav__btn floating-nav__fab">
-              <div className="floating-nav__icon">
-                <SvgIcon className="h-7 w-7"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></SvgIcon>
+              <div className="floating-nav__icon chrome-surface relative isolate overflow-hidden">
+                <ChromeShaderSurface inset="-100px" maxPixelCount={300_000} />
+                <SvgIcon className="relative z-10 h-7 w-7"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></SvgIcon>
               </div>
               <span className="floating-nav__label">ثبت آگهی</span>
             </Link>

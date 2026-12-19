@@ -287,7 +287,7 @@ export function ListingCarousel({ listings, intervalMs = 4200, className }: List
             {!reducedMotion && loop && (
               <div
                 key={index}
-                className="absolute inset-0 origin-right rounded-full bg-primary/80 animate-carousel-progress"
+                className="chrome-surface absolute inset-0 origin-right rounded-full bg-primary/80 animate-carousel-progress"
                 style={{
                   animationDuration: `${intervalMs}ms`,
                   animationPlayState: playing ? 'running' : 'paused',
@@ -304,7 +304,7 @@ export function ListingCarousel({ listings, intervalMs = 4200, className }: List
                 onClick={() => goTo(dotIndex)}
                 className={cn(
                   'h-1.5 rounded-full transition-all duration-300',
-                  dotIndex === activeDot ? 'w-5 bg-primary' : 'w-1.5 bg-border hover:bg-muted-foreground/50',
+                  dotIndex === activeDot ? 'chrome-surface w-5 bg-primary' : 'w-1.5 bg-border hover:bg-muted-foreground/50',
                 )}
               />
             ))}

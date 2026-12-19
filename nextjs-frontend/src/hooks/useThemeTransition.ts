@@ -1,8 +1,9 @@
 'use client';
 
-import { useCallback, type MouseEvent } from 'react';
+import { useCallback } from 'react';
 import { flushSync } from 'react-dom';
 import { useTheme } from 'next-themes';
+import { isDarkTheme, type ThemePreference } from '@/lib/theme';
 
 type ViewTransitionDocument = Document & {
   startViewTransition?: (callback: () => void) => { finished: Promise<void> };
@@ -16,20 +17,22 @@ let fallbackTimer: ReturnType<typeof setTimeout> | undefined;
  * Honours prefers-reduced-motion by applying the theme instantly.
  */
 export function useThemeTransition() {
-  const { resolvedTheme, setTheme } = useTheme();
+  const { resolvedTheme, systemTheme, setTheme } = useTheme();
 
   return useCallback(
-    (event?: MouseEvent<HTMLElement>) => {
+    (nextTheme: ThemePreference, origin?: HTMLElement | null) => {
       const root = document.documentElement;
       const doc = document as ViewTransitionDocument;
-      const next = resolvedTheme === 'dark' ? 'light' : 'dark';
+      const resolvedNext = nextTheme === 'system' ? systemTheme ?? resolvedTheme ?? 'light' : nextTheme;
+      const dark = isDarkTheme(resolvedNext);
 
       // next-themes writes the class in a passive effect, so apply it here too
       // to guarantee the DOM is updated before the view-transition snapshot.
       const apply = () => {
-        root.classList.toggle('dark', next === 'dark');
-        root.style.colorScheme = next;
-        flushSync(() => setTheme(next));
+        root.classList.remove('light', 'dark', 'chrome');
+        root.classList.add(resolvedNext);
+        root.style.colorScheme = dark ? 'dark' : 'light';
+        flushSync(() => setTheme(nextTheme));
       };
 
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -50,7 +53,7 @@ export function useThemeTransition() {
         return;
       }
 
-      const rect = event?.currentTarget?.getBoundingClientRect?.();
+      const rect = origin?.getBoundingClientRect?.();
       const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
       const y = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
       const radius = Math.hypot(
@@ -70,6 +73,6 @@ export function useThemeTransition() {
         root.style.removeProperty('--theme-radius');
       });
     },
-    [resolvedTheme, setTheme],
+    [resolvedTheme, setTheme, systemTheme],
   );
 }

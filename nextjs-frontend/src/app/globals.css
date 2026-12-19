@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *, .chrome, .chrome *));
 
 @theme {
   /* Light Mode — warm cream & brown palette */
@@ -14,6 +14,9 @@
   --color-input: rgba(61, 48, 36, 0.22);
   --color-primary: #6b3f22;
   --color-primary-foreground: #ffffff;
+  /* Decorative primary glow/deep stops. Light/dark keep the existing copper. */
+  --color-primary-glow: #c8956e;
+  --color-primary-deep: #9a6848;
   --color-secondary: #e0c7a8;
   --color-secondary-foreground: #3d3024;
   --color-accent: #e0c7a8;
@@ -97,7 +100,7 @@
 
 @layer base {
   /* Advanced Dark Mode */
-  .dark {
+  :is(.dark, .chrome) {
     --color-background: #08080A;      /* Updated to absolute premium black */
     --color-foreground: #e6e6e6;     
     --color-card: rgba(20, 20, 23, 0.85);
@@ -166,6 +169,83 @@
     --shadow-glow-success: 0 0 20px -5px var(--color-success);
     --shadow-glow-warning: 0 0 20px -5px var(--color-warning);
     --shadow-glow-primary: 0 0 25px -5px var(--color-primary);
+  }
+
+  /* Liquid Chrome — a dark theme that keeps every surface/state, but swaps
+     the copper primary for a cool silver material. */
+  .chrome {
+    color-scheme: dark;
+    --color-primary: #c9d1dc;
+    --color-primary-foreground: #08080A;
+    --color-ring: #c9d1dc;
+    --color-primary-glow: #c9d1dc;
+    --color-primary-deep: #6b7482;
+    --shadow-glow-primary: 0 0 25px -5px rgba(201, 209, 220, 0.35);
+    /* Single-layer liquid-chrome material. Hard mirror bands, two dark
+       reflections, and thin chromatic edges; animated with background-position
+       so every primary surface moves without any JavaScript. */
+    --chrome-band-image: linear-gradient(
+      112deg,
+      #f7f9fc 0%,
+      #eef2f7 6%,
+      #c9d2dd 10%,
+      #aab4c2 14%,
+      #f4f7fb 18%,
+      #f7f9fc 22%,
+      #6f7a89 27%,
+      #2f3844 30%,
+      #ff9a2e 30.6%,
+      #3b82f6 31.2%,
+      #f7f9fc 32%,
+      #dbe3ee 37%,
+      #c9d1dc 46%,
+      #f7f9fc 52%,
+      #eef2f7 58%,
+      #aab4c2 63%,
+      #6f7a89 68%,
+      #2f3844 71%,
+      #3b82f6 71.6%,
+      #ff9a2e 72.2%,
+      #f7f9fc 73%,
+      #eef2f7 80%,
+      #c9d2dd 87%,
+      #f4f7fb 93%,
+      #aab4c2 97%,
+      #f7f9fc 100%
+    );
+
+    /* Same palette for heading glyphs, tuned to stay legible on the dark page. */
+    --chrome-text-image: linear-gradient(
+      112deg,
+      #eef2f7 0%,
+      #f7f9fc 6%,
+      #aab4c2 11%,
+      #6f7a89 15%,
+      #2f3844 17.5%,
+      #ff9a2e 18%,
+      #3b82f6 18.5%,
+      #f7f9fc 19.5%,
+      #c9d2dd 25%,
+      #f4f7fb 32%,
+      #aab4c2 39%,
+      #6f7a89 44%,
+      #2f3844 46.5%,
+      #3b82f6 47%,
+      #ff9a2e 47.5%,
+      #f7f9fc 48.5%,
+      #dce4ee 55%,
+      #f7f9fc 61%,
+      #c9d2dd 69%,
+      #6f7a89 75%,
+      #2f3844 77.5%,
+      #ff9a2e 78%,
+      #3b82f6 78.5%,
+      #eef2f7 79.5%,
+      #aab4c2 88%,
+      #f7f9fc 94%,
+      #c9d2dd 100%
+    );
+    --live-border-width: 3px;
   }
 }
 
@@ -1090,7 +1170,7 @@ kbd {
     linear-gradient(145deg,
       rgba(255,255,255,0.12) 0%,
       rgba(255,255,255,0.04) 30%,
-      rgba(200,149,110,0.06) 50%,
+      color-mix(in srgb, var(--color-primary-glow) 6%, transparent) 50%,
       rgba(255,255,255,0.06) 70%,
       rgba(255,255,255,0.14) 100%
     );
@@ -1129,19 +1209,19 @@ kbd {
 .dock-icon--active {
   background:
     linear-gradient(145deg,
-      rgba(200,149,110,0.18) 0%,
-      rgba(200,149,110,0.08) 40%,
+      color-mix(in srgb, var(--color-primary-glow) 18%, transparent) 0%,
+      color-mix(in srgb, var(--color-primary-glow) 8%, transparent) 40%,
       rgba(255,255,255,0.04) 100%
     );
-  border-color: rgba(200,149,110,0.22);
+  border-color: color-mix(in srgb, var(--color-primary-glow) 22%, transparent);
   color: var(--color-primary);
   box-shadow:
-    0 4px 16px -4px rgba(200,149,110,0.3),
+    0 4px 16px -4px color-mix(in srgb, var(--color-primary-glow) 30%, transparent),
     inset 0 1px 0 rgba(255,255,255,0.08);
 }
 
 .dock-icon--active svg {
-  filter: drop-shadow(0 2px 10px rgba(200,149,110,0.4));
+  filter: drop-shadow(0 2px 10px color-mix(in srgb, var(--color-primary-glow) 40%, transparent));
 }
 
 .dock-icon--active::after {
@@ -1154,7 +1234,7 @@ kbd {
   height: 4px;
   border-radius: 50%;
   background: var(--color-primary);
-  box-shadow: 0 0 10px rgba(200,149,110,0.5);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--color-primary-glow) 50%, transparent);
   animation: dock-dot-breathe 3s ease-in-out infinite;
 }
 
@@ -1318,7 +1398,7 @@ kbd {
 
 .mobile-menu-item.active {
   color: var(--color-primary);
-  background: rgba(200, 149, 110, 0.08);
+  background: color-mix(in srgb, var(--color-primary-glow) 8%, transparent);
 }
 
 .mobile-menu-item__icon {
@@ -1333,7 +1413,7 @@ kbd {
 }
 
 .mobile-menu-item:hover .mobile-menu-item__icon {
-  background: rgba(200, 149, 110, 0.15);
+  background: color-mix(in srgb, var(--color-primary-glow) 15%, transparent);
   transform: scale(1.08);
 }
 
@@ -1536,7 +1616,7 @@ kbd {
 .floating-nav__fab .floating-nav__icon {
   width: 60px;
   height: 60px;
-  background: linear-gradient(135deg, var(--color-primary) 0%, #9a6848 50%, var(--color-primary) 100%);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-deep) 50%, var(--color-primary) 100%);
   background-size: 200% 200%;
   border: none;
   color: #fff;
@@ -1568,4 +1648,172 @@ kbd {
   color: var(--color-primary);
   font-weight: 700;
   margin-top: 2px;
+}
+/* ========================================
+   LIQUID CHROME THEME
+   Additive overrides only: light/dark stay untouched.
+   ======================================== */
+/* The shared liquid-chrome material. One gradient layer; no images, no
+   extra overlays. The CSS keyframes move the bands for every primary control
+   while the hero CTA and key buttons use the real LiquidMetal component. */
+.chrome .chrome-surface,
+.chrome .btn-primary,
+.chrome .bg-primary {
+  color: #08080A;
+  background-color: #c9d1dc;
+  background-image: var(--chrome-band-image);
+  background-size: 180% 100%;
+  background-position: 0% 50%;
+  animation: chrome-material-flow 6s ease-in-out infinite alternate;
+  box-shadow:
+    inset 0 1px 0 #f7f9fc,
+    inset 0 2px 0 rgba(8, 8, 10, 0.18),
+    inset 0 -1px 0 #6b7482,
+    inset 0 -2px 0 rgba(8, 8, 10, 0.35),
+    0 1px 0 rgba(8, 8, 10, 0.55);
+}
+
+@keyframes chrome-material-flow {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chrome .chrome-surface,
+  .chrome .btn-primary,
+  .chrome .bg-primary,
+  .chrome .chrome-surface[type="range"],
+  .chrome .chrome-surface.live-border-gradient {
+    animation: none;
+    background-position: 0% 50%;
+  }
+}
+
+/* Text is never a chrome surface; it stays a flat metallic tint. */
+.chrome .text-gradient-primary {
+  background: none;
+  color: var(--color-primary);
+  -webkit-text-fill-color: currentColor;
+}
+
+.chrome .bg-primary.text-white {
+  color: var(--color-primary-foreground);
+}
+
+.chrome .cc-view {
+  color: var(--color-primary-foreground);
+}
+
+.chrome .floating-nav__fab .floating-nav__icon {
+  color: var(--color-primary-foreground);
+}
+
+.chrome .glass-input:focus,
+.chrome .glass-input:focus-visible {
+  border-color: var(--color-primary);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-primary) 55%, transparent),
+    0 0 18px -6px var(--color-primary-glow);
+}
+
+/* Liquid-chrome home keeps only the rotating hero phrase: hide the
+   light/dark prefix line and its break so it never appears in this theme. */
+.chrome h1 .hero-prefix-line,
+.chrome h1 > br {
+  display: none;
+}
+
+
+.chrome .chrome-surface[type="range"] {
+  background: var(--chrome-band-image) !important;
+  background-color: #c9d1dc !important;
+  background-size: 180% 100% !important;
+  background-position: 0% 50% !important;
+  animation: chrome-material-flow 6s ease-in-out infinite alternate !important;
+  box-shadow:
+    inset 0 1px 0 #f7f9fc,
+    inset 0 -1px 0 #6b7482,
+    0 1px 0 rgba(8, 8, 10, 0.55);
+}
+
+.chrome .chrome-surface[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  background: #f7f9fc;
+  border: 1px solid #6b7482;
+  box-shadow: 0 1px 0 #08080A, inset 0 1px 0 #f7f9fc;
+}
+
+.chrome .chrome-surface[type="range"]::-moz-range-thumb {
+  background: #f7f9fc;
+  border: 1px solid #6b7482;
+  box-shadow: 0 1px 0 #08080A, inset 0 1px 0 #f7f9fc;
+}
+
+.chrome .chrome-surface .text-white {
+  color: #08080A;
+}
+
+.live-border-gradient {
+  background: conic-gradient(from 0deg, transparent 0deg, var(--color-primary) 55deg, transparent 120deg, transparent 240deg, var(--color-primary) 295deg, transparent 360deg);
+}
+
+
+.chrome .chrome-surface.live-border-gradient {
+  background-image: var(--chrome-band-image);
+  background-size: 180% 100%;
+  background-position: 0% 50%;
+  animation: chrome-material-flow 6s ease-in-out infinite alternate;
+}
+
+/* Chrome heading treatment: the same mirror bands and chromatic edges as the
+   buttons, clipped to the glyphs. */
+.chrome :is(h1, h2, h3) {
+  background-image: var(--chrome-text-image);
+  background-size: 100% 100%;
+  background-position: center;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.chrome :is(h1, h2, h3) :is(.text-gradient, .text-transparent, [class*='bg-clip-text']) {
+  background-image: var(--chrome-text-image);
+  background-size: 100% 100%;
+  background-position: center;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Only the oversized header titles stay live: the chrome bands drift across
+   the glyphs with one lightweight CSS animation (no JS, no WebGL). */
+.chrome h1,
+.chrome h1 :is(.text-gradient, .text-transparent, [class*='bg-clip-text']) {
+  background-size: 180% 100%;
+  background-position: 0% 50%;
+  animation: chrome-heading-flow 7s ease-in-out infinite alternate;
+}
+
+@keyframes chrome-heading-flow {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chrome h1,
+  .chrome h1 :is(.text-gradient, .text-transparent, [class*='bg-clip-text']) {
+    animation: none;
+    background-size: 100% 100%;
+    background-position: center;
+  }
 }

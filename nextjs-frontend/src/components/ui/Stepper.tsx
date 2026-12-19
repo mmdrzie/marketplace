@@ -25,8 +25,8 @@ export function Stepper({ steps, current, className }: StepperProps) {
               <span
                 className={cn(
                   'flex h-8 w-8 items-center justify-center rounded-full border text-xs font-bold transition-all duration-300',
-                  done && 'border-primary bg-primary text-primary-foreground',
-                  active && 'border-primary bg-primary/10 text-primary ring-4 ring-primary/10',
+                  done && 'chrome-surface border-primary bg-primary text-primary-foreground',
+                  active && 'chrome-surface border-primary bg-primary/10 text-primary ring-4 ring-primary/10',
                   !done && !active && 'border-border bg-surface-2/40 text-muted-foreground',
                 )}
               >

@@ -30,7 +30,7 @@ export function SidebarProfile({ name, role, businessName, accentColor, onClose 
   return (
     <div className="p-5 border-b border-border">
       <div className="flex items-center gap-3">
-        <div className={`w-10 h-10 rounded-full ${bgColor} flex items-center justify-center text-white font-bold text-base shadow-md shrink-0`}>
+        <div className={`w-10 h-10 rounded-full ${bgColor} ${bgColor === 'bg-primary' ? 'chrome-surface' : ''} flex items-center justify-center text-white font-bold text-base shadow-md shrink-0`}>
           {name?.charAt(0) || 'U'}
         </div>
         <div className="min-w-0 flex-1">

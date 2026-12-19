@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { LiveBorder } from '@/components/common/LiveBorder';
+import { ChromeShaderSurface } from '@/components/common/ChromeShaderSurface';
 
 interface SearchBarProps {
   value: string;
@@ -180,10 +181,11 @@ export function SearchBar({ value, onChange, onSubmit }: SearchBarProps) {
       <button
         type="submit"
         style={{ outline: 'none' }}
-        className="btn btn-primary btn-lg flex shrink-0 items-center justify-center gap-2 px-6 py-4"
+        className="btn btn-primary chrome-surface btn-lg relative isolate flex shrink-0 items-center justify-center gap-2 overflow-hidden px-6 py-4"
       >
-        <span>جستجو</span>
-        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <ChromeShaderSurface inset="-120px" maxPixelCount={400_000} />
+        <span className="relative z-10">جستجو</span>
+        <svg xmlns="http://www.w3.org/2000/svg" className="relative z-10 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M19 12H5M11 6l-6 6 6 6" />
         </svg>
       </button>

@@ -111,7 +111,7 @@ export function UserMenuButton({ className }: { className?: string }) {
               <div className="absolute -inset-px rounded-2xl bg-gradient-to-b from-primary/20 via-transparent to-primary/10 blur-sm pointer-events-none" />
               <div className="relative rounded-2xl overflow-hidden" style={{ background: 'var(--color-glass-bg)', backdropFilter: 'blur(30px)', WebkitBackdropFilter: 'blur(30px)', border: '1px solid var(--color-glass-border)', boxShadow: 'var(--shadow-glass)' }}>
               <div className="p-4 border-b border-border/30 bg-surface-2/40 flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold shadow-md shrink-0">
+                <div className="chrome-surface w-11 h-11 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold shadow-md shrink-0">
                   {user?.name?.charAt(0) || 'U'}
                 </div>
                 <div className="min-w-0 flex-1">

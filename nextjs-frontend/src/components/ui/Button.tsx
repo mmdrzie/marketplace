@@ -4,6 +4,7 @@ import { forwardRef, type ButtonHTMLAttributes } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { ChromeShaderSurface } from '@/components/common/ChromeShaderSurface';
 
 const buttonVariants = cva('btn', {
   variants: {
@@ -35,18 +36,29 @@ export interface ButtonProps
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, loading, disabled, children, ...props }, ref) => (
-    <button
-      ref={ref}
-      className={cn(buttonVariants({ variant, size }), className)}
-      disabled={disabled || loading}
-      aria-busy={loading || undefined}
-      {...props}
-    >
-      {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-      {children}
-    </button>
-  ),
+  ({ className, variant, size, loading, disabled, children, ...props }, ref) => {
+    const isPrimary = (variant ?? 'primary') === 'primary';
+
+    return (
+      <button
+        ref={ref}
+        className={cn(
+          buttonVariants({ variant, size }),
+          isPrimary && 'relative isolate overflow-hidden',
+          className,
+        )}
+        disabled={disabled || loading}
+        aria-busy={loading || undefined}
+        {...props}
+      >
+        {isPrimary ? <ChromeShaderSurface inset="-180px" maxPixelCount={360_000} /> : null}
+        <span className="relative z-10 inline-flex items-center justify-center gap-2">
+          {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+          {children}
+        </span>
+      </button>
+    );
+  },
 );
 Button.displayName = 'Button';
 

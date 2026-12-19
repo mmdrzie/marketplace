@@ -91,7 +91,7 @@ export function PrimaryFilterSidebar({
             </div>
           </div>
           {primaryCount > 0 ? (
-            <span className="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">
+            <span className="chrome-surface flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">
               {primaryCount.toLocaleString('fa-IR')}
             </span>
           ) : null}
@@ -144,7 +144,7 @@ export function PrimaryFilterSidebar({
                         className={cn(
                           'rounded-lg px-2 py-1 text-[10px] font-medium transition-all',
                           active
-                            ? 'bg-primary text-primary-foreground shadow-sm'
+                            ? 'chrome-surface bg-primary text-primary-foreground shadow-sm'
                             : 'bg-muted text-muted-foreground hover:bg-muted/80',
                         )}
                       >
@@ -236,7 +236,7 @@ export function PrimaryFilterSidebar({
                 className={cn(
                   'flex-1 rounded-lg px-2 py-1.5 text-[10px] font-medium transition-all',
                   filters[option.key] === '1'
-                    ? 'bg-primary text-primary-foreground shadow-sm'
+                    ? 'chrome-surface bg-primary text-primary-foreground shadow-sm'
                     : 'bg-muted text-muted-foreground hover:bg-muted/80',
                 )}
               >

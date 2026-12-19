@@ -10,6 +10,7 @@
  */
 
 import { ORB_FRAGMENT_SHADER, ORB_VERTEX_SHADER } from './orbShader';
+import { isDarkThemeClass } from '@/lib/theme';
 
 export type OrbVisualState = 'idle' | 'listening' | 'thinking' | 'searching' | 'speaking';
 
@@ -596,7 +597,7 @@ export class OrbEngine {
 
     const gl = this.gl;
     const U = this.U;
-    const dark = document.documentElement.classList.contains('dark');
+    const dark = isDarkThemeClass(document.documentElement);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(U.uRes, this.cv.width, this.cv.height);

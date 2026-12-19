@@ -154,7 +154,7 @@ export function Sidebar() {
           {/* Profile Header */}
           <div className="p-5 border-b border-border">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-base shadow-md shrink-0">
+              <div className="chrome-surface w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-base shadow-md shrink-0">
                 {user?.name?.charAt(0) || 'U'}
               </div>
               <div className="min-w-0 flex-1">

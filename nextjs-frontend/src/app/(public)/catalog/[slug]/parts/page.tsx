@@ -140,7 +140,7 @@ function PartsListContent({ slug }: { slug: string }) {
               </svg>
               فیلتر دسته‌بندی
               {activeCat !== null && categoryTitles.get(String(activeCat)) && (
-                <span className="absolute -top-2 -left-2 h-5 w-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center">
+                <span className="absolute -top-2 -left-2 h-5 w-5 rounded-full chrome-surface bg-primary text-white text-[10px] font-bold flex items-center justify-center">
                   ۱
                 </span>
               )}
@@ -158,7 +158,7 @@ function PartsListContent({ slug }: { slug: string }) {
               </svg>
               فیلتر خودرو
               {(brand || model || engine) && (
-                <span className="absolute -top-2 -left-2 h-5 w-5 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center">
+                <span className="absolute -top-2 -left-2 h-5 w-5 rounded-full chrome-surface bg-primary text-white text-[10px] font-bold flex items-center justify-center">
                   ۱
                 </span>
               )}

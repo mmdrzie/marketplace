@@ -1,15 +1,14 @@
 'use client';
 
 import { m, motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motion';
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn, throttle } from '@/lib/utils';
-import { useTheme } from 'next-themes';
 import { useIsAuthenticated, useUser } from '@/store/authStore';
 import { UserMenuButton } from './UserMenuButton';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
-import { useThemeTransition } from '@/hooks/useThemeTransition';
+import { ThemeMenu } from './ThemeMenu';
 import { QUICK_LINKS } from '@/config/nav';
 
 function SvgIcon({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -33,21 +32,13 @@ const NAV_LINKS = [
 
 export function Dock() {
   const pathname = usePathname();
-  const { resolvedTheme } = useTheme();
-  const toggleTheme = useThemeTransition();
   const isAuthenticated = useIsAuthenticated();
   const user = useUser();
-  const mounted = useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
   const [quickOpen, setQuickOpen] = useState(false);
   const [quickQuery, setQuickQuery] = useState('');
   const searchInputRef = useRef<HTMLInputElement>(null);
   const lastScrollY = useRef(0);
 
-  const isDark = mounted && resolvedTheme === 'dark';
   const reducedMotion = usePrefersReducedMotion();
 
   const dockY = useMotionValue(0);
@@ -99,26 +90,11 @@ export function Dock() {
             {NAV_LINKS.map((link) => {
               if (link.isToggle) {
                 return (
-                  <div key="theme-toggle" className="dock-item-wrap">
-                    <button
-                      onClick={toggleTheme}
-                      className="dock-icon dock-icon--theme"
-                      aria-label={isDark ? '\u062a\u063a\u06cc\u06cc\u0631 \u0628\u0647 \u062d\u0627\u0644\u062a \u0631\u0648\u0632' : '\u062a\u063a\u06cc\u06cc\u0631 \u0628\u0647 \u062d\u0627\u0644\u062a \u0634\u0628'}
-                    >
-                      {mounted ? (
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
-                          {isDark ? (
-                            <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></>
-                          ) : (
-                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                          )}
-                        </svg>
-                      ) : (
-                        <div className="h-5 w-5 bg-surface-3 rounded" />
-                      )}
-                    </button>
-                    <span className="dock-label">{link.label}</span>
-                  </div>
+                  <ThemeMenu
+                    key="theme-toggle"
+                    variant="dock"
+                    label={link.label}
+                  />
                 );
               }
               if (link.isDashboard) {
@@ -127,7 +103,7 @@ export function Dock() {
                 const dashActive = pathname === href || pathname.startsWith(href + '/');
                 return (
                   <Link key="dashboard" href={href} className="dock-item-wrap" aria-label={link.label}>
-                    <span className={cn('dock-icon', dashActive && 'dock-icon--active')}>
+                    <span className={cn('dock-icon', dashActive && 'dock-icon--active chrome-surface')}>
                       {dashActive && <m.span layoutId="dock-active" className="absolute inset-0 rounded-[14px] bg-primary/10" aria-hidden="true" />}
                       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
                         <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" />
@@ -167,7 +143,7 @@ export function Dock() {
               const wideLabel = link.href === '/articles';
               return (
                 <Link key={link.href} href={link.href!} className="dock-item-wrap" aria-label={link.label}>
-                  <span className={cn('dock-icon', active && 'dock-icon--active')}>
+                  <span className={cn('dock-icon', active && 'dock-icon--active chrome-surface')}>
                     {active && <m.span layoutId="dock-active" className="absolute inset-0 rounded-[14px] bg-primary/10" aria-hidden="true" />}
                     <SvgIcon className="h-5 w-5">{link.icon}</SvgIcon>
                   </span>

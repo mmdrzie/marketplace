@@ -236,7 +236,7 @@ export function FilterPanel({ filters, onFilterChange, categories, provinces, sh
                     onClick={() => toggleSubcat(child.slug)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
                       active
-                        ? 'bg-primary text-primary-foreground shadow-sm'
+                        ? 'chrome-surface bg-primary text-primary-foreground shadow-sm'
                         : 'bg-muted text-muted-foreground hover:bg-muted/80'
                     }`}
                   >
@@ -263,7 +263,7 @@ export function FilterPanel({ filters, onFilterChange, categories, provinces, sh
               onClick={() => emit({ seller_type: opt.value })}
               className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
                 filters.seller_type === opt.value || (!filters.seller_type && opt.value === '')
-                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  ? 'chrome-surface bg-primary text-primary-foreground shadow-sm'
                   : 'bg-muted text-muted-foreground hover:bg-muted/80'
               }`}
             >
@@ -312,7 +312,7 @@ export function FilterPanel({ filters, onFilterChange, categories, provinces, sh
               onClick={() => emit({ gearbox: opt.value })}
               className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
                 filters.gearbox === opt.value || (!filters.gearbox && opt.value === '')
-                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  ? 'chrome-surface bg-primary text-primary-foreground shadow-sm'
                   : 'bg-muted text-muted-foreground hover:bg-muted/80'
               }`}
             >
@@ -373,7 +373,7 @@ export function FilterPanel({ filters, onFilterChange, categories, provinces, sh
           onClick={() => emit({ mileage_zero: filters.mileage_zero === '1' ? '' : '1', mileage_from: '', mileage_to: '' })}
           className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all mb-3 ${
             filters.mileage_zero === '1'
-              ? 'bg-primary text-primary-foreground shadow-sm'
+              ? 'chrome-surface bg-primary text-primary-foreground shadow-sm'
               : 'bg-muted text-muted-foreground hover:bg-muted/80'
           }`}
         >
@@ -472,7 +472,7 @@ export function FilterPanel({ filters, onFilterChange, categories, provinces, sh
             onClick={() => emit({ [opt.key]: filters[opt.key] === '1' ? '' : '1' })}
             className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${
               filters[opt.key] === '1'
-                ? 'bg-primary text-primary-foreground shadow-sm'
+                ? 'chrome-surface bg-primary text-primary-foreground shadow-sm'
                 : 'bg-muted text-muted-foreground hover:bg-muted/80'
             }`}
           >
@@ -495,7 +495,7 @@ export function FilterPanel({ filters, onFilterChange, categories, provinces, sh
                       onClick={() => emit({ color: filters.color === c.value ? '' : c.value })}
                       className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 ${
                         filters.color === c.value
-                          ? 'bg-primary text-primary-foreground shadow-sm ring-2 ring-primary ring-offset-1'
+                          ? 'chrome-surface bg-primary text-primary-foreground shadow-sm ring-2 ring-primary ring-offset-1'
                           : 'bg-muted text-muted-foreground hover:bg-muted/80'
                       }`}
                     >
@@ -511,7 +511,7 @@ export function FilterPanel({ filters, onFilterChange, categories, provinces, sh
                 <div className="flex flex-wrap gap-2">
                   {COMMERCIAL_BODY_CONDITIONS.map((v) => (
                     <button key={v} type="button" onClick={() => emit({ body_condition: filters.body_condition === v ? '' : v })}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${filters.body_condition === v ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}>{v}</button>
+                      className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${filters.body_condition === v ? 'chrome-surface bg-primary text-primary-foreground shadow-sm' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}>{v}</button>
                   ))}
                 </div>
               </div>
@@ -531,7 +531,7 @@ export function FilterPanel({ filters, onFilterChange, categories, provinces, sh
                         onClick={() => emit({ color: filters.color === c.value ? '' : c.value })}
                         className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 ${
                           filters.color === c.value
-                            ? 'bg-primary text-primary-foreground shadow-sm ring-2 ring-primary ring-offset-1'
+                            ? 'chrome-surface bg-primary text-primary-foreground shadow-sm ring-2 ring-primary ring-offset-1'
                             : 'bg-muted text-muted-foreground hover:bg-muted/80'
                         }`}
                       >
@@ -547,7 +547,7 @@ export function FilterPanel({ filters, onFilterChange, categories, provinces, sh
                   <div className="flex flex-wrap gap-2">
                     {['بنزینی', 'دوگانه سوز', 'دیزلی', 'برقی', 'برقی با ژنراتور', 'هیبریدی', 'پلاگین هیبرید', 'هیبرید ملایم'].map((v) => (
                       <button key={v} type="button" onClick={() => emit({ fuel_type: filters.fuel_type === v ? '' : v })}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${filters.fuel_type === v ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}>{v}</button>
+                        className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${filters.fuel_type === v ? 'chrome-surface bg-primary text-primary-foreground shadow-sm' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}>{v}</button>
                     ))}
                   </div>
                 </div>
@@ -557,7 +557,7 @@ export function FilterPanel({ filters, onFilterChange, categories, provinces, sh
                   <div className="flex flex-wrap gap-2">
                     {['کلاسیک', 'آفرود', 'منطقه آزاد'].map((v) => (
                       <button key={v} type="button" onClick={() => emit({ special_case: filters.special_case === v ? '' : v })}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${filters.special_case === v ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}>{v}</button>
+                        className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${filters.special_case === v ? 'chrome-surface bg-primary text-primary-foreground shadow-sm' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}>{v}</button>
                     ))}
                   </div>
                 </div>
@@ -567,7 +567,7 @@ export function FilterPanel({ filters, onFilterChange, categories, provinces, sh
                   <div className="flex flex-wrap gap-2">
                     {['خط و خش جزئی', 'بدون رنگ', 'یک لکه رنگ', 'چند لکه رنگ', 'دو لکه رنگ', 'صافکاری بدون رنگ', 'دور رنگ', 'گلگیر رنگ', 'گلگیر تعویض', 'کاپوت تعویض', 'کامل رنگ', 'درب تعویض', 'یک درب رنگ', 'کاپوت رنگ', 'دو درب رنگ', 'تصادفی', 'اتاق تعویض', 'سوخته', 'اوراقی'].map((v) => (
                       <button key={v} type="button" onClick={() => emit({ body_condition: filters.body_condition === v ? '' : v })}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${filters.body_condition === v ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}>{v}</button>
+                        className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${filters.body_condition === v ? 'chrome-surface bg-primary text-primary-foreground shadow-sm' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}>{v}</button>
                     ))}
                   </div>
                 </div>
@@ -577,7 +577,7 @@ export function FilterPanel({ filters, onFilterChange, categories, provinces, sh
                   <div className="flex flex-wrap gap-2">
                     {['4 سیلندر', '6 سیلندر', '8 سیلندر', '10 سیلندر', '12 سیلندر'].map((v) => (
                       <button key={v} type="button" onClick={() => emit({ cylinders: filters.cylinders === v ? '' : v })}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${filters.cylinders === v ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}>{v}</button>
+                        className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${filters.cylinders === v ? 'chrome-surface bg-primary text-primary-foreground shadow-sm' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}>{v}</button>
                     ))}
                   </div>
                 </div>
@@ -587,7 +587,7 @@ export function FilterPanel({ filters, onFilterChange, categories, provinces, sh
                   <div className="flex flex-wrap gap-2">
                     {['تک دیفرانسیل', 'دیفرانسیل عقب', 'دیفرانسیل جلو', 'دو دیفرانسیل', 'تمام چرخ متحرک'].map((v) => (
                       <button key={v} type="button" onClick={() => emit({ drivetrain: filters.drivetrain === v ? '' : v })}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${filters.drivetrain === v ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}>{v}</button>
+                        className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${filters.drivetrain === v ? 'chrome-surface bg-primary text-primary-foreground shadow-sm' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}>{v}</button>
                     ))}
                   </div>
                 </div>
@@ -609,7 +609,7 @@ export function FilterPanel({ filters, onFilterChange, categories, provinces, sh
                   onClick={() => emit({ color: filters.color === c.value ? '' : c.value })}
                   className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-1.5 ${
                     filters.color === c.value
-                      ? 'bg-primary text-primary-foreground shadow-sm ring-2 ring-primary ring-offset-1'
+                      ? 'chrome-surface bg-primary text-primary-foreground shadow-sm ring-2 ring-primary ring-offset-1'
                       : 'bg-muted text-muted-foreground hover:bg-muted/80'
                   }`}
                 >
@@ -625,7 +625,7 @@ export function FilterPanel({ filters, onFilterChange, categories, provinces, sh
             <div className="flex flex-wrap gap-2">
               {COMMERCIAL_BODY_CONDITIONS.map((v) => (
                 <button key={v} type="button" onClick={() => emit({ body_condition: filters.body_condition === v ? '' : v })}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${filters.body_condition === v ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}>{v}</button>
+                  className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all ${filters.body_condition === v ? 'chrome-surface bg-primary text-primary-foreground shadow-sm' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}>{v}</button>
               ))}
             </div>
           </div>

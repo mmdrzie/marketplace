@@ -5,6 +5,7 @@ import type { PointerEvent } from 'react';
 import { m, useMotionValue, useSpring } from 'framer-motion';
 import type { AiStatus, AiVoiceStatus } from '@/types/ai';
 import { cn } from '@/lib/utils';
+import { isDarkThemeClass } from '@/lib/theme';
 
 type Visual = 'idle' | 'listening' | 'thinking' | 'searching' | 'speaking';
 type Detail = 'hero' | 'rail' | 'avatar';
@@ -188,7 +189,7 @@ export function NeuralCoreFallback({
       amber = toRgb(read('--color-amber', '#b45309'));
       bright = toRgb(read('--color-amber-bright', '#f0b35f'));
       primary = toRgb(read('--color-primary', '#6b3f22'));
-      light = !document.documentElement.classList.contains('dark');
+      light = !isDarkThemeClass(document.documentElement);
     };
     readColors();
     const alpha = (value: number) => Math.min(1, value * (light ? 1.6 : 1));

@@ -230,7 +230,7 @@ export function ListingForm({ listingId, initialData, redirectPath }: ListingFor
                   i < step
                     ? 'bg-success/10 text-success border-success/30'
                     : i === step
-                    ? 'bg-primary text-primary-foreground border-transparent scale-110 shadow-sm'
+                    ? 'chrome-surface bg-primary text-primary-foreground border-transparent scale-110 shadow-sm'
                     : 'bg-surface/40 border-border text-muted-foreground'
                 )}
               >
@@ -250,7 +250,7 @@ export function ListingForm({ listingId, initialData, redirectPath }: ListingFor
 
             {i < STEPS.length - 1 && (
               <div className="flex-1 h-px mx-2 sm:mx-4 rounded-full bg-border relative top-[-12px]">
-                <div className={`h-full bg-primary transition-all duration-500 ${i < step ? 'w-full' : 'w-0'}`} />
+                <div className={`chrome-surface h-full bg-primary transition-all duration-500 ${i < step ? 'w-full' : 'w-0'}`} />
               </div>
             )}
           </div>

@@ -664,7 +664,7 @@ export default function DecisionCenter({ initialMeta, initialMarket }: Props) {
                 scrollTo(MODE_COPY[item].target);
               }}
             >
-              <span className="dc-mode-icon"><Icon /></span>
+              <span className={`dc-mode-icon${mode === item ? ' chrome-surface' : ''}`}><Icon /></span>
               <span>
                 <b>{MODE_COPY[item].title}</b>
                 <small>{MODE_COPY[item].sub}</small>
@@ -692,7 +692,7 @@ export default function DecisionCenter({ initialMeta, initialMarket }: Props) {
             <label>بودجه</label>
             <b>{budgetLabel(need.budgetToman ?? 0)} تومان</b>
             <input
-              className="dc-range"
+              className="dc-range chrome-surface"
               type="range"
               min={200}
               max={8000}
@@ -828,7 +828,7 @@ export default function DecisionCenter({ initialMeta, initialMarket }: Props) {
                 <div className="dc-need-grid">
                   <div className="dc-field">
                     <label>بودجه (میلیون تومان)</label>
-                    <input className="dc-range" type="range" min={200} max={8000} step={50} value={draft.budgetMillion} onChange={(event) => setDraft((previous) => ({ ...previous, budgetMillion: Number(event.target.value) }))} />
+                    <input className="dc-range chrome-surface" type="range" min={200} max={8000} step={50} value={draft.budgetMillion} onChange={(event) => setDraft((previous) => ({ ...previous, budgetMillion: Number(event.target.value) }))} />
                     <span style={{ fontSize: '0.6rem', color: 'var(--color-muted-foreground)' }}>{fa(draft.budgetMillion)} میلیون تومان</span>
                   </div>
                   <div className="dc-field">

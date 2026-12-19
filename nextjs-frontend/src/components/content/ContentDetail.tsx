@@ -64,7 +64,7 @@ export function ContentDetail({ content }: { content: Content }) {
 
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+          <div className="chrome-surface flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
             {authorName.charAt(0)}
           </div>
           <div>
@@ -152,7 +152,7 @@ export function ContentDetail({ content }: { content: Content }) {
       )}
 
       <div className="glass mt-10 flex flex-col gap-4 rounded-2xl p-5 sm:flex-row sm:items-center">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-base font-bold text-primary-foreground">
+        <div className="chrome-surface flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-base font-bold text-primary-foreground">
           {authorName.charAt(0)}
         </div>
         <div className="min-w-0 flex-1">

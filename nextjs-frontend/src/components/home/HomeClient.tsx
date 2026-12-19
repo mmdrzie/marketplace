@@ -126,7 +126,7 @@ export default function HomeClient({ initialCategories, initialListings, initial
           </div>
 
           <h1 className="text-4xl sm:text-5xl md:text-7xl lg:text-[5.5rem] font-bold tracking-tighter mb-6 leading-[1.05]">
-            <AnimatedWords text="بازارگاه مدرن" className="text-gradient" />
+            <AnimatedWords text="بازارگاه مدرن" className="text-gradient hero-prefix-line" />
             <br />
             <span className="animate-fade-in block md:inline max-w-full" style={{ animationDelay: '0.6s', animationFillMode: 'both' }}>
               <RotatingWord words={HERO_WORDS} />

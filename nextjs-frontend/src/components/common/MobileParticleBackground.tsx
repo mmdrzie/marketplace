@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { isDarkThemeClass } from '@/lib/theme';
 
 type NavWithMemory = Navigator & { deviceMemory?: number };
 
@@ -87,7 +88,7 @@ export function MobileParticleBackground() {
     }
     function cols(): string[] {
       const s = getComputedStyle(document.documentElement);
-      const dark = document.documentElement.classList.contains('dark');
+      const dark = isDarkThemeClass(document.documentElement);
       const primary = parseHex(s.getPropertyValue('--color-primary'));
       const amber = parseHex(s.getPropertyValue(dark ? '--color-amber-bright' : '--color-amber'));
       const fg = parseHex(s.getPropertyValue('--color-foreground'));
@@ -108,8 +109,8 @@ export function MobileParticleBackground() {
       frame++;
 
       const c = cols();
-      const aM = document.documentElement.classList.contains('dark') ? 1.2 : 1.8;
-      const lM = document.documentElement.classList.contains('dark') ? 1.3 : 2.2;
+      const aM = isDarkThemeClass(document.documentElement) ? 1.2 : 1.8;
+      const lM = isDarkThemeClass(document.documentElement) ? 1.3 : 2.2;
 
       for (let i = 0; i < parts.length; i++) {
         const p = parts[i];

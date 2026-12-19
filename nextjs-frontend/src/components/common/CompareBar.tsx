@@ -179,7 +179,7 @@ export function CompareBar() {
           </button>
           <Link
             href="/compare"
-            className="text-[11px] font-bold bg-primary hover:bg-primary/90 text-white px-4 py-2 md:py-1.5 rounded-xl transition-colors"
+            className="chrome-surface text-[11px] font-bold bg-primary hover:bg-primary/90 text-white px-4 py-2 md:py-1.5 rounded-xl transition-colors"
           >
             مقایسه کن
           </Link>

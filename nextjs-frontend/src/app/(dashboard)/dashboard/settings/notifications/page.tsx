@@ -107,7 +107,7 @@ export default function NotificationSettingsPage() {
                       aria-checked={enabled}
                       aria-label={channel.label}
                       onClick={() => toggle(channel.key)}
-                      className={`relative h-7 w-12 shrink-0 rounded-full border transition-colors ${enabled ? 'bg-primary border-primary' : 'bg-surface-2 border-border'}`}
+                      className={`relative h-7 w-12 shrink-0 rounded-full border transition-colors ${enabled ? 'chrome-surface bg-primary border-primary' : 'bg-surface-2 border-border'}`}
                     >
                       <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${enabled ? 'right-6' : 'right-0.5'}`} />
                     </button>

@@ -56,7 +56,7 @@ export function OptionCard({ selected, onSelect, title, description, icon, disab
           aria-hidden="true"
           className={cn(
             'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all',
-            selected ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-surface-2/60',
+            selected ? 'chrome-surface border-primary bg-primary text-primary-foreground' : 'border-border bg-surface-2/60',
           )}
         >
           {selected && <Check className="h-3 w-3" />}

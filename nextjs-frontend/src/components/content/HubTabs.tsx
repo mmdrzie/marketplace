@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { buildArticlesHref, type HubSection } from '@/lib/contentHub';
 import { cn, toPersianNumber } from '@/lib/utils';
+import { ChromeShaderSurface } from '@/components/common/ChromeShaderSurface';
 
 interface HubTabsProps {
   active: HubSection;
@@ -28,17 +29,18 @@ export function HubTabs({ active, counts, q }: HubTabsProps) {
             href={buildArticlesHref({ section: tab.key, q })}
             aria-current={isActive ? 'page' : undefined}
             className={cn(
-              'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-medium transition-all duration-300',
+              'relative isolate inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl px-4 py-2.5 text-xs font-medium transition-all duration-300',
               isActive
-                ? 'bg-primary text-primary-foreground shadow-glow-primary'
+                ? 'chrome-surface bg-primary text-primary-foreground shadow-glow-primary'
                 : 'text-foreground/75 hover:bg-surface-2/60 hover:text-foreground',
             )}
           >
-            {tab.label}
+            {isActive ? <ChromeShaderSurface inset="-100px" maxPixelCount={300_000} /> : null}
+            <span className="relative z-10">{tab.label}</span>
             <span
               className={cn(
-                'min-w-5 rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums',
-                isActive ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-surface-2 text-muted-foreground',
+                'relative z-10 min-w-5 rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums',
+                isActive ? 'chrome-surface bg-primary-foreground/20 text-primary-foreground' : 'bg-surface-2 text-muted-foreground',
               )}
             >
               {toPersianNumber(counts[tab.key])}

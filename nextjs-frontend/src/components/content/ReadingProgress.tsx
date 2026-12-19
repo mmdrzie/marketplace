@@ -34,7 +34,7 @@ export function ReadingProgress() {
   return (
     <div className="pointer-events-none fixed inset-x-0 top-0 z-[80] h-0.5 bg-primary/10" aria-hidden="true">
       <div
-        className="h-full origin-right bg-gradient-to-l from-primary via-primary/80 to-amber transition-transform duration-150"
+        className="chrome-surface h-full origin-right bg-gradient-to-l from-primary via-primary/80 to-amber transition-transform duration-150"
         style={{ transform: `scaleX(${progress})` }}
       />
     </div>

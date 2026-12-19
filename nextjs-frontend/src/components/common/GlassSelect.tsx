@@ -154,7 +154,7 @@ export const GlassSelect = forwardRef<HTMLDivElement, GlassSelectProps>(function
                   }`}
                 >
                   <span className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
-                    option.value === value ? 'border-primary bg-primary' : 'border-border'
+                    option.value === value ? 'chrome-surface border-primary bg-primary' : 'border-border'
                   }`}>
                     {option.value === value && (
                       <svg className="h-2.5 w-2.5 text-primary-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">

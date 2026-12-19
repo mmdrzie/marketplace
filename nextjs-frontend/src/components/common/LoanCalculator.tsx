@@ -82,7 +82,7 @@ function SliderField({
           min={min} max={max} step={step}
           value={value}
           onChange={(e) => onChange(Number(e.target.value))}
-          className="w-full h-1.5 rounded-full appearance-none cursor-pointer bg-surface-2 accent-cyan-400
+          className="chrome-surface w-full h-1.5 rounded-full appearance-none cursor-pointer bg-surface-2 accent-cyan-400
             [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:h-4
             [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-accent-blue
             [&::-webkit-slider-thumb]:shadow-glow-accent
