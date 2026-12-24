@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { serve, type ServerType } from '@hono/node-server';
 import app from './app.js';
 import { OutboxWorker } from './domain/infrastructure/outbox/OutboxWorker.js';
+import { startNewsIngestWorker } from './domain/services/newsIngestService.js';
 import { closeDb } from './config/database.js';
 import { describeAiProvider } from './domain/ai/config.js';
 import { getAiProvider } from './domain/ai/provider/runtime.js';
@@ -47,11 +48,14 @@ const outboxWorker = new OutboxWorker();
 const server: ServerType = serve({ fetch: app.fetch, port }, () => {
   console.log(`[server] running at http://localhost:${port}`);
   outboxWorker.start();
+  stopNewsIngestWorker = startNewsIngestWorker();
 });
+let stopNewsIngestWorker: () => void = () => {};
 
 async function gracefulShutdown(signal: string) {
   console.log(`[server] ${signal} received, shutting down gracefully...`);
   outboxWorker.stop();
+  stopNewsIngestWorker();
   server.close(() => {
     console.log('[server] HTTP server closed');
   });
