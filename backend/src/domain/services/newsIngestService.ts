@@ -69,6 +69,22 @@ function errorMessage(error: unknown): string {
   return String(error ?? 'unknown error').slice(0, 500);
 }
 
+/** How many days auto-ingested news and ingest run logs are kept. */
+function retentionDays(): number {
+  return positiveInt(process.env.NEWS_RETENTION_DAYS, 7, 1, 365);
+}
+
+async function pruneExpiredNews(db: Queryable, now: Date, days: number): Promise<void> {
+  const cutoff = new Date(now.getTime() - days * 24 * 60 * 60 * 1000).toISOString();
+  await db.query(
+    `DELETE FROM articles
+      WHERE auto_ingested = TRUE
+        AND COALESCE(published_at, created_at) < $1`,
+    [cutoff],
+  );
+  await db.query('DELETE FROM news_ingest_runs WHERE started_at < $1', [cutoff]);
+}
+
 async function loadLookup(db: Queryable): Promise<{ contentTypeId: number; categories: Map<string, number> }> {
   const typeResult = await db.query("SELECT id FROM content_types WHERE slug = 'news' LIMIT 1");
   const typeRow = typeResult.rows[0] as { id?: number | string } | undefined;
@@ -333,6 +349,12 @@ export async function runNewsIngest(options: NewsIngestOptions = {}): Promise<Ne
         [nowIso, message, source.id],
       ).catch(() => {});
     }
+  }
+
+  try {
+    await pruneExpiredNews(db, now, retentionDays());
+  } catch (error) {
+    console.warn('[news-ingest] cleanup failed:', errorMessage(error));
   }
 
   summary.status = summary.errors.length === 0
