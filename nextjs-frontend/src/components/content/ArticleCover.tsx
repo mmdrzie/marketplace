@@ -3,6 +3,7 @@ import { contentTypeThemeColor } from '@/types/content';
 import type { Content } from '@/types/content';
 import { CategoryIcon } from './CategoryIcon';
 import { ContentTypeIcon } from './ContentTypeIcon';
+import { ExternalCoverImage } from './ExternalCoverImage';
 
 type CoverVariant = 'featured' | 'card' | 'thumb';
 
@@ -19,7 +20,9 @@ export function ArticleCover({
   priority = false,
   sizes = '(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 640px',
 }: ArticleCoverProps) {
-  if (content.coverImage) {
+  const isExternalNewsCover = Boolean(content.coverImage) && content.contentType.slug === 'news';
+
+  if (content.coverImage && !isExternalNewsCover) {
     return (
       <Image
         src={content.coverImage}
@@ -110,6 +113,10 @@ export function ArticleCover({
           )}
         </span>
       </div>
+
+      {isExternalNewsCover && content.coverImage && (
+        <ExternalCoverImage src={content.coverImage} alt={content.title} priority={priority} />
+      )}
     </div>
   );
 }

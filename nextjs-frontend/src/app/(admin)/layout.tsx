@@ -39,6 +39,7 @@ const NAV_LINKS: NavItem[] = [
   { href: '/admin/attributes', label: 'ویژگی‌ها', icon: AttributesIcon },
   { href: '/admin/provinces', label: 'استان‌ها و شهرها', icon: ProvincesIcon },
   { href: '/admin/contents', label: 'مدیریت محتوا', icon: ListingsIcon },
+  { href: '/admin/news', label: 'اخبار خودکار', icon: ListingsIcon },
   { href: '/admin/contents/categories', label: 'دسته‌بندی محتوا', icon: CategoriesIcon },
   { href: '/admin/contents/types', label: 'انواع محتوا', icon: AttributesIcon },
   { href: '/admin/parts', label: 'کاتالوگ قطعات', icon: StoreIcon },

@@ -209,4 +209,40 @@ router.patch('/insurance/:id', zValidator('json', z.object({
   return c.json({ success: true, data: row });
 });
 
+// News ingestion monitoring and manual retry reset
+router.get('/news/status', async (c) => {
+  const db = await getDb();
+  const [sources, runs] = await Promise.all([
+    db.query(
+      `SELECT slug, name, is_active, category_hint, last_status, last_error,
+              last_fetched_at, next_retry_at, consecutive_failures
+         FROM news_sources
+        ORDER BY sort_order ASC, id ASC`,
+    ),
+    db.query(
+      `SELECT id, trigger, status, sources_total, sources_ok, sources_failed,
+              items_fetched, items_new, items_duplicate, items_skipped,
+              errors, started_at, finished_at
+         FROM news_ingest_runs
+        ORDER BY id DESC
+        LIMIT 15`,
+    ),
+  ]);
+  return c.json({ success: true, data: { sources: sources.rows, runs: runs.rows } });
+});
+
+router.post('/news/sources/:slug/reset', async (c) => {
+  const db = await getDb();
+  const { rows } = await db.query(
+    `UPDATE news_sources
+        SET consecutive_failures = 0, next_retry_at = NULL, last_status = NULL,
+            last_error = NULL, updated_at = NOW()
+      WHERE slug = $1
+      RETURNING slug`,
+    [c.req.param('slug')],
+  );
+  if (!rows[0]) return c.json({ success: false, error: { message: 'Source not found' } }, 404);
+  return c.json({ success: true, data: rows[0] });
+});
+
 export { router as adminRouter };

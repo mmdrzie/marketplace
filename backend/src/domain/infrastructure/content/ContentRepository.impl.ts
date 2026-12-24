@@ -193,7 +193,8 @@ export class ContentRepositoryImpl implements ContentRepository {
     return this.queryOne(
       `SELECT ${CONTENT_COLUMNS}, ${TYPE_COLUMNS}, ${CAT_COLUMNS}, ${USER_COLUMNS}
        FROM articles a ${typeJoin()} ${catJoin()} ${userJoin()}
-       WHERE a.slug = $1 AND a.deleted_at IS NULL AND a.status = 'published'`,
+       WHERE a.slug = $1 AND a.deleted_at IS NULL
+         AND (a.status = 'published' OR (a.status = 'archived' AND a.auto_ingested = TRUE))`,
       [slug],
     );
   }

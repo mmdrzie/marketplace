@@ -62,6 +62,9 @@ router.get('/news', async (c) => {
   try {
     const source = (c.req.query('source') ?? '').trim() || undefined;
     const result = await runNewsIngest({ trigger: 'cron', sourceSlug: source });
+    if (result.status === 'error') {
+      return c.json({ success: false, data: result, error: { code: 'NEWS_INGEST_FAILED', message: 'All news sources failed' } }, 503);
+    }
     return c.json({ success: true, data: result });
   } catch (error) {
     console.error('[cron] news ingest failed:', error instanceof Error ? error.message : error);

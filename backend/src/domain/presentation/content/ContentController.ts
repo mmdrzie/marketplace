@@ -39,7 +39,11 @@ export class ContentController {
     if (!content) return c.json({ error: 'Not found' }, 404);
     const snapshot = content.snapshot();
     const user = c.get('user') as { role?: string } | undefined;
-    if (snapshot.status !== 'published' && user?.role !== 'admin') {
+    const isArchivedAutoNews =
+      snapshot.status === 'archived' &&
+      snapshot.contentType?.slug === 'news' &&
+      snapshot.extraSeo?.autoIngested === true;
+    if (snapshot.status !== 'published' && !isArchivedAutoNews && user?.role !== 'admin') {
       return c.json({ error: 'Not found' }, 404);
     }
     return c.json({ data: snapshot });

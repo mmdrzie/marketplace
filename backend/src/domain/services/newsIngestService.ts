@@ -10,6 +10,7 @@ import {
   classifyNewsCategory,
   hasAutomotiveNewsSignal,
   isIrrelevantNewsTitle,
+  normalizeNewsText,
   parseNewsFeed,
 } from './news/feedParser.js';
 
@@ -24,6 +25,7 @@ export interface NewsSourceRow {
   feed_url: string;
   site_url: string | null;
   category_hint: string;
+  consecutive_failures: number;
 }
 
 export interface NewsIngestError {
@@ -45,6 +47,7 @@ export interface NewsIngestSummary {
   itemsDuplicate: number;
   itemsSkipped: number;
   errors: NewsIngestError[];
+  skippedReason?: 'locked';
 }
 
 export interface NewsIngestOptions {
@@ -64,25 +67,172 @@ function positiveInt(raw: string | undefined, fallback: number, min: number, max
   return Math.min(max, Math.max(min, parsed));
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+const NEWS_INGEST_LOCK_ID = 918_273_645;
+
 function errorMessage(error: unknown): string {
-  if (error instanceof Error) return error.message.slice(0, 500);
+  if (error instanceof Error) {
+    const cause = (error as Error & { cause?: unknown }).cause;
+    let causeText = '';
+    if (cause instanceof Error) {
+      const code = (cause as Error & { code?: unknown }).code;
+      causeText = `${code ? `${String(code)}: ` : ''}${cause.message}`;
+    } else if (cause != null) {
+      causeText = String(cause);
+    }
+    const base = error.name && error.name !== 'Error' ? `${error.name}: ${error.message}` : error.message;
+    return (causeText ? `${base} (${causeText})` : base).slice(0, 500);
+  }
   return String(error ?? 'unknown error').slice(0, 500);
 }
 
-/** How many days auto-ingested news and ingest run logs are kept. */
+/** How many days auto-ingested news stay published before being archived. */
 function retentionDays(): number {
   return positiveInt(process.env.NEWS_RETENTION_DAYS, 7, 1, 365);
 }
 
-async function pruneExpiredNews(db: Queryable, now: Date, days: number): Promise<void> {
-  const cutoff = new Date(now.getTime() - days * 24 * 60 * 60 * 1000).toISOString();
+/** How many days archived auto news is kept before permanent deletion. */
+function purgeDays(): number {
+  return Math.max(retentionDays(), positiveInt(process.env.NEWS_PURGE_DAYS, 30, 1, 365));
+}
+
+async function pruneExpiredNews(
+  db: Queryable,
+  now: Date,
+  retainDays: number,
+  purgeAfterDays: number,
+): Promise<void> {
+  const retainCutoff = new Date(now.getTime() - retainDays * DAY_MS).toISOString();
+  const purgeCutoff = new Date(now.getTime() - purgeAfterDays * DAY_MS).toISOString();
+  await db.query(
+    `UPDATE articles
+        SET status = 'archived', robots = 'noindex,nofollow', updated_at = $2
+      WHERE auto_ingested = TRUE
+        AND status = 'published'
+        AND COALESCE(published_at, created_at) < $1`,
+    [retainCutoff, now.toISOString()],
+  );
   await db.query(
     `DELETE FROM articles
       WHERE auto_ingested = TRUE
+        AND status = 'archived'
         AND COALESCE(published_at, created_at) < $1`,
-    [cutoff],
+    [purgeCutoff],
   );
-  await db.query('DELETE FROM news_ingest_runs WHERE started_at < $1', [cutoff]);
+  await db.query('DELETE FROM news_ingest_runs WHERE started_at < $1', [retainCutoff]);
+}
+
+interface PgLockClient {
+  query: Queryable['query'];
+  release: () => void;
+}
+
+/** Session-level advisory lock so cron and local workers never overlap. */
+async function tryAcquireNewsLock(
+  db: Queryable,
+): Promise<{ acquired: boolean; release: () => Promise<void> }> {
+  const pool = db as Queryable & { connect?: () => Promise<PgLockClient> };
+  if (typeof pool.connect !== 'function') return { acquired: true, release: async () => {} };
+  const client = await pool.connect();
+  try {
+    const result = await client.query('SELECT pg_try_advisory_lock($1) AS locked', [NEWS_INGEST_LOCK_ID]);
+    const locked = Boolean((result.rows[0] as { locked?: boolean } | undefined)?.locked);
+    if (!locked) {
+      client.release();
+      return { acquired: false, release: async () => {} };
+    }
+    return {
+      acquired: true,
+      release: async () => {
+        try {
+          await client.query('SELECT pg_advisory_unlock($1)', [NEWS_INGEST_LOCK_ID]);
+        } finally {
+          client.release();
+        }
+      },
+    };
+  } catch (error) {
+    client.release();
+    throw error;
+  }
+}
+
+function normalizeImageUrl(raw: string | null | undefined): string | null {
+  const value = String(raw ?? '').trim();
+  if (!value) return null;
+  const normalized = value.startsWith('//') ? `https:${value}` : value.replace(/^http:\/\//i, 'https://');
+  if (!/^https:\/\//i.test(normalized) || normalized.length > 2000) return null;
+  return normalized;
+}
+
+const TITLE_STOPWORDS = new Set([
+  'و', 'در', 'به', 'از', 'با', 'که', 'این', 'آن', 'برای', 'روی', 'تا', 'را', 'است',
+  'شد', 'شده', 'های', 'ها', 'یک', 'هم', 'نیز', 'اما', 'یا', 'بر', 'پس', 'چه',
+]);
+
+function titleTokens(title: string): string[] {
+  return normalizeNewsText(title)
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .split(/\s+/)
+    .filter((token) => token.length >= 3 && !TITLE_STOPWORDS.has(token));
+}
+
+function isNearDuplicateTitle(tokens: string[], existing: string[][]): boolean {
+  if (tokens.length === 0) return false;
+  const setA = new Set(tokens);
+  for (const other of existing) {
+    if (other.length === 0) continue;
+    const setB = new Set(other);
+    let intersection = 0;
+    for (const token of setA) if (setB.has(token)) intersection += 1;
+    const union = setA.size + setB.size - intersection;
+    if (union > 0 && intersection / union >= 0.8) return true;
+  }
+  return false;
+}
+
+async function fetchFeedWithRetry(
+  fetchImpl: typeof fetch,
+  url: string,
+  timeoutMs: number,
+  retryDelayMs: number,
+): Promise<string> {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      return await fetchFeedText(fetchImpl, url, timeoutMs);
+    } catch (error) {
+      lastError = error;
+      if (attempt >= 2) break;
+      const msg = errorMessage(error);
+      // Permanent 4xx responses are not worth retrying (429 is rate limiting).
+      if (/^HTTP 4(?!29)\d\d/.test(msg)) break;
+      if (retryDelayMs > 0) await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
+    }
+  }
+  throw lastError;
+}
+
+async function notifyNewsAlert(summary: NewsIngestSummary): Promise<void> {
+  const url = (process.env.NEWS_ALERT_WEBHOOK_URL || '').trim();
+  if (!url || !/^https?:\/\//i.test(url) || summary.status === 'ok') return;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4000);
+  try {
+    const text = `[news-ingest] status=${summary.status} failed=${summary.sourcesFailed}/${summary.sourcesTotal} ` +
+      `new=${summary.itemsNew} errors=${summary.errors.slice(0, 4).map((e) => `${e.source}: ${e.message}`).join(' | ')}`;
+    await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, summary }),
+      signal: controller.signal,
+    });
+  } catch (error) {
+    console.warn('[news-ingest] alert webhook failed:', errorMessage(error));
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function loadLookup(db: Queryable): Promise<{ contentTypeId: number; categories: Map<string, number> }> {
@@ -104,9 +254,11 @@ async function loadLookup(db: Queryable): Promise<{ contentTypeId: number; categ
 
 async function loadSources(db: Queryable, sourceSlug?: string): Promise<NewsSourceRow[]> {
   const { rows } = await db.query(
-    `SELECT id, slug, name, feed_url, site_url, category_hint
+    `SELECT id, slug, name, feed_url, site_url, category_hint, consecutive_failures
        FROM news_sources
-      WHERE is_active = TRUE AND ($1::text IS NULL OR slug = $1)
+      WHERE is_active = TRUE
+        AND ($1::text IS NULL OR slug = $1)
+        AND ($1::text IS NOT NULL OR next_retry_at IS NULL OR next_retry_at <= NOW())
       ORDER BY sort_order ASC, id ASC`,
     [sourceSlug ?? null],
   );
@@ -117,6 +269,7 @@ async function loadSources(db: Queryable, sourceSlug?: string): Promise<NewsSour
     feed_url: String(row.feed_url),
     site_url: row.site_url == null ? null : String(row.site_url),
     category_hint: String(row.category_hint ?? 'auto'),
+    consecutive_failures: Number(row.consecutive_failures ?? 0),
   }));
 }
 
@@ -150,6 +303,43 @@ async function fetchFeedText(
  * (content type `news`) with source attribution and dedupe keys.
  */
 export async function runNewsIngest(options: NewsIngestOptions = {}): Promise<NewsIngestSummary> {
+  const db = options.db ?? await getDb();
+  const lock = await tryAcquireNewsLock(db);
+  if (!lock.acquired) {
+    const trigger = options.trigger ?? 'interval';
+    const now = options.now ?? new Date();
+    const iso = now.toISOString();
+    console.warn('[news-ingest] skipped: another ingestion run is active');
+    return {
+      runId: null,
+      status: 'ok',
+      trigger,
+      startedAt: iso,
+      finishedAt: iso,
+      sourcesTotal: 0,
+      sourcesOk: 0,
+      sourcesFailed: 0,
+      itemsFetched: 0,
+      itemsNew: 0,
+      itemsDuplicate: 0,
+      itemsSkipped: 0,
+      errors: [],
+      skippedReason: 'locked',
+    };
+  }
+  try {
+    return await runNewsIngestLocked(options, db);
+  } finally {
+    await lock.release().catch((error) => {
+      console.warn('[news-ingest] lock release failed:', errorMessage(error));
+    });
+  }
+}
+
+async function runNewsIngestLocked(
+  options: NewsIngestOptions,
+  db: Queryable,
+): Promise<NewsIngestSummary> {
   const trigger = options.trigger ?? 'interval';
   const now = options.now ?? new Date();
   const nowIso = now.toISOString();
@@ -158,8 +348,10 @@ export async function runNewsIngest(options: NewsIngestOptions = {}): Promise<Ne
     ?? positiveInt(process.env.NEWS_MAX_AGE_DAYS, 30, 1, 365);
   const timeoutMs = options.timeoutMs
     ?? positiveInt(process.env.NEWS_FETCH_TIMEOUT_MS, 15000, 2000, 60000);
+  const retryDelayMs = options.fetchImpl
+    ? 0
+    : positiveInt(process.env.NEWS_FETCH_RETRY_DELAY_MS, 750, 0, 5000);
   const fetchImpl = options.fetchImpl ?? fetch;
-  const db = options.db ?? await getDb();
 
   const startedAt = new Date().toISOString();
   const sources = await loadSources(db, options.sourceSlug);
@@ -187,7 +379,22 @@ export async function runNewsIngest(options: NewsIngestOptions = {}): Promise<Ne
     errors: [],
   };
 
-  const maxAgeMs = maxAgeDays * 24 * 60 * 60 * 1000;
+  const maxAgeMs = Math.min(maxAgeDays, retentionDays()) * DAY_MS;
+
+  let recentTitleSets: string[][] = [];
+  try {
+    const recent = await db.query(
+      `SELECT title FROM articles
+        WHERE auto_ingested = TRUE
+          AND COALESCE(published_at, created_at) >= $1`,
+      [new Date(now.getTime() - Math.max(retentionDays(), 2) * DAY_MS).toISOString()],
+    );
+    recentTitleSets = (recent.rows as Array<{ title?: string }>)
+      .map((row) => titleTokens(String(row.title ?? '')))
+      .filter((tokens) => tokens.length > 0);
+  } catch (error) {
+    console.warn('[news-ingest] dedupe index load failed:', errorMessage(error));
+  }
 
   type FeedFetchResult = { ok: true; xml: string } | { ok: false; message: string };
   const fetched = new Map<number, FeedFetchResult>();
@@ -201,15 +408,22 @@ export async function runNewsIngest(options: NewsIngestOptions = {}): Promise<Ne
     if (group) group.push(source);
     else hostGroups.set(key, [source]);
   }
-  // Fetch feeds concurrently across hosts; requests to the same host stay
+  // Fetch feeds concurrently (bounded); requests to the same host stay
   // sequential to avoid rate limits (e.g. multiple Google News feeds).
-  await Promise.all([...hostGroups.values()].map(async (group) => {
-    for (const source of group) {
-      try {
-        const xml = await fetchFeedText(fetchImpl, source.feed_url, timeoutMs);
-        fetched.set(source.id, { ok: true, xml });
-      } catch (error) {
-        fetched.set(source.id, { ok: false, message: errorMessage(error) });
+  const groupList = [...hostGroups.values()];
+  const concurrency = Math.min(6, groupList.length);
+  let nextGroup = 0;
+  await Promise.all(Array.from({ length: concurrency }, async () => {
+    while (nextGroup < groupList.length) {
+      const group = groupList[nextGroup];
+      nextGroup += 1;
+      for (const source of group) {
+        try {
+          const xml = await fetchFeedWithRetry(fetchImpl, source.feed_url, timeoutMs, retryDelayMs);
+          fetched.set(source.id, { ok: true, xml });
+        } catch (error) {
+          fetched.set(source.id, { ok: false, message: errorMessage(error) });
+        }
       }
     }
   }));
@@ -247,6 +461,12 @@ export async function runNewsIngest(options: NewsIngestOptions = {}): Promise<Ne
             continue;
           }
         }
+        const tokens = titleTokens(title);
+        if (isNearDuplicateTitle(tokens, recentTitleSets)) {
+          summary.itemsDuplicate += 1;
+          continue;
+        }
+        recentTitleSets.push(tokens);
         validItems.push({ item, title, link, text });
       }
 
@@ -261,8 +481,9 @@ export async function runNewsIngest(options: NewsIngestOptions = {}): Promise<Ne
           sourceName: effectiveSourceName,
           sourceUrl: link,
         });
-        const categorySlug = classifyNewsCategory(text, source.category_hint);
+        const categorySlug = classifyNewsCategory(text, source.category_hint, title);
         const categoryId = lookup.categories.get(categorySlug) ?? null;
+        const coverImage = normalizeImageUrl(item.imageUrl);
         const externalKey = item.guid || link;
         const externalId = `${source.slug}:${externalKey}`.slice(0, 1000);
         const slug = buildNewsSlug(source.slug, externalKey);
@@ -279,7 +500,7 @@ export async function runNewsIngest(options: NewsIngestOptions = {}): Promise<Ne
           feedSourceUrl: source.site_url,
           categorySlug,
           autoIngested: true,
-          imageUrl: item.imageUrl,
+          imageUrl: coverImage,
         });
 
         const inserted = await db.query(
@@ -300,7 +521,7 @@ export async function runNewsIngest(options: NewsIngestOptions = {}): Promise<Ne
             slug,
             excerpt,
             body,
-            null,
+            coverImage,
             lookup.contentTypeId,
             categoryId,
             null,
@@ -311,7 +532,7 @@ export async function runNewsIngest(options: NewsIngestOptions = {}): Promise<Ne
             title,
             excerpt,
             null,
-            null,
+            coverImage,
             'index,follow',
             extraSeo,
             publishedAt,
@@ -333,7 +554,8 @@ export async function runNewsIngest(options: NewsIngestOptions = {}): Promise<Ne
 
       await db.query(
         `UPDATE news_sources
-            SET last_fetched_at = $1, last_status = 'ok', last_error = NULL, updated_at = $1
+            SET last_fetched_at = $1, last_status = 'ok', last_error = NULL,
+                consecutive_failures = 0, next_retry_at = NULL, updated_at = $1
           WHERE id = $2`,
         [nowIso, source.id],
       );
@@ -342,17 +564,21 @@ export async function runNewsIngest(options: NewsIngestOptions = {}): Promise<Ne
       const message = errorMessage(error);
       summary.sourcesFailed += 1;
       summary.errors.push({ source: source.slug, message });
+      const failures = (source.consecutive_failures ?? 0) + 1;
+      const backoffMinutes = Math.min(360, 5 * 2 ** Math.min(failures, 6));
+      const nextRetryAt = new Date(now.getTime() + backoffMinutes * 60_000).toISOString();
       await db.query(
         `UPDATE news_sources
-            SET last_fetched_at = $1, last_status = 'error', last_error = $2, updated_at = $1
+            SET last_fetched_at = $1, last_status = 'error', last_error = $2, updated_at = $1,
+                consecutive_failures = $4, next_retry_at = $5
           WHERE id = $3`,
-        [nowIso, message, source.id],
+        [nowIso, message, source.id, failures, nextRetryAt],
       ).catch(() => {});
     }
   }
 
   try {
-    await pruneExpiredNews(db, now, retentionDays());
+    await pruneExpiredNews(db, now, retentionDays(), purgeDays());
   } catch (error) {
     console.warn('[news-ingest] cleanup failed:', errorMessage(error));
   }
@@ -360,6 +586,13 @@ export async function runNewsIngest(options: NewsIngestOptions = {}): Promise<Ne
   summary.status = summary.errors.length === 0
     ? 'ok'
     : summary.sourcesOk > 0 ? 'partial' : 'error';
+  if (summary.status !== 'ok') {
+    console.warn(
+      `[news-ingest] ${summary.status}: ` +
+      summary.errors.slice(0, 8).map((e) => `${e.source}: ${e.message}`).join(' | '),
+    );
+    await notifyNewsAlert(summary);
+  }
   const finishedAt = (options.now ?? new Date()).toISOString();
   summary.finishedAt = finishedAt;
 

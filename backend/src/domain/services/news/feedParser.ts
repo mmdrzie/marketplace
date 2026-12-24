@@ -61,7 +61,7 @@ const CATEGORY_KEYWORDS: Array<{ slug: NewsCategorySlug; patterns: RegExp[] }> =
   },
   {
     slug: 'car_news',
-    patterns: [/خودرو|پژو|سمند|دنا|شاهین|کوییک|تارا|رانا|ساینا|هایما|تیگو|چری|ایران[\s-]?خودرو|سایپا|مدیران خودرو|کرمان موتور/],
+    patterns: [/خودرو|پژو|سمند|دنا|شاهین|کوییک|تارا|رانا|ساینا|هایما|تیگو|چری|ایران[\s-]?خودرو|سایپا|مدیران خودرو|کرمان موتور|تیونینگ|سوپراسپرت|ابرخودرو|فراری|لامبورگینی|پورشه|مرسدس|آئودی|بوگاتی|مک[\s-]?لارن|کوروت|موستانگ|کامارو|مزدا|لکسوس|تویوتا|هیوندای|کیا|فولکس|رنو|نیسان|هوندا|جیلی|چانگان/],
   },
 ];
 
@@ -161,6 +161,13 @@ function extractLink(block: string, feedUrl: string): string {
   return '';
 }
 
+function toImageUrl(raw: string | undefined | null): string | null {
+  const value = String(raw ?? '').trim();
+  if (!value) return null;
+  const normalized = value.startsWith('//') ? `https:${value}` : value;
+  return /^https?:\/\//i.test(normalized) ? normalized : null;
+}
+
 function extractImage(block: string): string | null {
   const candidates = [
     firstAttr(block, ['enclosure'], 'url'),
@@ -168,12 +175,12 @@ function extractImage(block: string): string | null {
     firstAttr(block, ['media:thumbnail'], 'url'),
   ];
   for (const candidate of candidates) {
-    if (candidate && /^https?:\/\//i.test(candidate)) return candidate;
+    const url = toImageUrl(candidate);
+    if (url) return url;
   }
   const description = firstTag(block, ['description', 'content:encoded', 'content', 'summary']);
   const img = /<img\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/i.exec(decodeXmlEntities(description));
-  if (img?.[1] && /^https?:\/\//i.test(img[1])) return img[1];
-  return null;
+  return toImageUrl(img?.[1]);
 }
 
 function normalizeDate(raw: string): string | null {
@@ -253,14 +260,20 @@ export function isIrrelevantNewsTitle(title: string): boolean {
 }
 
 /** Scores category keywords and returns the best matching news category. */
-export function classifyNewsCategory(text: string, categoryHint = 'auto'): NewsCategorySlug {
-  const value = String(text ?? '');
+export function classifyNewsCategory(text: string, categoryHint = 'auto', title?: string): NewsCategorySlug {
+  const value = normalizeNewsText(String(text ?? ''));
+  const titleValue = title ? normalizeNewsText(String(title)) : '';
   let best: { slug: NewsCategorySlug; score: number } | null = null;
   for (const category of CATEGORY_KEYWORDS) {
     let score = 0;
     for (const pattern of category.patterns) {
-      const matches = value.match(new RegExp(pattern.source, pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`));
+      const flags = pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`;
+      const matches = value.match(new RegExp(pattern.source, flags));
       if (matches) score += matches.length;
+      if (titleValue) {
+        const titleMatches = titleValue.match(new RegExp(pattern.source, flags));
+        if (titleMatches) score += titleMatches.length * 3;
+      }
     }
     if (score > 0 && (!best || score > best.score)) {
       best = { slug: category.slug, score };
